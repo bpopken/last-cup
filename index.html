@@ -154,6 +154,7 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 .summary b{font-size:28px;font-weight:900;font-stretch:75%}
 .foot{font-size:12px;color:var(--ink-2)}
 .foot ol{padding-left:18px;margin:8px 0}
+.srcs summary{font-weight:700;color:var(--ink);font-size:13px;padding:6px 0}
 .foot li{margin:3px 0}
 .foot a{color:var(--ink-2)}
 .danger{border:1.5px solid var(--ink);background:var(--paper);padding:8px 12px;font-size:13px;font-weight:700;border-radius:2px}
@@ -292,6 +293,7 @@ const SRC={
   brooks2006:{c:"Brooks & Lack, Sleep, 2006",u:"https://pubmed.ncbi.nlm.nih.gov/16796222/"},
   nap2003:{c:"Alerting effects of caffeine, bright light and face washing after a short nap, Clin Neurophysiol, 2003",u:"https://pubmed.ncbi.nlm.nih.gov/14652086/"},
   light2021:{c:"Bright light vs caffeine in young drivers, Transp Res Part F, 2021",u:"https://www.sciencegate.app/document/10.1016/j.trf.2021.09.006"},
+  juliano2012:{c:"Juliano et al., Characterization of individuals seeking treatment for caffeine dependence, Psychol Addict Behav, 2012",u:"https://pubmed.ncbi.nlm.nih.gov/22369218/"},
   cwsq2012:{c:"Juliano et al., Caffeine Withdrawal Symptom Questionnaire, Drug Alcohol Depend, 2012",u:"https://api.isr.umich.edu/?p=188599"},
   webmd:{c:"WebMD, Caffeine and headaches (expert guidance on 25% weekly cuts)",u:"https://www.webmd.com/migraines-headaches/triggers-caffeine"},
   goyal2014:{c:"Goyal et al., JAMA Intern Med, 2014",u:"https://pubmed.ncbi.nlm.nih.gov/24395196/"}
@@ -646,8 +648,8 @@ function render(){
   </section>
 
   <section class="foot">
-    <h2 class="eyebrow" style="color:var(--ink)">Sources</h2>
-    <ol>${Object.values(SRC).map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.c)}</a></li>`).join("")}</ol>
+    <details class="srcs"><summary>Sources and studies (${Object.keys(SRC).length})</summary>
+    <ol>${Object.values(SRC).map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.c)}</a></li>`).join("")}</ol></details>
     <p>Caffeine numbers are estimates based on ${su.mg8} mg per 8 oz; change it under Edit plan. Not medical advice. Your data stays in this browser only.</p>
     <p style="display:flex;gap:10px;align-items:center"><button class="danger" id="reset">Reset all data</button><span id="resetConfirm"></span></p>
   </section>`;
@@ -766,7 +768,7 @@ function tomorrowHTML(su,P,ti,log){
 let ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false};
 const OB_INTRO=[
  {eye:"The science",h:"That morning boost? Mostly <em>withdrawal relief.</em>",p:"In a study of 379 people, regular coffee drinkers who had caffeine were no more alert than people who rarely drink it. Your first cup mostly undoes the overnight withdrawal from yesterday's.",s:["rogers2010"],art:"boost"},
- {eye:"Why gradual",h:"Cold turkey hurts. <em>Gradual doesn't have to.</em>",p:"About half of people who quit abruptly get headaches, and 13% have symptoms that disrupt their day. Johns Hopkins researchers teach gradual reduction because it can reduce or eliminate them.",s:["juliano2004","jhu2004"],art:"taper"},
+ {eye:"Why gradual",h:"Cold turkey hurts. <em>Gradual doesn't have to.</em>",p:"About half of people who stop abruptly get headaches, and 13% have symptoms that disrupt their day. Avoiding those symptoms is a big reason people go back, and 88% of people seeking help had already made serious attempts to cut back, 2.7 on average. After a 5 week gradual taper, a Johns Hopkins trial found no significant rebound for up to a year.",s:["juliano2004","juliano2012","evatt2016"],art:"taper"},
  {eye:"How it works",h:"Just fill to <em>the line.</em>",p:"Each day you get a fill line for your own mug. It drops a little at a time. Once two cups would be half full, you switch to one full cup. Same coffee, fewer pours.",s:[],art:"line"},
  {eye:"It adapts",h:"Tell it how you feel. <em>It adjusts.</em>",p:"Rate headache, focus, mood and fatigue each day. Every week, a check-in holds, slows or keeps your plan going based on what you logged.",s:["cwsq2012"],art:"check"}
 ];
@@ -785,15 +787,29 @@ function obArt(k){
     </svg>`;
   }
   if(k==="taper"){
-    let bars="";for(let i=0;i<14;i++){const h=96-i*6.6;bars+=`<rect x="${30+i*18}" y="${120-h}" width="12" height="${h}" fill="#111"/>`}
-    return `<svg viewBox="0 0 300 150" aria-hidden="true" font-family="Archivo, sans-serif">
-      <rect x="30" y="24" width="12" height="96" fill="#dcdcd8"/><rect x="48" y="118" width="12" height="2" fill="#dcdcd8"/>
-      <text x="30" y="16" font-size="11" font-weight="700" fill="#5a5a5a">COLD TURKEY</text>
-      <g transform="translate(0,0)">${bars}</g>
-      <text x="282" y="16" font-size="11" font-weight="700" text-anchor="end" fill="#e8480c">GRADUAL</text>
-      <line x1="24" x2="286" y1="120.5" y2="120.5" stroke="#111"/>
-      <text x="30" y="138" font-size="10" fill="#5a5a5a">week 1</text><text x="282" y="138" font-size="10" text-anchor="end" fill="#5a5a5a">coffee free</text>
-    </svg>`;
+    // Schematic of the cited findings, not plotted data.
+    const X=d=>44+d*9.2; // 28 days across
+    const panel=(y0,title,sub)=>`<text x="0" y="${y0+10}" font-size="11" font-weight="800" fill="#111">${title} <tspan font-weight="400" font-size="9" fill="#5a5a5a">${sub}</tspan></text><line x1="40" x2="300" y1="${y0+84}" y2="${y0+84}" stroke="#dcdcd8"/>`;
+    // cold turkey: coffee drops to zero, big symptom hump, dashed return
+    const ctY=2,ctB=ctY+84;
+    const hump=(x0,peak,w,base)=>{let d=`M${x0} ${base}`;for(let i=0;i<=24;i++){const t=i/24,x=x0+t*w,y=base-peak*Math.pow(Math.sin(Math.PI*Math.pow(t,0.6)),2);d+=` L${x.toFixed(1)} ${y.toFixed(1)}`}return d+` L${x0+w} ${base} Z`};
+    let g=panel(ctY,"Cold turkey","coffee stops on day 1");
+    g+=`<path d="${hump(X(0),56,X(8)-X(0),ctB)}" fill="#e8480c" fill-opacity=".22" stroke="#e8480c" stroke-width="1.5"/>`;
+    g+=`<path d="M${X(-0.6)} ${ctB-60} H${X(0)} V${ctB-1} H${X(10)}" fill="none" stroke="#111" stroke-width="2.5"/>`;
+    g+=`<path d="M${X(10)} ${ctB-1} C${X(13)} ${ctB-1} ${X(13)} ${ctB-60} ${X(16)} ${ctB-60} H${X(27)}" fill="none" stroke="#111" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+    g+=`<text x="${X(5.2)}" y="${ctB-34}" font-size="9" font-weight="700" fill="#e8480c">symptoms peak</text><text x="${X(5.2)}" y="${ctB-24}" font-size="9" font-weight="700" fill="#e8480c">day 1 to 2</text>`;
+    g+=`<text x="${X(27)}" y="${ctB-66}" font-size="9" font-weight="700" fill="#111" text-anchor="end">many go back</text>`;
+    // gradual: stepped coffee, small symptom ripples, stays down
+    const grY=100,grB=grY+84;
+    g+=panel(grY,"Gradual","a little less each day");
+    let steps=`M${X(-0.6)} ${grB-60}`;let rip="";
+    for(let w=0;w<5;w++){const lv=60-(w+1)*12;steps+=` H${X(w*5)} V${grB-lv}`;rip+=`<path d="${hump(X(w*5),9,X(4),grB)}" fill="#e8480c" fill-opacity=".22" stroke="#e8480c" stroke-width="1.2"/>`}
+    steps+=` H${X(27)}`;
+    g+=rip+`<path d="${steps}" fill="none" stroke="#111" stroke-width="2.5"/>`;
+    g+=`<text x="${X(27)}" y="${grB-42}" font-size="9" font-weight="700" fill="#111" text-anchor="end">stays down:</text><text x="${X(27)}" y="${grB-32}" font-size="9" font-weight="700" fill="#111" text-anchor="end">no rebound at 1 year</text>`;
+    // legend + caption
+    g+=`<g font-size="9" fill="#5a5a5a"><line x1="40" x2="56" y1="200" y2="200" stroke="#111" stroke-width="2.5"/><text x="60" y="203">coffee</text><rect x="100" y="195" width="14" height="9" fill="#e8480c" fill-opacity=".22" stroke="#e8480c"/><text x="118" y="203">withdrawal symptoms</text><text x="300" y="203" text-anchor="end">illustration, not data</text></g>`;
+    return `<svg viewBox="0 0 300 208" aria-label="Cold turkey: coffee stops, symptoms spike and many go back. Gradual: small steps, small symptoms, no rebound." font-family="Archivo, sans-serif">${g}</svg>`;
   }
   if(k==="line")return mugSVG(65,65);
   return `<svg viewBox="0 0 300 140" aria-hidden="true" font-family="Archivo, sans-serif">
