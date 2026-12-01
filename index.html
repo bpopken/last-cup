@@ -135,6 +135,10 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 .fab svg{width:18px;height:18px;fill:var(--accent);stroke:none}
 body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 .backlink{background:none;border:0;padding:4px 0 8px;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.tip2{border-left:3px solid var(--ink);padding:8px 0 8px 12px;margin:10px 0 2px}
+.tip2 .eyebrow{color:var(--ink-2)}
+.tip2 p{margin:3px 0 0;font-size:14px;line-height:1.38}
+.tip2 .cite{margin-top:4px}
 .ritual{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border:1.5px solid var(--ink);padding:12px 14px;margin-top:12px}
 .ritual svg{width:46px;height:46px}
 .ritual b{display:block;font-size:15px;font-weight:800}
@@ -358,6 +362,9 @@ const SRC={
   cyp1a2meds:{c:"Caffeine pharmacokinetics, CYP1A2 and ADORA2A, and psychotropic drug interactions, J Educ Health Sport (review)",u:"https://apcz.umk.pl/JEHS/article/download/72927/47147/249425"},
   hpsens:{c:"HealthPartners, Caffeine sensitivity",u:"https://www.healthpartners.com/blog/caffeine-sensitivity/"},
   water2014:{c:"Cardiovascular responses to tap water: does temperature matter? Randomized crossover trial, 2014",u:"https://pubmed.ncbi.nlm.nih.gov/24684853/"},
+  context2009:{c:"Caffeine's performance effects conditioned to the drinking context, two experiments (PubMed 19931288)",u:"https://pubmed.ncbi.nlm.nih.gov/19931288/"},
+  brice2002:{c:"Brice & Smith, Effects of caffeine on mood and performance: a study of realistic consumption, Psychopharmacology, 2002",u:"https://pubmed.ncbi.nlm.nih.gov/12404081/"},
+  cues:{c:"Caffeine administration, expectancy and coffee cue reactivity, balanced-placebo study (PMC8905124)",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC8905124"},
   goyal2014:{c:"Goyal et al., JAMA Intern Med, 2014",u:"https://pubmed.ncbi.nlm.nih.gov/24395196/"}
 };
 
@@ -691,6 +698,7 @@ function render(){
     </div>
     <p class="instruction">${instr}</p>
     <p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${plan.mugs===1?"cup":"cups"} · `:""}target ${mgTxt(plan.mg)} today${plan.fill?` · finish by ${sensCutoff()}`:""}</p>
+    ${dayTip(su,P,d,plan)}
     <div class="mugwrap" id="mug">${mugSVG(draft.fill,plan.fill)}</div>
     <div class="key"><span><i class="sw" style="background:repeating-linear-gradient(45deg,#111 0 2px,#fff 2px 4px)"></i>What you poured</span><span><i class="sw" style="border-color:#e8480c;border-style:dashed;border-width:2px 0 0 0;height:0"></i>Today's line</span></div>
 
@@ -809,6 +817,18 @@ function drawChart(su,P,todayIdx){
 }
 
 
+
+
+/* ---------- Daily tip under the fill line: evidence-based only ---------- */
+function dayTip(su,P,d,plan){
+  if(!plan.fill)return `<div class="tip2"><div class="eyebrow">Tip</div><p>Keep your spot: herbal tea in the same mug, at the same desk. Habits tied to a place can carry some of their lift without the caffeine.</p><div class="cite">${srcLinks(["context2009"])}</div></div>`;
+  const late=d>=P.total-14;
+  const parts=[`<p><b>Same spot, every day.</b> Have it at your desk. In a lab study, people who had caffeine in one setting later did better there even on a placebo, so tea at that desk can keep some of the lift.</p>`,
+    `<p><b>Sip it slowly.</b> Spreading caffeine over a few hours worked as well as one dose, so make it last the morning and finish by ${sensCutoff()}.</p>`];
+  const src=["context2009","brice2002"];
+  if(late){parts.push(`<p><b>Cut the other coffee cues.</b> The sight and smell of coffee raised craving and heart rate in a placebo study. These last two weeks, skip the office pot and the café on your walk.</p>`);src.push("cues")}
+  return `<div class="tip2"><div class="eyebrow">Tips${late?" · final stretch":""}</div>${parts.join("")}<div class="cite">${srcLinks(src)}</div></div>`;
+}
 
 /* ---------- What to expect tomorrow (shown after today is logged) ---------- */
 function tomorrowHTML(su,P,ti,log){
