@@ -207,10 +207,56 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
   body.printing .fridge-page{box-shadow:none;max-width:none}
   @page{size:letter portrait;margin:.3in}
 }
+/* launch screen */
+#launch{position:fixed;inset:0;background:var(--paper);z-index:50;display:grid;place-items:center;transition:opacity .35s ease}
+#launch.hide{opacity:0;pointer-events:none}
+#launch .lw{font-weight:900;font-stretch:125%;font-size:34px;letter-spacing:-.01em}
+#launch .lw span{color:var(--accent)}
+#launch .ld{text-align:center;margin-top:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink-2)}
+#launch svg{width:120px;height:auto;display:block;margin:0 auto 14px}
+/* onboarding */
+.ob{min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 44px);display:flex;flex-direction:column}
+.ob-top{display:flex;align-items:center;gap:12px;height:40px}
+.ob-back{width:36px;height:36px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);font-size:17px;line-height:1}
+.ob-back[hidden]{display:block;visibility:hidden}
+.ob-prog{flex:1;display:flex;gap:3px}
+.ob-prog i{flex:1;height:3px;background:var(--rule)}
+.ob-prog i.on{background:var(--ink)}
+.ob-skip{background:none;border:0;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:6px 0;min-width:36px}
+.ob-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+.ob-body h1{font-weight:900;font-stretch:62%;font-size:58px;line-height:.88;letter-spacing:-.01em;margin:6px 0 14px;text-wrap:balance}
+.ob-body h1 em{font-style:normal;color:var(--accent)}
+.ob-body .lede{font-family:var(--body);font-size:18px;line-height:1.42;margin:0 0 10px}
+.ob-body .cite{margin-top:4px}
+.ob-art{display:grid;place-items:center;margin:4px 0 10px}
+.ob-art svg{width:100%;max-width:300px;height:auto}
+.ob-foot{padding-top:8px}
+.ob-foot .note{text-align:center}
+.welcome h1{font-size:76px}
+.bigstep{display:flex;align-items:center;justify-content:center;gap:22px;margin:10px 0}
+.bigstep button{width:56px;height:56px;border:2px solid var(--ink);border-radius:50%;background:var(--paper);font-size:26px;line-height:1}
+.bigstep .v{font-weight:900;font-stretch:62%;font-size:88px;line-height:1;min-width:110px;text-align:center}
+.mugrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:34px}
+.mugrow svg{width:38px;height:38px}
+.choice{display:grid;gap:8px}
+.choice button{display:flex;justify-content:space-between;align-items:baseline;border:1.5px solid var(--ink);background:var(--paper);padding:14px;border-radius:2px;font-weight:800;font-size:16px;text-align:left}
+.choice button small{font-weight:400;font-size:13px;color:var(--ink-2)}
+.choice button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.choice button[aria-pressed=true] small{color:#cfcfcb}
+.reveal-date{font-weight:900;font-stretch:62%;font-size:64px;line-height:.9;margin:4px 0 6px}
+.reveal-date span{color:var(--accent)}
+.minichart svg{width:100%;height:auto;display:block}
+.seg2{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;margin:6px 0 4px}
+.seg2 button{border:0;background:var(--paper);padding:11px 0;font-weight:800;font-size:14px}
+.seg2 button+button{border-left:1.5px solid var(--ink)}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pre{background:var(--tint);padding:16px;margin:0 0 16px}
+.pre b{display:block;font-size:20px;font-weight:800;font-stretch:85%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="launch" aria-hidden="true"></div>
 <div class="wrap" id="app"></div>
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
@@ -442,7 +488,8 @@ function mugSVG(fill,target){
 function renderSetup(){
   const su=setupDraft||(state.setup?{...state.setup}:{mugOz:12,fill:90,mugs:2,mg8:95});
   setupDraft=su;
-  const base=baseMg(su),P={T:taperWeeks(base)*7,total:taperWeeks(base)*7};
+  const base=baseMg(su);const _sa=state.adj;state.adj=[];_pc={k:null};const P0=phases(su);state.adj=_sa;_pc={k:null};
+  const P={T:taperWeeks(base)*7,total:P0.total};
   const oz=[8,12,16,20];
   $("#app").innerHTML=`
   <div class="setup">
@@ -488,9 +535,11 @@ function renderSetup(){
 
 /* ---------- Render: app ---------- */
 function render(){
-  if(!state.setup||setupDraft){renderSetup();return}
+  if(!state.setup){renderOnboarding();return}
+  if(setupDraft){renderSetup();return}
   const su=state.setup,P=phases(su),t=todayIso();
   const todayIdx=diff(su.start,t);
+  if(todayIdx<0){renderPre(su,P);return}
   if(!viewDate||diff(su.start,viewDate)<0||diff(viewDate,t)<0)viewDate=t;
   const d=diff(su.start,viewDate);
   const plan=planFor(su,d);
@@ -712,6 +761,153 @@ function tomorrowHTML(su,P,ti,log){
   return `<div class="tmrw" role="status"><div class="eyebrow">What to expect tomorrow</div><b>${head}</b><p>${body}</p></div>`;
 }
 
+
+/* ---------- First-run onboarding ---------- */
+let ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false};
+const OB_INTRO=[
+ {eye:"The science",h:"That morning boost? Mostly <em>withdrawal relief.</em>",p:"In a study of 379 people, regular coffee drinkers who had caffeine were no more alert than people who rarely drink it. Your first cup mostly undoes the overnight withdrawal from yesterday's.",s:["rogers2010"],art:"boost"},
+ {eye:"Why gradual",h:"Cold turkey hurts. <em>Gradual doesn't have to.</em>",p:"About half of people who quit abruptly get headaches, and 13% have symptoms that disrupt their day. Johns Hopkins researchers teach gradual reduction because it can reduce or eliminate them.",s:["juliano2004","jhu2004"],art:"taper"},
+ {eye:"How it works",h:"Just fill to <em>the line.</em>",p:"Each day you get a fill line for your own mug. It drops a little at a time. Once two cups would be half full, you switch to one full cup. Same coffee, fewer pours.",s:[],art:"line"},
+ {eye:"It adapts",h:"Tell it how you feel. <em>It adjusts.</em>",p:"Rate headache, focus, mood and fatigue each day. Every week, a check-in holds, slows or keeps your plan going based on what you logged.",s:["cwsq2012"],art:"check"}
+];
+const OB_STEPS=1+OB_INTRO.length+4+1; // welcome, intro, 4 questions, reveal
+function obArt(k){
+  if(k==="boost"){
+    return `<svg viewBox="0 0 300 150" aria-hidden="true" font-family="Archivo, sans-serif">
+      <line x1="20" x2="280" y1="110" y2="110" stroke="#dcdcd8"/>
+      <path d="M20 60 C70 60 80 112 120 112 C150 112 150 60 170 60 C200 60 210 112 250 112 L280 112" fill="none" stroke="#111" stroke-width="2.5"/>
+      <line x1="20" x2="280" y1="60" y2="60" stroke="#e8480c" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="22" y="52" font-size="11" font-weight="700" fill="#e8480c">NON-USER BASELINE</text>
+      <text x="120" y="132" font-size="11" text-anchor="middle" fill="#5a5a5a">overnight dip</text>
+      <text x="166" y="44" font-size="11" fill="#111">← coffee lifts you back</text>
+      <path d="M160 100 v-30" stroke="#111" stroke-width="1.5" marker-end="url(#ar)"/>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+    </svg>`;
+  }
+  if(k==="taper"){
+    let bars="";for(let i=0;i<14;i++){const h=96-i*6.6;bars+=`<rect x="${30+i*18}" y="${120-h}" width="12" height="${h}" fill="#111"/>`}
+    return `<svg viewBox="0 0 300 150" aria-hidden="true" font-family="Archivo, sans-serif">
+      <rect x="30" y="24" width="12" height="96" fill="#dcdcd8"/><rect x="48" y="118" width="12" height="2" fill="#dcdcd8"/>
+      <text x="30" y="16" font-size="11" font-weight="700" fill="#5a5a5a">COLD TURKEY</text>
+      <g transform="translate(0,0)">${bars}</g>
+      <text x="282" y="16" font-size="11" font-weight="700" text-anchor="end" fill="#e8480c">GRADUAL</text>
+      <line x1="24" x2="286" y1="120.5" y2="120.5" stroke="#111"/>
+      <text x="30" y="138" font-size="10" fill="#5a5a5a">week 1</text><text x="282" y="138" font-size="10" text-anchor="end" fill="#5a5a5a">coffee free</text>
+    </svg>`;
+  }
+  if(k==="line")return mugSVG(65,65);
+  return `<svg viewBox="0 0 300 140" aria-hidden="true" font-family="Archivo, sans-serif">
+    ${["Headache","Focus","Mood","Fatigue"].map((n,i)=>`<text x="20" y="${30+i*28}" font-size="13" font-weight="700" fill="#111">${n}</text>${[0,1,2,3].map(v=>`<rect x="${110+v*44}" y="${16+i*28}" width="40" height="20" fill="${v===[1,0,1,2][i]?(v===3?"#e8480c":"#111"):"#fff"}" stroke="#111" stroke-width="1.5"/>`).join("")}`).join("")}
+  </svg>`;
+}
+function obProgress(){return `<div class="ob-prog" aria-hidden="true">${[...Array(OB_STEPS-1).keys()].map(i=>`<i class="${i<ob.step?"on":""}"></i>`).join("")}</div>`}
+function renderOnboarding(){
+  const su=ob.su,st=ob.step,nI=OB_INTRO.length;
+  const top=(skip)=>`<div class="ob-top"><button class="ob-back" id="obBack" aria-label="Back" ${st===0?"hidden":""}>‹</button>${obProgress()}${skip?`<button class="ob-skip" id="obSkip">Skip</button>`:`<span class="ob-skip"></span>`}</div>`;
+  let body,foot,skip=false;
+  if(st===0){
+    $("#app").innerHTML=`<div class="ob welcome">
+      <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div><span class="eyebrow muted">Quit coffee, gently</span></div>
+      <div class="ob-body">
+        <div class="ob-art">${mugSVG(80,55)}</div>
+        <h1>Your last cup starts <em>here.</em></h1>
+        <p class="lede">Quit coffee by pouring a little less each day. No cold turkey and no milligram math, just a line on your mug that drops until it's empty.</p>
+      </div>
+      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">Takes about a minute · Your data stays on this device</p></div>
+    </div>`;
+    $("#obNext").onclick=()=>{ob.step=1;renderOnboarding()};
+    return;
+  }
+  if(st<=nI){
+    const c=OB_INTRO[st-1];skip=true;
+    body=`<div class="ob-art">${obArt(c.art)}</div><div class="eyebrow" style="color:var(--accent)">${c.eye} · ${st} of ${nI}</div><h1>${c.h}</h1><p class="lede">${esc(c.p)}</p>${c.s.length?`<div class="cite">Source: ${srcLinks(c.s)}</div>`:""}`;
+    foot=`<button class="primary" id="obNext">${st===nI?"Set up my plan":"Next"}</button>`;
+  }else if(st===nI+1){
+    const oz=[8,12,16,20];
+    body=`<div class="eyebrow muted">Your mug · 1 of 4</div><h1>How big is your mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
+      <div class="choice">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}">${o} oz <small>${{8:"Small cup",12:"Standard mug",16:"Large mug",20:"Travel mug"}[o]}</small></button>`).join("")}</div>
+      <div class="inline" style="margin-top:10px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>`;
+    foot=`<button class="primary" id="obNext">Next</button>`;
+  }else if(st===nI+2){
+    body=`<div class="eyebrow muted">Your pour · 2 of 4</div><h1>How full do you usually pour it?</h1>
+      <div class="ob-art" id="obMug">${mugSVG(su.fill,su.fill)}</div>
+      <div class="control" style="grid-template-columns:1fr 56px"><input type="range" id="obFill" min="30" max="100" step="5" value="${su.fill}" aria-label="Usual fill percent"><output class="num" id="obFillOut" style="font-size:20px">${su.fill}%</output></div>`;
+    foot=`<button class="primary" id="obNext">Next</button>`;
+  }else if(st===nI+3){
+    const mugs=n=>[...Array(Math.ceil(n)).keys()].map(i=>`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 6v15q0 4 4 4h10q4 0 4-4V6" fill="${i<Math.floor(n)?"#111":"none"}" stroke="#111" stroke-width="2"/><path d="M23 10c5 0 5 7 0 7" fill="none" stroke="#111" stroke-width="2"/>${i>=Math.floor(n)?'<path d="M5 15h18v6q0 4-4 4H9q-4 0-4-4z" fill="#111"/>':""}</svg>`).join("");
+    body=`<div class="eyebrow muted">Your habit · 3 of 4</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
+      <div class="bigstep"><button id="obMinus" aria-label="Fewer mugs">−</button><span class="v num" id="obMugs">${su.mugs}</span><button id="obPlus" aria-label="More mugs">+</button></div>
+      <div class="mugrow" id="obMugRow">${mugs(su.mugs)}</div>`;
+    foot=`<button class="primary" id="obNext">Next</button>`;
+    $("#app").dataset.mugs="1";
+    window._obMugs=mugs;
+  }else if(st===nI+4){
+    const opts=[[95,"Typical home brew","about 95 mg per 8 oz"],[120,"Stronger than average","120 mg per 8 oz"],[150,"Very strong or coffee shop","150 mg per 8 oz"]];
+    body=`<div class="eyebrow muted">Your coffee · 4 of 4</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
+      <div class="choice">${opts.map(o=>`<button data-mg="${o[0]}" aria-pressed="${su.mg8===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
+      <div class="cite" style="margin-top:8px">Source: ${srcLinks(["mccusker2003"])}</div>`;
+    foot=`<button class="primary" id="obNext">Build my plan</button>`;
+  }else{
+    const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
+    const tmp={...su,start};const saveAdj=state.adj;state.adj=[];_pc={k:null};
+    const P=phases(tmp),d0=planFor(tmp,0),N=P.total;
+    let bars="";const bw=280/(N+1);
+    for(let d=0;d<N;d++){const p=planFor(tmp,d),v=p.fill*p.mugs/100;const h=v/Math.max(1,su.mugs*su.fill/100)*70;bars+=`<rect x="${(10+d*bw+bw*.15).toFixed(1)}" y="${(84-h).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${h.toFixed(1)}" fill="#111"/>`}
+    state.adj=saveAdj;_pc={k:null};
+    const end=fmt(addDays(start,N),{month:"short",day:"numeric"});
+    body=`<div class="eyebrow" style="color:var(--accent)">Your plan</div>
+      <div class="reveal-date">Coffee free by <span>${end}.</span></div>
+      <p class="lede">${P.total} days (about ${Math.round(P.total/7)} weeks), starting at ${mgTxt(baseMg(su))} a day. Never more than about a 25% cut per week.</p>
+      <div class="minichart"><svg viewBox="0 0 300 104" font-family="Archivo, sans-serif" aria-label="Daily coffee falling to zero over ${N} days"><line x1="8" x2="292" y1="84.5" y2="84.5" stroke="#111"/>${bars}<text x="10" y="100" font-size="10" fill="#5a5a5a">${fmt(start,{month:"short",day:"numeric"})}</text><text x="290" y="100" font-size="10" text-anchor="end" fill="#e8480c" font-weight="700">${end}</text></svg></div>
+      <div class="pre" style="margin:12px 0 10px"><div class="eyebrow muted">Day 1</div><b>Fill your mug to ${d0.fill}%${d0.mugs>1?`, ${d0.mugs} times`:""}.</b></div>
+      <div class="eyebrow muted" style="margin-top:4px">Start</div>
+      <div class="seg2" role="group" aria-label="Start date"><button id="obToday" aria-pressed="${!ob.startTomorrow}">Today</button><button id="obTom" aria-pressed="${ob.startTomorrow}">Tomorrow</button></div>`;
+    foot=`<button class="primary" id="obNext">Start my plan</button><p class="note">Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>`;
+  }
+  $("#app").innerHTML=`<div class="ob">${top(skip)}<div class="ob-body">${body}</div><div class="ob-foot">${foot}</div></div>`;
+  const go=n=>{ob.step=n;renderOnboarding();window.scrollTo(0,0)};
+  $("#obBack").onclick=()=>go(Math.max(0,st-1));
+  if($("#obSkip"))$("#obSkip").onclick=()=>go(nI+1);
+  document.querySelectorAll("[data-oz]").forEach(b=>b.onclick=()=>{su.mugOz=+b.dataset.oz;renderOnboarding()});
+  if($("#obOz"))$("#obOz").onchange=e=>{const v=+e.target.value;if(v>=2&&v<=40){su.mugOz=v;renderOnboarding()}};
+  if($("#obFill"))$("#obFill").oninput=e=>{su.fill=+e.target.value;$("#obFillOut").textContent=su.fill+"%";$("#obMug").innerHTML=mugSVG(su.fill,su.fill)};
+  const setM=v=>{su.mugs=Math.min(10,Math.max(.5,v));$("#obMugs").textContent=su.mugs;$("#obMugRow").innerHTML=window._obMugs(su.mugs)};
+  if($("#obMinus")){$("#obMinus").onclick=()=>setM(su.mugs-.5);$("#obPlus").onclick=()=>setM(su.mugs+.5)}
+  document.querySelectorAll("[data-mg]").forEach(b=>b.onclick=()=>{su.mg8=+b.dataset.mg;renderOnboarding()});
+  if($("#obToday")){$("#obToday").onclick=()=>{ob.startTomorrow=false;renderOnboarding()};$("#obTom").onclick=()=>{ob.startTomorrow=true;renderOnboarding()}}
+  $("#obNext").onclick=()=>{
+    if(st<OB_STEPS-1){go(st+1);return}
+    const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
+    state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};state.adj=[];state.checkins={};state.onboarded=true;
+    save();viewDate=null;draft=null;_pc={k:null};render();window.scrollTo(0,0);
+  };
+}
+/* Plan starts tomorrow: a waiting screen */
+function renderPre(su,P){
+  const d0=planFor(su,0),f=FACTS[openFact%FACTS.length];
+  $("#app").innerHTML=`
+  <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div><button class="linkbtn" id="edit">Edit plan</button></div>
+  <div class="hero"><div class="bigday num">0</div><div class="hero-side"><div class="eyebrow muted">Starts ${fmt(su.start,{weekday:"long"})}</div><div class="phase">Tonight, drink as usual. Day 1 is tomorrow.</div></div></div>
+  <section><div class="eyebrow">Tomorrow</div><p class="instruction">Fill your mug to <em>${d0.fill}%</em>${d0.mugs>1?`, <em>${d0.mugs}</em> times`:", once"}.</p>
+    <div class="mugwrap">${mugSVG(d0.fill,d0.fill)}</div>
+    <p class="note">Coffee free by ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Want it on the fridge? Print your chart now.</p>
+    <button class="secondary" id="fridgeBtn" style="margin-top:8px">Print a fridge chart</button></section>
+  <section class="factsec"><div class="sec-head"><h2 class="eyebrow" id="factH">Why quit · finding ${openFact%FACTS.length+1} of ${FACTS.length}</h2></div>
+    <div class="fact"><span class="tag">${esc(f.t)}</span><p>${esc(f.p)}</p></div><div class="cite">Source: ${srcLinks(f.s)}</div></section>`;
+  $("#edit").onclick=()=>{setupDraft={...state.setup};render();window.scrollTo(0,0)};
+  $("#fridgeBtn").onclick=openFridge;
+}
+/* Launch screen, shown briefly on every open */
+function showLaunch(){
+  const L=$("#launch");
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let sub="Quit coffee, gently";
+  if(state.setup){const su=state.setup,ti=diff(su.start,todayIso()),P=phases(su);sub=ti<0?"Starts tomorrow":ti>=P.total?"Coffee free":"Day "+(ti+1)+" of "+P.total}
+  L.innerHTML=`<div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 10v30q0 10 10 10h18q10 0 10-10V10" fill="none" stroke="#111" stroke-width="4"/><path d="M48 18c10 0 10 16 0 16" fill="none" stroke="#111" stroke-width="4"/><line x1="12" x2="46" y1="26" y2="26" stroke="#e8480c" stroke-width="3" stroke-dasharray="5 4"/><path d="M12 30h34v10q0 8-8 8H20q-8 0-8-8z" fill="#111"/></svg><div class="lw">LAST<span>/</span>CUP</div><div class="ld">${sub}</div></div>`;
+  const hide=()=>{L.classList.add("hide");setTimeout(()=>L.style.display="none",400)};
+  L.onclick=hide;setTimeout(hide,reduce?300:1100);
+}
+
 /* ---------- Weekly check-in ---------- */
 function effFill(su,mg){const full=su.mugs*su.mugOz*su.mg8/8;return full?mg/full*100:0}
 function assess(w){
@@ -882,6 +1078,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeF
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.setup&&!setupDraft){const P=phases(state.setup);drawChart(state.setup,P,diff(state.setup.start,todayIso()))}},150)});
 
 render();
+showLaunch();
 </script>
 </body>
 </html>

@@ -6,6 +6,7 @@ Built as a single self-contained `index.html` (no build step, no server, no depe
 
 ## Features
 
+- **Opening screen and first-run onboarding.** A brief launch screen on every open, then for new users a welcome, four short science cards, four one-question setup screens, and a plan reveal with your coffee-free date and a choice to start today or tomorrow.
 - **Personal taper plan.** Enter mug size, usual fill, mugs per day and coffee strength. The plan runs 4 to 6 weeks depending on your starting dose and never cuts more than about 25% of your starting amount per week.
 - **Fewer, fuller cups.** The plan tracks total daily coffee and splits it into the fewest cups that fit in a full mug, so two 50% cups become one full cup.
 - **Daily logger with a mug drawing.** Black outline mug on white, hatched to show what you poured, with an orange line for today's target.
