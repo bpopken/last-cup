@@ -247,6 +247,13 @@ body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 /* onboarding */
 .ob{min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 44px);display:flex;flex-direction:column}
 .ob-top{display:flex;align-items:center;gap:12px;height:40px}
+.bkta{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
+.bkta[hidden]{display:none}
+.bkbtns{display:grid;gap:8px;margin-top:10px}
+.bkbtns .primary{margin-top:0}
+.bkerr{font-weight:700;margin:10px 0 0}
+.obpv{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:8px 12px;border:1.5px dashed var(--ink);border-radius:10px;font-size:13px;font-weight:600}
+.obpv button{background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
 .ob-back{width:36px;height:36px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);font-size:17px;line-height:1}
 .ob-back[hidden]{display:block;visibility:hidden}
 .ob-prog{flex:1;display:flex;gap:3px}
@@ -884,6 +891,8 @@ function openMenu(){
     <li><button data-m="install">Save to Home Screen ${ENV.standalone?'<span class="ok">Installed</span>':"<small>keeps your data safe</small>"}</button></li>
     <li><button data-m="data">Your data and privacy <small>stays on this device</small></button></li>
     <li><button data-m="sources">Sources and studies <small>${Object.keys(SRC).length} references</small></button></li>
+    <li><button data-m="backup">Back up or restore data <small>${has?"save a copy, or load one":"load a saved backup"}</small></button></li>
+    ${has?`<li><button data-m="intro">Replay intro <small>preview only, your plan stays</small></button></li>`:""}
     ${has?`<li class="danger-row"><button data-m="reset">Reset all data <small>erases plan and logs</small></button></li>`:""}
    </ul><p class="note">Not medical advice.</p>`;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
@@ -892,6 +901,8 @@ function openMenu(){
     if(m==="edit"){closeSheet();setupDraft={...state.setup};render();window.scrollTo(0,0)}
     else if(m==="fridge"){closeSheet();openFridge()}
     else if(m==="sens")openSensSheet();
+    else if(m==="backup")bkSheet();
+    else if(m==="intro"){closeSheet();ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{},preview:true};renderOnboarding();window.scrollTo(0,0)}
     else if(m==="install")openInfoSheet("Save to Home Screen","Install",`<p class="why">Last Cup is a web app, not an App Store app. Adding it to your Home Screen gives it an icon and keeps your plan and logs from being erased.</p>${installSteps()}`);
     else if(m==="data")openInfoSheet("Your data","Privacy",dataInfoHTML());
     else if(m==="sources")openInfoSheet("Sources","Research",`<ol class="foot" style="padding-left:18px">${Object.values(SRC).map(x=>`<li style="margin:6px 0"><a href="${x.u}" target="_blank" rel="noopener">${esc(x.c)}</a></li>`).join("")}</ol>`);
@@ -956,6 +967,59 @@ const OB_INTRO=[
  {eye:"It adapts",h:"Tell it how you feel. <em>It adjusts.</em>",p:"Rate headache, focus, mood and fatigue each day. Every week, a check-in holds, slows or keeps your plan going based on what you logged.",s:["cwsq2012"],art:"check"}
 ];
 const OB_STEPS=1+OB_INTRO.length+5+1; // welcome, intro, 4 plan questions, sensitivity, reveal
+/* back up and restore: a JSON copy of state that survives deleting the app */
+const bkText=()=>JSON.stringify({app:"last-cup",v:1,exported:new Date().toISOString(),data:state});
+const bkName=()=>"last-cup-backup-"+todayIso()+".json";
+function bkMsg(t){const m=$("#bkmsg");if(m)m.textContent=t}
+function bkDownload(txt){try{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bkMsg("Backup file saved.")}catch(e){bkMsg("Could not save a file here. Try Copy as text.")}}
+async function bkFile(){
+  const txt=bkText();let dl=null;
+  try{if(window.claude&&window.claude.use)dl=await window.claude.use("downloads")}catch(e){}
+  if(dl){try{await dl.save({filename:bkName(),data:txt});bkMsg("Backup saved.");return}catch(e){const c=e&&e.code;if(c==="declined")return;if(c==="rate_limited"){bkMsg("One moment, then try again.");return}}}
+  bkLegacy(txt)}
+function bkLegacy(txt){
+let f=null;try{f=new File([txt],bkName(),{type:"application/json"})}catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:bkName()}).then(()=>bkMsg("Backup saved.")).catch(e=>{if(!e||e.name!=="AbortError")bkDownload(txt)});return}
+  bkDownload(txt)}
+function bkCopy(){
+  const txt=bkText(),show=()=>{const ta=$("#bkout");ta.hidden=false;ta.value=txt;ta.focus();ta.select();bkMsg("Copy the text below and keep it in Notes.")};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>bkMsg("Backup copied. Paste it into Notes to keep it.")).catch(show);else show()}
+function bkWhen(iso){const d=new Date(iso);return isNaN(d)?"an unknown date":d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})+" at "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
+let bkPending=null;
+function bkCheck(txt){
+  const c=$("#bkc");if(!c)return;bkPending=null;let o=null;
+  try{o=JSON.parse(String(txt||"").trim())}catch(e){}
+  let err="";if(!o||typeof o!=="object")err="That is not a Last Cup backup. Pick the .json file you saved, or paste its full text.";
+  else if(o.app&&o.app!=="last-cup")err="That backup is from a different app.";
+  const d=o&&o.app==="last-cup"?o.data:o,su=d&&d.setup;
+  if(!err&&!(su&&typeof su==="object"&&+su.mugOz>0&&+su.fill>0&&+su.mugs>0&&+su.mg8>0&&/^\d{4}-\d\d-\d\d$/.test(su.start)))err="That backup has no plan in it.";
+  if(err){c.innerHTML=`<p class="bkerr" role="alert">${esc(err)}</p>`;return}
+  bkPending=d;const n=Object.keys(d.logs||{}).length;
+  c.innerHTML=`<div class="remedy"><h3>Restore this backup?</h3><p>Saved ${esc(bkWhen(o.exported||""))}, with ${n} day${n===1?"":"s"} logged. It replaces your plan and every log on this device. Back up first if you want to keep what is here now.</p>
+    <div class="bkbtns"><button class="primary" id="bkYes">Restore</button><button class="secondary" id="bkNo">Cancel</button></div></div>`;
+  $("#bkYes").onclick=bkRestore;$("#bkNo").onclick=()=>{bkPending=null;c.innerHTML=""};$("#bkYes").focus();c.scrollIntoView({block:"nearest",behavior:"smooth"})}
+function bkRestore(){
+  if(!bkPending)return;state=bkPending;if(!state.logs||typeof state.logs!=="object")state.logs={};bkPending=null;
+  save();viewDate=null;draft=null;setupDraft=null;_pc={k:null};ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};
+  closeSheet();render();window.scrollTo(0,0);
+  openInfoSheet("Backup restored","Your data",`<p class="why">Your plan and ${Object.keys(state.logs).length} logged days are back on this device.</p>`)}
+function bkSheet(){
+  const has=!!state.setup;bkPending=null;
+  openInfoSheet("Back up or restore","Your data",`
+   <div class="remedy"><h3>Back up</h3><p>${has?"Save a copy of your plan and every daily log. Keep the file in Files, or copy the text into Notes. Use it to bring everything back after deleting the app.":"Nothing to back up yet. Set up your plan first."}</p>
+    ${has?`<div class="bkbtns"><button class="primary" id="bkSave">Save backup file</button><button class="secondary" id="bkCopy">Copy as text</button></div><textarea class="bkta" id="bkout" rows="4" readonly hidden aria-label="Backup text"></textarea>`:""}<p class="note" id="bkmsg" aria-live="polite"></p></div>
+   <div class="remedy"><h3>Restore</h3><p>Load a backup to bring everything back on this device. It replaces what is here now.</p>
+    <div class="bkbtns"><label class="secondary" for="bkfile" style="text-align:center;cursor:pointer">Choose backup file</label></div><input type="file" id="bkfile" accept=".json,application/json,text/plain" hidden>
+    <textarea class="bkta" id="bkin" rows="3" placeholder="Or paste backup text here" aria-label="Paste backup text"></textarea>
+    <div class="bkbtns"><button class="secondary" id="bkPaste">Restore pasted text</button></div><div id="bkc" aria-live="polite"></div></div>`);
+  if($("#bkSave")){$("#bkSave").onclick=bkFile;$("#bkCopy").onclick=bkCopy}
+  $("#bkPaste").onclick=()=>bkCheck($("#bkin").value);
+  $("#bkfile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bkCheck(r.result);r.onerror=()=>bkCheck("");r.readAsText(f);e.target.value=""};
+}
+/* intro preview for testing: replays onboarding without touching the saved plan */
+function obPv(){return ob.preview?`<div class="obpv"><span>Intro preview. Your plan is safe.</span><button id="obExit">Exit</button></div>`:""}
+function wirePv(){const b=$("#obExit");if(b)b.onclick=endObPreview}
+function endObPreview(){ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};render();window.scrollTo(0,0)}
 function obArt(k){
   if(k==="boost"){
     return `<svg viewBox="0 0 300 150" aria-hidden="true" font-family="Archivo, sans-serif">
@@ -1001,13 +1065,14 @@ function obArt(k){
 }
 function obProgress(){return `<div class="ob-prog" aria-hidden="true">${[...Array(OB_STEPS-1).keys()].map(i=>`<i class="${i<ob.step?"on":""}"></i>`).join("")}</div>`}
 function renderOnboarding(){
+  showFab(false);
   const su=ob.su,st=ob.step,nI=OB_INTRO.length;
   const top=(skip)=>`<div class="ob-top"><button class="ob-back" id="obBack" aria-label="Back" ${st===0?"hidden":""}>‹</button>${obProgress()}${skip?`<button class="ob-skip" id="obSkip">Skip</button>`:`<span class="ob-skip"></span>`}</div>`;
   let body,foot,skip=false;
   if(st===0){
     if(ob.install){renderInstallStep();return}
-    $("#app").innerHTML=`<div class="ob welcome">
-      <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>
+    $("#app").innerHTML=`<div class="ob welcome">${obPv()}
+      <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${ob.preview?"":menuBtn()}</div>
       <div class="ob-body">
         <div class="ob-art">${mugSVG(80,55)}</div>
         <h1>Your last cup starts <em>here.</em></h1>
@@ -1015,7 +1080,7 @@ function renderOnboarding(){
       </div>
       <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">Takes about a minute · Your data stays on this device</p></div>
     </div>`;
-    wireMenu();
+    wireMenu();wirePv();
     $("#obNext").onclick=()=>{if(!ENV.standalone&&!ob.installSeen){ob.install=true}else ob.step=1;renderOnboarding();window.scrollTo(0,0)};
     return;
   }
@@ -1068,10 +1133,11 @@ function renderOnboarding(){
       <div class="pre" style="margin:12px 0 10px"><div class="eyebrow muted">Day 1</div><b>Fill your mug to ${d0.fill}%${d0.mugs>1?`, ${d0.mugs} times`:""}, and finish by ${(()=>{const r=sensScore(ob.sens);return r&&r.level==="high"?"10 am":"noon"})()}.</b></div>
       <div class="eyebrow muted" style="margin-top:4px">Start</div>
       <div class="seg2" role="group" aria-label="Start date"><button id="obToday" aria-pressed="${!ob.startTomorrow}">Today</button><button id="obTom" aria-pressed="${ob.startTomorrow}">Tomorrow</button></div>`;
-    foot=`<button class="primary" id="obNext">Start my plan</button><p class="note">Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>`;
+    foot=`<button class="primary" id="obNext">${ob.preview?"Finish preview":"Start my plan"}</button><p class="note">Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>`;
   }
-  $("#app").innerHTML=`<div class="ob">${top(skip)}<div class="ob-body">${body}</div><div class="ob-foot">${foot}</div></div>`;
+  $("#app").innerHTML=`<div class="ob">${obPv()}${top(skip)}<div class="ob-body">${body}</div><div class="ob-foot">${foot}</div></div>`;
   const go=n=>{ob.step=n;renderOnboarding();window.scrollTo(0,0)};
+  wirePv();
   $("#obBack").onclick=()=>go(Math.max(0,st-1));
   if($("#obSkip"))$("#obSkip").onclick=()=>go(nI+1);
   document.querySelectorAll("[data-oz]").forEach(b=>b.onclick=()=>{su.mugOz=+b.dataset.oz;renderOnboarding()});
@@ -1084,6 +1150,7 @@ function renderOnboarding(){
   if($("#obToday")){$("#obToday").onclick=()=>{ob.startTomorrow=false;renderOnboarding()};$("#obTom").onclick=()=>{ob.startTomorrow=true;renderOnboarding()}}
   $("#obNext").onclick=()=>{
     if(st<OB_STEPS-1){go(st+1);return}
+    if(ob.preview){endObPreview();return}
     const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
     state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};state.adj=[];state.checkins={};state.onboarded=true;
     {const r=sensScore(ob.sens);if(r)state.sens={a:{...ob.sens},...r}}
@@ -1092,7 +1159,7 @@ function renderOnboarding(){
 }
 function renderInstallStep(){
   const title=ENV.mobile||ENV.framed?"First, save it to your <em>Home Screen.</em>":"Keep it in <em>one browser.</em>";
-  $("#app").innerHTML=`<div class="ob">
+  $("#app").innerHTML=`<div class="ob">${obPv()}
     <div class="ob-top"><button class="ob-back" id="obBack" aria-label="Back">‹</button><span style="flex:1"></span><span class="ob-skip"></span></div>
     <div class="ob-body">
       <div class="eyebrow" style="color:var(--accent)">Before you start</div>
@@ -1102,6 +1169,7 @@ function renderInstallStep(){
     </div>
     <div class="ob-foot"><button class="primary" id="obCont">${ENV.mobile&&!ENV.framed?"Continue in the browser for now":"Continue"}</button>${ENV.mobile&&!ENV.framed?`<p class="note">You can install later from the menu, but a plan started here stays in the browser.</p>`:""}</div>
   </div>`;
+  wirePv();
   $("#obBack").onclick=()=>{ob.install=false;renderOnboarding()};
   $("#obCont").onclick=()=>{ob.install=false;ob.installSeen=true;ob.step=1;renderOnboarding();window.scrollTo(0,0)};
 }
