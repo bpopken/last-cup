@@ -1072,15 +1072,16 @@ function renderOnboarding(){
   if(st===0){
     if(ob.install){renderInstallStep();return}
     $("#app").innerHTML=`<div class="ob welcome">${obPv()}
-      <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${ob.preview?"":menuBtn()}</div>
+      <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div></div>
       <div class="ob-body">
         <div class="ob-art">${mugSVG(80,55)}</div>
         <h1>Your last cup starts <em>here.</em></h1>
         <p class="lede">Quit coffee by pouring a little less each day. No cold turkey and no milligram math, just a line on your mug that drops until it's empty.</p>
       </div>
-      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">Takes about a minute · Your data stays on this device</p></div>
+      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">Takes about a minute · Your data stays on this device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">Moving from another device? <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">Restore a backup</button></p>`}</div>
     </div>`;
-    wireMenu();wirePv();
+    wirePv();
+    if($("#obRestore"))$("#obRestore").onclick=bkSheet;
     $("#obNext").onclick=()=>{if(!ENV.standalone&&!ob.installSeen){ob.install=true}else ob.step=1;renderOnboarding();window.scrollTo(0,0)};
     return;
   }
