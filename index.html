@@ -135,6 +135,28 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 .fab svg{width:18px;height:18px;fill:var(--accent);stroke:none}
 body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 .backlink{background:none;border:0;padding:4px 0 8px;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.foryou{border:1.5px solid var(--ink);padding:12px 14px;margin-top:14px}
+.foryou b{display:block;font-size:16px;font-weight:800;margin-top:2px}
+.foryou p{font-family:var(--body);font-size:14px;line-height:1.4;margin:4px 0 0}
+.foryou .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.linkbtn.u{font-size:13px;font-weight:800;padding:0;text-decoration:underline;text-underline-offset:3px}
+.pick{display:grid;gap:6px;margin:6px 0 4px}
+.pick button{border:1.5px solid var(--ink);background:var(--paper);padding:11px 12px;border-radius:2px;font-weight:700;font-size:14px;text-align:left;min-height:44px}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.plans{list-style:none;margin:8px 0 12px;padding:0}
+.plans li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;border-top:1px solid var(--rule);padding:10px 0;font-family:var(--body);font-size:15px;line-height:1.35}
+.plans li b{font-family:var(--display)}
+.plans .x{border:0;background:none;font-size:20px;line-height:1;min-width:44px;min-height:44px;margin:-10px -12px -10px 0}
+.ifthen{background:var(--tint);padding:12px 14px;font-family:var(--body);font-size:16px;line-height:1.4;margin:12px 0}
+.ft{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:13px}
+.ft td{padding:7px 0;border-top:1px solid var(--rule);vertical-align:middle}
+.ft td.n{text-align:right;color:var(--ink-2);width:58px}
+.ft .track{display:block;height:10px;background:var(--tint);position:relative;margin:0 8px}
+.ft .track i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.surfcap{min-height:96px;font-family:var(--body);font-size:20px;line-height:1.35;margin:14px 0 10px}
+.surfbar{height:6px;background:var(--tint);position:relative;margin-bottom:14px}
+.surfbar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.remedy .act{margin-top:6px}
 .tip2{border-left:3px solid var(--ink);padding:8px 0 8px 12px;margin:10px 0 2px}
 .tip2 .eyebrow{color:var(--ink-2)}
 .tip2 p{margin:3px 0 0;font-size:14px;line-height:1.38}
@@ -328,6 +350,14 @@ body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 <script>
 /* ---------- Sources ---------- */
 const SRC={
+  caffeq2012:{c:"Huntley & Juliano, Caffeine Expectancy Questionnaire, 2012",u:"https://api.isr.umich.edu/?p=188440"},
+  mccq2018:{c:"Ágoston et al., Int J Ment Health Addict, 2018",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6096549"},
+  roehrs2008:{c:"Roehrs & Roth, Sleep Med Rev, 2008",u:"https://pubmed.ncbi.nlm.nih.gov/17950009/"},
+  sleepdiary:{c:"MIDUS 7-day caffeine and sleep diary study",u:"https://midus.wisc.edu/findings/pdfs/2056.pdf"},
+  gollwitzer2006:{c:"Gollwitzer & Sheeran, if-then plans meta-analysis, 2006 (NCI summary)",u:"https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions"},
+  iidiet:{c:"Meta-analysis of if-then plans for healthy eating, Advances in Consumer Research vol. 44",u:"https://repositorio.comillas.edu/jspui/bitstream/11531/18590/1/acr_vol44_1021707.pdf"},
+  bowen2009:{c:"Bowen & Marlatt, Psychol Addict Behav, 2009",u:"https://pubmed.ncbi.nlm.nih.gov/20025372/"},
+  juliano2008exp:{c:"APA Monitor on Juliano's expectancy research, 2008",u:"https://www.apa.org/monitor/2008/04/caffeine"},
   rogers2010:{c:"Rogers et al., Neuropsychopharmacology, 2010",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC3055635"},
   james2005:{c:"James & Rogers, Psychopharmacology, 2005",u:"https://link.springer.com/doi/10.1007/s00213-005-0084-6"},
   rogers2013:{c:"Rogers et al., Psychopharmacology, 2013",u:"https://research-information.bris.ac.uk/en/publications/faster-but-not-smarter-effects-of-caffeine-and-caffeine-withdrawa/"},
@@ -370,6 +400,9 @@ const SRC={
 
 /* ---------- Daily findings (one per logged day) ---------- */
 const FACTS=[
+ {t:"Performance",s:["roehrs2008"],p:"A sleep medicine review concluded that for people who sleep normally, caffeine mostly restores performance lost to sleepiness or overnight withdrawal. It doesn't lift you above your normal."},
+ {t:"Expectation",s:["caffeq2012"],p:"In a study of over 1,000 people, beliefs about what caffeine does predicted signs of dependence, including withdrawal and finding it hard to stop. The belief most tied to regular use: that you need it to avoid feeling bad."},
+ {t:"Expectation",s:["juliano2008exp"],p:"In Laura Juliano's lab, simply expecting caffeine eased some withdrawal symptoms in the short term. What you believe about coffee partly shapes how you feel without it."},
  {t:"Performance",s:["rogers2010"],p:"Researchers had 379 people skip caffeine for 16 hours, then gave them caffeine or a placebo. Regular coffee drinkers who got caffeine ended up no more alert than people who rarely drink it. The lift from your morning cup is mostly overnight withdrawal being undone."},
  {t:"Performance",s:["james2005"],p:"A review of the controlled research concluded that once withdrawal is accounted for, the mood and performance gains regular users credit to caffeine are almost wholly the reversal of withdrawal effects."},
  {t:"Performance",s:["rogers2013"],p:"Faster, not smarter. In 369 adults, caffeine sped up finger tapping and reaction times, but in light users it raised anxiety and jitteriness enough to cancel out the drop in sleepiness. Frequent use did not leave anyone mentally sharper."},
@@ -422,12 +455,14 @@ const SYMPTOMS=[
  ]},
  {k:"fatigue",n:"Low energy",why:"Fatigue and decreased energy are validated withdrawal symptoms. They fade within days of each step.",ws:["juliano2004"],r:[
   {h:"Easy movement",p:"In a six week trial, 20 minutes of low intensity cycling three times a week cut fatigue by 65% in tired, sedentary adults. A relaxed walk counts.",s:"puetz2008"},
+  {h:"Check last night's sleep",p:"For people who sleep normally, caffeine mostly restores performance lost to sleepiness or overnight withdrawal. If you slept short, some of this may be sleep debt, not missing coffee. Studies disagree on how much daytime coffee itself costs you in sleep, so watch your own pattern.",s:["roehrs2008","sleepdiary"]},
   {h:"Get into bright light",p:"In sleep-deprived young drivers, bright light improved driving performance and sleepiness, alone or combined with caffeine. Daylight is the free version.",s:"light2021"}
  ]},
  {k:"fog",n:"Brain fog",why:"Difficulty concentrating and a foggy head are among the 10 validated symptoms. Overnight withdrawal measurably slows thinking, which is exactly what the taper keeps small.",ws:["juliano2004","rogers2005"],r:[
   {h:"10 minute nap",p:"A 10 minute afternoon nap improved alertness and cognitive performance immediately, with no grogginess.",s:"brooks2006"},
   {h:"Short walk outside",p:"Low intensity exercise raised energy and reduced fatigue in the Puetz trial, with benefits not tied to fitness gains.",s:"puetz2008"},
-  {h:"Remember the clock",p:"Symptoms peak 20 to 51 hours after a cut and resolve within 2 to 9 days.",s:"juliano2004"}
+  {h:"Remember the clock",p:"Symptoms peak 20 to 51 hours after a cut and resolve within 2 to 9 days.",s:"juliano2004"},
+  {h:"Check last night's sleep",p:"With normal sleep, caffeine mostly restores performance lost to sleepiness or overnight withdrawal. A short night can feel like missing coffee. The evidence on daytime coffee and sleep is mixed, so watch your own pattern.",s:["roehrs2008","sleepdiary"]}
  ]},
  {k:"mood",n:"Low mood",why:"Depressed mood and reduced contentment are validated withdrawal symptoms. They are temporary.",ws:["juliano2004"],r:[
   {h:"Go outside and move",p:"Easy exercise and daylight address the low energy that often travels with low mood.",s:"puetz2008"},
@@ -445,6 +480,8 @@ const SYMPTOMS=[
   {h:"Protect tonight",p:"Late caffeine steals sleep you do not notice losing, so keep any remaining coffee in the morning.",s:"drake2013"}
  ]},
  {k:"craving",n:"Cravings",why:"Avoiding withdrawal is a main driver of the daily habit, so cravings are the habit talking, not a real need.",ws:["juliano2004"],r:[
+  {h:"Surf the urge, 60 seconds",p:"Notice the urge, rate it, and watch it rise and fall without acting on it. Smokers taught this during cravings smoked less over the next week. It hasn't been tested with coffee yet.",s:"bowen2009",act:"surf"},
+  {h:"Decide your next one now",p:"Pick the moment cravings usually hit and what you'll do instead. If-then plans helped people follow through across 94 studies, though effects look smaller for breaking habits.",s:["gollwitzer2006","iidiet"],act:"plans"},
   {h:"Keep the mug, change the drink",p:"Johns Hopkins researchers teach substituting non-caffeinated drinks. Refill this mug with herbal tea or hot water with lemon: same mug, same moment, no caffeine.",s:"jhu2004"},
   {h:"Log it",p:"Self-monitoring with a daily diary was part of the programs that worked in Johns Hopkins trials. Logging the urge counts.",s:"evattNews"}
  ]},
@@ -473,8 +510,10 @@ const KEY="lastcup.v1";
 let state=load();
 function factOrder(){
   const idx=FACTS.map((_,i)=>i);
-  if(!(state.sens&&state.sens.level!=="typical"))return idx;
-  const pri=new Set(["Anxiety","Sleep","Sensitivity","Too much"]);
+  const pri=new Set();
+  if(state.why&&state.why.some(k=>k==="alert"||k==="symptom"))["Performance","Expectation"].forEach(x=>pri.add(x));
+  if(state.sens&&state.sens.level!=="typical")["Anxiety","Sleep","Sensitivity","Too much"].forEach(x=>pri.add(x));
+  if(!pri.size)return idx;
   return idx.filter(i=>pri.has(FACTS[i].t)).concat(idx.filter(i=>!pri.has(FACTS[i].t)));
 }
 const factAt=n=>factOrder()[n%FACTS.length];
@@ -706,7 +745,7 @@ function render(){
     <div class="control"><label>Mugs</label><div class="stepper"><button id="dMinus" aria-label="Fewer mugs">−</button><span class="v num" id="dMugs">${draft.mugs}</span><button id="dPlus" aria-label="More mugs">+</button></div><span></span></div>
 
     <div class="sx" role="group" aria-labelledby="sxH">
-      <div class="sx-head"><span id="sxH">How do you feel today?</span><span class="muted">for your weekly check-in</span></div>
+      <div class="sx-head"><span id="sxH">How do you feel today?</span><span class="muted">feeds check-ins and your focus test</span></div>
       ${SX.map(q=>`<div class="sx-row"><span class="sx-l">${q.n}</span><div class="seg" role="radiogroup" aria-label="${q.n}">${SXL.map((l,v)=>`<button role="radio" data-sx="${q.k}" data-v="${v}" aria-checked="${draft.sx[q.k]===v}">${l}</button>`).join("")}</div></div>`).join("")}
     </div>
 
@@ -717,6 +756,7 @@ function render(){
     </div>
     <button class="primary ${log?"done":""}" id="logBtn">${log?"Logged · update":"Log "+(viewDate===t?"today":fmt(viewDate))}</button>
     ${log&&viewDate===t?`<div class="ritual"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M8 14v18q0 7 7 7h11q7 0 7-7V14" fill="none" stroke="#111" stroke-width="2.6"/><path d="M33 19c7 0 7 10 0 10" fill="none" stroke="#111" stroke-width="2.6"/><path d="M15 5c0 3 3 3 3 6M22 5c0 3 3 3 3 6" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/><circle cx="26" cy="24" r="4.5" fill="none" stroke="#e8480c" stroke-width="2.2"/><path d="M26 19.5v9M21.5 24h9" stroke="#e8480c" stroke-width="1.4"/></svg><div><b>Keep the ritual</b><p>${plan.fill?"When your cup is done, refill":"Fill"} the same mug with herbal tea or hot water with lemon. Same mug, same moment, no caffeine.</p><div class="cite">${srcLinks(["jhu2004"])}</div></div></div>`:""}
+    ${forYouHTML(d)}
   </section>
 
 
@@ -755,6 +795,7 @@ function render(){
   $("#regIn").oninput=e=>{draft.fill=+e.target.value;upd()};
   document.querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>{const k=b.dataset.sx,v=+b.dataset.v;draft.sx[k]=draft.sx[k]===v?undefined:v;document.querySelectorAll(`[data-sx="${k}"]`).forEach(x=>x.setAttribute("aria-checked",+x.dataset.v===draft.sx[k]))});
   if($("#ciBtn"))$("#ciBtn").onclick=()=>openCheckin(dueW);
+  wireForYou();
   $("#fridgeBtn").onclick=openFridge;
   $("#dMinus").onclick=()=>{draft.mugs=Math.max(0,draft.mugs-.5);upd()};
   $("#dPlus").onclick=()=>{draft.mugs=Math.min(10,draft.mugs+.5);upd()};
@@ -908,6 +949,9 @@ function openMenu(){
     ${has?`<li><button data-m="edit">Edit plan <small>mug, fill, cups, strength</small></button></li>`:""}
     ${has?`<li><button data-m="fridge">Print a fridge chart <small>letter-size check-off sheet</small></button></li>`:""}
     ${has?`<li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"likely sensitive",some:"some signs",typical:"typical"}[state.sens.level]:"take the 4-question screener"}</small></button></li>`:""}
+    ${has?`<li><button data-m="why">Why you drink it <small>${state.why&&state.why.length?state.why.length+" reason"+(state.why.length>1?"s":"")+" picked":"pick your reasons"}</small></button></li>`:""}
+    ${has?`<li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?(state.plans.length)+" saved":"plan for cravings"}</small></button></li>`:""}
+    ${has?`<li><button data-m="focus">Your focus test <small>focus vs. how full your cup was</small></button></li>`:""}
     <li><button data-m="install">Save to Home Screen ${ENV.standalone?'<span class="ok">Installed</span>':"<small>keeps your data safe</small>"}</button></li>
     <li><button data-m="data">Your data and privacy <small>stays on this device</small></button></li>
     <li><button data-m="sources">Sources and studies <small>${Object.keys(SRC).length} references</small></button></li>
@@ -921,6 +965,9 @@ function openMenu(){
     if(m==="edit"){closeSheet();setupDraft={...state.setup};render();window.scrollTo(0,0)}
     else if(m==="fridge"){closeSheet();openFridge()}
     else if(m==="sens")openSensSheet();
+    else if(m==="why")openWhySheet();
+    else if(m==="plans")openPlans();
+    else if(m==="focus")openFocusTest();
     else if(m==="backup")bkSheet();
     else if(m==="intro"){closeSheet();ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{},preview:true};renderOnboarding();window.scrollTo(0,0)}
     else if(m==="install")openInfoSheet("Save to Home Screen","Install",`<p class="why">Last Cup is a web app, not an App Store app. Adding it to your Home Screen gives it an icon and keeps your plan and logs from being erased.</p>${installSteps()}`);
@@ -978,6 +1025,131 @@ function openSensSheet(){
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").focus();
 }
 
+
+/* ---------- Why you drink it (six MCCQ motives, Ágoston et al. 2018) ---------- */
+const MOTIVES=[
+ {k:"alert",n:"Focus and energy for work",h:"The boost is mostly relief",p:"For regular drinkers, the lift from the morning cup is mostly the end of overnight withdrawal. A sleep medicine review reached the same view: with normal sleep, caffeine restores performance more than it adds. Test it on yourself: keep rating Focus trouble each day.",s:["rogers2010","roehrs2008"],act:"focus"},
+ {k:"habit",n:"It's part of my routine",h:"Give the routine a new ending",p:"If-then plans tie a cue to a new action, and across 94 studies they helped people follow through. Keep the mug, the spot and the time, and plan what goes in it.",s:["gollwitzer2006","context2009"],act:"plans"},
+ {k:"mood",n:"It lifts my mood",h:"Withdrawal low mood passes",p:"Low mood is a recognized withdrawal symptom, and it fades within 2 to 9 days of each step. Easy movement and daylight help in the meantime.",s:["juliano2004","puetz2008"]},
+ {k:"social",n:"Coffee with other people",h:"Keep the meetup, change the order",p:"The company doesn't need the caffeine. Order herbal tea, or have your planned cup there if it's still on today's line. Swapping in a non-caffeinated drink is the method Johns Hopkins teaches.",s:["jhu2004"]},
+ {k:"taste",n:"I like the taste",h:"Taste and caffeine can split",p:"Once you're coffee free, decaf keeps the taste. It isn't zero caffeine, so keep it occasional.",s:["mccusker2006"]},
+ {k:"symptom",n:"It heads off headaches or tiredness",h:"That's the dependence talking",p:"Expecting coffee to stop withdrawal was the belief most tied to how much and how often people drink, in caffeine expectancy research. A gradual taper keeps withdrawal small, and symptoms from each step fade within 2 to 9 days.",s:["caffeq2012","juliano2004"]}
+];
+function whyPickHTML(sel){return `<div class="pick" role="group" aria-label="Reasons you drink coffee">${MOTIVES.map(m=>`<button data-why="${m.k}" aria-pressed="${sel.includes(m.k)}">${m.n}</button>`).join("")}</div>`}
+function wireWhy(sel,onChange){document.querySelectorAll("[data-why]").forEach(b=>b.onclick=()=>{const k=b.dataset.why,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else sel.push(k);onChange()})}
+function forYouHTML(d){
+  const w=state.why||[];
+  if(!w.length)return `<div class="foryou"><div class="eyebrow muted">For you</div><b>Why do you drink coffee?</b><p>Pick your reasons and Last Cup will tailor a tip to each one.</p><div class="row"><button class="linkbtn u" data-fy="why">Pick my reasons</button></div></div>`;
+  const m=MOTIVES.find(x=>x.k===w[((d%w.length)+w.length)%w.length])||MOTIVES[0];
+  const act=m.act==="focus"?`<button class="linkbtn u" data-fy="focus">See my focus test</button>`:m.act==="plans"?`<button class="linkbtn u" data-fy="plans">Make an if-then plan</button>`:"";
+  return `<div class="foryou"><div class="eyebrow muted">Your reason · ${esc(m.n)}</div><b>${m.h}</b><p>${m.p}</p><div class="cite">${srcLinks(m.s)}</div><div class="row">${act}<button class="linkbtn u" data-fy="why">${w.length>1?"All my reasons":"Change reasons"}</button></div></div>`;
+}
+function wireForYou(){document.querySelectorAll("[data-fy]").forEach(b=>b.onclick=()=>{const a=b.dataset.fy;a==="why"?openWhySheet():a==="focus"?openFocusTest():openPlans()})}
+function sheetOpen(html){
+  if(!$("#sheet").classList.contains("open"))lastFocus=document.activeElement;
+  $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>`+html;
+  $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;
+}
+function openWhySheet(){
+  const sel=[...(state.why||[])];
+  const draw=()=>{
+    const y=$("#sheet").scrollTop;
+    sheetOpen(`<div class="eyebrow muted">Your reasons</div><h2 id="sheetTitle">Why you drink it</h2>
+    <p class="why">Pick all that fit. Researchers found these six reasons people drink caffeine <span class="cite">(${srcLinks(["mccq2018"])})</span>.</p>
+    ${whyPickHTML(sel)}
+    ${sel.map(k=>{const m=MOTIVES.find(x=>x.k===k);return `<div class="remedy"><h3>${esc(m.h)}</h3><p>${m.p}</p><div class="cite">${srcLinks(m.s)}</div></div>`}).join("")}
+    <button class="primary" id="whySave" style="margin-top:12px">Save</button>`);
+    $("#sheet").scrollTop=y;
+    wireWhy(sel,draw);
+    $("#whySave").onclick=()=>{state.why=[...sel];save();closeSheet();render()};
+  };
+  draw();$("#closeSheet").focus();
+}
+
+/* ---------- If-then plans (implementation intentions) ---------- */
+const IF_OPTS=["it's mid-afternoon and I'm dragging","I sit down to start work","I'm about to go into a meeting","I smell coffee or pass a café","I feel stressed or anxious","I slept badly"];
+const THEN_OPTS=["take a 10 minute walk outside","drink a glass of water","fill my mug with herbal tea","take a 10 minute nap before 3 pm","surf the urge for 60 seconds","remind myself it's withdrawal and it passes"];
+const planTxt=p=>`<b>If</b> ${esc(p.i)}, <b>then</b> I'll ${esc(p.t)}.`;
+function plansMini(){
+  const P=state.plans||[];
+  if(!state.setup)return "";
+  if(!P.length)return `<p style="margin:0 0 4px"><button class="linkbtn u" id="plansGo">Make an if-then plan for cravings ›</button></p>`;
+  return `<div class="eyebrow muted" style="margin-top:4px">Your plans</div><ul class="plans" style="margin-top:2px">${P.map(p=>`<li><span>${planTxt(p)}</span></li>`).join("")}</ul><p style="margin:-6px 0 4px"><button class="linkbtn u" id="plansGo">Edit plans ›</button></p>`;
+}
+function openPlans(){
+  const d={i:null,t:null};
+  const draw=()=>{
+    const P=state.plans||[],y=$("#sheet").classList.contains("open")?$("#sheet").scrollTop:0;
+    sheetOpen(`<div class="eyebrow muted">Cravings</div><h2 id="sheetTitle">If-then plans</h2>
+    <p class="why">Decide now what you'll do when a craving hits. Across 94 studies with over 8,000 people, if-then plans helped people act on their goals. Effects look smaller for breaking habits, so treat this as one tool among several. <span class="cite">${srcLinks(["gollwitzer2006","iidiet"])}</span></p>
+    ${P.length?`<ul class="plans">${P.map((p,j)=>`<li><span>${planTxt(p)}</span><button class="x" data-del="${j}" aria-label="Remove this plan">×</button></li>`).join("")}</ul>`:""}
+    ${P.length<3?`<div class="eyebrow muted" style="margin-top:8px">If</div><div class="pick">${IF_OPTS.map(o=>`<button data-pi="${esc(o)}" aria-pressed="${d.i===o}">${esc(o)}</button>`).join("")}</div>
+    <div class="eyebrow muted" style="margin-top:12px">Then I'll</div><div class="pick">${THEN_OPTS.map(o=>`<button data-pt="${esc(o)}" aria-pressed="${d.t===o}">${esc(o)}</button>`).join("")}</div>
+    <div class="ifthen" aria-live="polite">${d.i&&d.t?planTxt(d):"<b>If</b> … , <b>then</b> I'll … ."}</div>
+    <button class="primary" id="planSave" ${d.i&&d.t?"":"disabled"}>Save plan</button>`:`<p class="note">Three plans is plenty. Remove one to add another.</p>`}
+    <p class="note">Your plans also appear when you tap the help button.</p>`);
+    $("#sheet").scrollTop=y;
+    document.querySelectorAll("[data-pi]").forEach(b=>b.onclick=()=>{d.i=b.dataset.pi;draw()});
+    document.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{d.t=b.dataset.pt;draw()});
+    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{state.plans.splice(+b.dataset.del,1);save();draw()});
+    if($("#planSave"))$("#planSave").onclick=()=>{state.plans=[...(state.plans||[]),{i:d.i,t:d.t}];save();d.i=d.t=null;draw();$("#sheet").scrollTop=0};
+  };
+  draw();$("#closeSheet").focus();
+}
+
+/* ---------- Focus test: Focus trouble ratings by how much caffeine you had ---------- */
+const FT_BANDS=[["75% or more",.75,9],["50 to 74%",.5,.75],["25 to 49%",.25,.5],["Under 25%",.001,.25],["None",-1,.001]];
+function focusData(){
+  const su=state.setup,base=baseMg(su)||1;
+  const rows=Object.entries(state.logs||{}).filter(([k,l])=>l&&l.sx&&l.sx.focus!=null&&diff(su.start,k)>=0).map(([k,l])=>({r:mgOf(su,logFill(l),l.mugs)/base,v:l.sx.focus}));
+  const bands=FT_BANDS.map(([n,lo,hi])=>{const v=rows.filter(x=>x.r>=lo&&x.r<hi).map(x=>x.v);return{n,cnt:v.length,mean:v.length?v.reduce((a,b)=>a+b,0)/v.length:null}});
+  const ok=bands.filter(b=>b.cnt>=3);
+  let verdict;
+  if(ok.length<2)verdict=`Not enough yet. Rate Focus trouble on at least 3 days at two different levels (${rows.length} rated so far).`;
+  else{
+    const hi=ok[0],lo=ok[ok.length-1],dlt=lo.mean-hi.mean;
+    verdict=dlt<=0.25?`So far your focus at ${lo.n.toLowerCase()} of your usual caffeine is about the same as at ${hi.n.toLowerCase()}, or better.`
+      :`Focus trouble is higher at ${lo.n.toLowerCase()} so far (${lo.mean.toFixed(1)} vs ${hi.mean.toFixed(1)}). That's expected in the days after a cut, since withdrawal fades within 2 to 9 days. Look again after a steady week.`;
+  }
+  return{rows,bands,verdict};
+}
+function openFocusTest(ciWeek){
+  const F=focusData();
+  sheetOpen(`${ciWeek!=null?`<button class="backlink" id="ftBack">‹ Back to check-in</button>`:""}<div class="eyebrow muted">Your experiment</div><h2 id="sheetTitle">Your focus test</h2>
+   <p class="why">Does less coffee really make you worse at work? Studies say the lift for regular drinkers is mostly withdrawal relief <span class="cite">(${srcLinks(["rogers2010","roehrs2008"])})</span>. Here's what your own ratings say.</p>
+   <div class="eyebrow muted">Average Focus trouble, 0 to 3, by caffeine vs. your start</div>
+   <table class="ft"><tbody>${F.bands.map(b=>`<tr><td style="width:96px">${b.n}</td><td><span class="track">${b.mean!=null?`<i style="width:${b.mean/3*100}%"></i>`:""}</span></td><td class="n">${b.cnt?b.mean.toFixed(1)+" · "+b.cnt+"d":"no days"}</td></tr>`).join("")}</tbody></table>
+   <div class="verdict"><div class="eyebrow" style="color:var(--accent)">So far</div><p style="margin-top:2px">${F.verdict}</p></div>
+   <p class="note">How to run it: rate Focus trouble every day you log, honestly and before you look at this page. It's your own experiment, not a controlled trial: you know how much you drank, and expectations change how you feel <span class="cite">(${srcLinks(["juliano2008exp"])})</span>. Short sleep will show up here too.</p>`);
+  if($("#ftBack"))$("#ftBack").onclick=()=>openCheckin(ciWeek);
+  $("#closeSheet").focus();
+}
+
+/* ---------- Urge surfing, 60 seconds (Bowen & Marlatt 2009, tested in smokers) ---------- */
+const SURF=["Notice where you feel the urge: mouth, chest, hands. Just notice it.","Rate it from 1 to 10. Breathe slowly in and out.","Picture it as a wave. Let it rise without acting on it.","Watch it crest and start to fall. Rate it again."];
+let surfT=null;
+function openSurf(){
+  clearInterval(surfT);
+  sheetOpen(`<div class="eyebrow muted">Cravings</div><h2 id="sheetTitle">Surf the urge</h2>
+   <p class="why">Urges rise, peak and pass whether or not you act. Smokers taught this during cravings smoked less over the next 7 days <span class="cite">(${srcLinks(["bowen2009"])})</span>. It hasn't been tested with coffee yet.</p>
+   <div class="surfbar" aria-hidden="true"><i id="surfI" style="width:0"></i></div>
+   <p class="surfcap" id="surfCap" aria-live="polite">Sixty seconds, four short steps. Stay where you are.</p>
+   <button class="primary" id="surfGo">Start</button>`);
+  $("#closeSheet").onclick=()=>{clearInterval(surfT);closeSheet()};
+  $("#surfGo").onclick=()=>{
+    const t0=performance.now();let last=-1;$("#surfGo").disabled=true;$("#surfGo").textContent="Surfing…";
+    clearInterval(surfT);
+    surfT=setInterval(()=>{
+      if(!$("#surfI")){clearInterval(surfT);return}
+      const e=(performance.now()-t0)/1000,i=Math.min(3,Math.floor(e/15));
+      $("#surfI").style.width=Math.min(100,e/60*100)+"%";
+      if(i!==last){last=i;$("#surfCap").textContent=SURF[i]}
+      if(e>=60){clearInterval(surfT);$("#surfCap").textContent="Done. The urge rose and fell. Next time it comes back, you've done this once already.";$("#surfGo").disabled=false;$("#surfGo").textContent="Again"}
+    },250);
+  };
+  $("#closeSheet").focus();
+}
+
 /* ---------- First-run onboarding ---------- */
 let ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};
 const OB_INTRO=[
@@ -986,7 +1158,7 @@ const OB_INTRO=[
  {eye:"How it works",h:"Just fill to <em>the line.</em>",p:"Each day you get a fill line for your own mug. It drops a little at a time. Once two cups would be half full, you switch to one full cup. Same coffee, fewer pours.",s:[],art:"line"},
  {eye:"It adapts",h:"Tell it how you feel. <em>It adjusts.</em>",p:"Rate headache, focus, mood and fatigue each day. Every week, a check-in holds, slows or keeps your plan going based on what you logged.",s:["cwsq2012"],art:"check"}
 ];
-const OB_STEPS=1+OB_INTRO.length+5+1; // welcome, intro, 4 plan questions, sensitivity, reveal
+const OB_STEPS=1+OB_INTRO.length+6+1; // welcome, intro, 4 plan questions, sensitivity, reasons, reveal
 /* back up and restore: a JSON copy of state that survives deleting the app */
 const bkText=()=>JSON.stringify({app:"last-cup",v:1,exported:new Date().toISOString(),data:state});
 const bkName=()=>"last-cup-backup-"+todayIso()+".json";
@@ -1111,18 +1283,18 @@ function renderOnboarding(){
     foot=`<button class="primary" id="obNext">${st===nI?"Set up my plan":"Next"}</button>`;
   }else if(st===nI+1){
     const oz=[8,12,16,20];
-    body=`<div class="eyebrow muted">Your mug · 1 of 5</div><h1>How big is your mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
+    body=`<div class="eyebrow muted">Your mug · 1 of 6</div><h1>How big is your mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
       <div class="choice">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}">${o} oz <small>${{8:"Small cup",12:"Standard mug",16:"Large mug",20:"Travel mug"}[o]}</small></button>`).join("")}</div>
       <div class="inline" style="margin-top:10px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+2){
-    body=`<div class="eyebrow muted">Your pour · 2 of 5</div><h1>How full do you usually pour it?</h1>
+    body=`<div class="eyebrow muted">Your pour · 2 of 6</div><h1>How full do you usually pour it?</h1>
       <div class="ob-art" id="obMug">${mugSVG(su.fill,su.fill)}</div>
       <div class="control" style="grid-template-columns:1fr 56px"><input type="range" id="obFill" min="30" max="100" step="5" value="${su.fill}" aria-label="Usual fill percent"><output class="num" id="obFillOut" style="font-size:20px">${su.fill}%</output></div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+3){
     const mugs=n=>[...Array(Math.ceil(n)).keys()].map(i=>`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 6v15q0 4 4 4h10q4 0 4-4V6" fill="${i<Math.floor(n)?"#111":"none"}" stroke="#111" stroke-width="2"/><path d="M23 10c5 0 5 7 0 7" fill="none" stroke="#111" stroke-width="2"/>${i>=Math.floor(n)?'<path d="M5 15h18v6q0 4-4 4H9q-4 0-4-4z" fill="#111"/>':""}</svg>`).join("");
-    body=`<div class="eyebrow muted">Your habit · 3 of 5</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
+    body=`<div class="eyebrow muted">Your habit · 3 of 6</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
       <div class="bigstep"><button id="obMinus" aria-label="Fewer mugs">−</button><span class="v num" id="obMugs">${su.mugs}</span><button id="obPlus" aria-label="More mugs">+</button></div>
       <div class="mugrow" id="obMugRow">${mugs(su.mugs)}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
@@ -1130,15 +1302,21 @@ function renderOnboarding(){
     window._obMugs=mugs;
   }else if(st===nI+4){
     const opts=[[95,"Typical home brew","about 95 mg per 8 oz"],[120,"Stronger than average","120 mg per 8 oz"],[150,"Very strong or coffee shop","150 mg per 8 oz"]];
-    body=`<div class="eyebrow muted">Your coffee · 4 of 5</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
+    body=`<div class="eyebrow muted">Your coffee · 4 of 6</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
       <div class="choice">${opts.map(o=>`<button data-mg="${o[0]}" aria-pressed="${su.mg8===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
       <div class="cite" style="margin-top:8px">Source: ${srcLinks(["mccusker2003"])}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+5){
-    body=`<div class="eyebrow muted">Your sensitivity · 5 of 5</div><h1 style="font-size:48px">How does caffeine hit you?</h1>
+    body=`<div class="eyebrow muted">Your sensitivity · 5 of 6</div><h1 style="font-size:48px">How does caffeine hit you?</h1>
       <p class="lede">People differ a lot, partly because of genes. Four quick questions tailor your tips. Your taper speed won't change.</p>
       ${sensQuestionsHTML(ob.sens)}<div id="obSensRes">${sensResultHTML(sensScore(ob.sens))}</div>`;
-    foot=`<button class="primary" id="obNext">${sensScore(ob.sens)?"Build my plan":"Skip and build my plan"}</button>`;
+    foot=`<button class="primary" id="obNext">${sensScore(ob.sens)?"Next":"Skip"}</button>`;
+  }else if(st===nI+6){
+    ob.why=ob.why||[];
+    body=`<div class="eyebrow muted">Your reasons · 6 of 6</div><h1 style="font-size:48px">Why do you drink it?</h1>
+      <p class="lede">Pick all that fit. These are the six reasons researchers found people drink caffeine. Your tips will follow your answers.</p>
+      ${whyPickHTML(ob.why)}<div class="cite" style="margin-top:6px">Source: ${srcLinks(["mccq2018"])}</div>`;
+    foot=`<button class="primary" id="obNext">${ob.why.length?"Build my plan":"Skip and build my plan"}</button>`;
   }else{
     const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
     const tmp={...su,start};const saveAdj=state.adj;state.adj=[];_pc={k:null};
@@ -1168,6 +1346,7 @@ function renderOnboarding(){
   if($("#obMinus")){$("#obMinus").onclick=()=>setM(su.mugs-.5);$("#obPlus").onclick=()=>setM(su.mugs+.5)}
   document.querySelectorAll("[data-mg]").forEach(b=>b.onclick=()=>{su.mg8=+b.dataset.mg;renderOnboarding()});
   wireSens(ob.sens,()=>{const y=window.scrollY;renderOnboarding();window.scrollTo(0,y)});
+  wireWhy(ob.why||[],()=>{const y=window.scrollY;renderOnboarding();window.scrollTo(0,y)});
   if($("#obToday")){$("#obToday").onclick=()=>{ob.startTomorrow=false;renderOnboarding()};$("#obTom").onclick=()=>{ob.startTomorrow=true;renderOnboarding()}}
   $("#obNext").onclick=()=>{
     if(st<OB_STEPS-1){go(st+1);return}
@@ -1175,6 +1354,7 @@ function renderOnboarding(){
     const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
     state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};state.adj=[];state.checkins={};state.onboarded=true;
     {const r=sensScore(ob.sens);if(r)state.sens={a:{...ob.sens},...r}}
+    if(ob.why&&ob.why.length)state.why=[...ob.why];
     save();viewDate=null;draft=null;_pc={k:null};render();window.scrollTo(0,0);
   };
 }
@@ -1288,11 +1468,13 @@ function openCheckin(w){
    <div class="ci-grid"><div><small>Days logged</small><b class="num">${A.n}/7</b></div><div><small>Avg caffeine vs plan</small><b class="num">${Math.round(A.avgLog)} / ${Math.round(A.avgPlan)} mg</b></div></div>
    <div class="eyebrow muted">Symptoms, 0 to 3 · bar = average, orange tick = worst day</div>
    <div class="sxbars">${bars}</div>
+   ${(()=>{const F=focusData();return `<p class="note" style="margin:0 0 4px"><b style="color:var(--ink)">Focus test:</b> ${F.verdict} <button class="linkbtn u" id="ciFocus">See it</button></p>`})()}
    <div class="verdict"><div class="eyebrow" style="color:var(--accent)">Recommendation</div><h3>${esc(A.title)}</h3><p>${A.why}</p>${A.faster?`<p class="cite" style="font-family:var(--display)">${A.faster}</p>`:""}</div>
    <div class="btnrow">${A.options.map((o,i)=>`<button class="${i===0?"primary":"secondary"}" data-opt="${i}">${esc(o.label)}${preview[i]!==""&&preview[i]!==undefined?` <span style="font-weight:400;opacity:.75">· coffee free ${fmt(addDays(su.start,preview[i]),{month:"short",day:"numeric"})}</span>`:""}</button>`).join("")}</div>
    <p class="note">Currently coffee free on ${fmt(addDays(su.start,P0.total),{month:"long",day:"numeric"})}. Symptom items follow four clusters of the validated Caffeine Withdrawal Symptom Questionnaire ${srcLinks(["cwsq2012"])}. The adjustment rules are this app's, built from the cited findings; no trial has tested these exact thresholds.</p>`;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
   $("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
+  $("#ciFocus").onclick=()=>openFocusTest(w);
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
     const o=A.options[+b.dataset.opt];
     if(o.apply)applyAdj(o.apply,A.cur);
@@ -1381,10 +1563,12 @@ function openHelp(){
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>
    <div class="eyebrow muted">Quick help</div><h2 id="sheetTitle">What's hitting you?</h2>
    <p class="why">Tap what you feel right now for fast, research-backed fixes.</p>
+   ${plansMini()}
    <div class="tools">${SYMPTOMS.map((x,i)=>`<button class="tool" data-sym="${i}"><svg viewBox="0 0 28 28" aria-hidden="true">${ICONS[x.k]}</svg>${x.n}</button>`).join("")}</div>`;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
   $("#closeSheet").onclick=closeSheet;
   document.querySelectorAll("#sheet [data-sym]").forEach(b=>b.onclick=()=>openSheet(+b.dataset.sym,true));
+  if($("#plansGo"))$("#plansGo").onclick=openPlans;
   $("#closeSheet").focus();
 }
 $("#fab").onclick=openHelp;
@@ -1394,12 +1578,13 @@ function openSheet(i,fromHelp){
    ${fromHelp?`<button class="backlink" id="helpBack">‹ All symptoms</button>`:""}
    <div class="eyebrow muted">${s.k==="wired"?"Too much caffeine":"Withdrawal toolkit"}</div><h2 id="sheetTitle">${esc(s.n)}</h2>
    <p class="why">${esc(s.why)} <span class="cite">${srcLinks(s.ws)}</span></p>
-   ${s.r.map((r,j)=>`<div class="remedy"><h3><span class="num">${j+1}</span>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.s?`<div class="cite">${srcLinks([r.s])}</div>`:""}</div>`).join("")}`;
+   ${s.r.map((r,j)=>`<div class="remedy"><h3><span class="num">${j+1}</span>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.s?`<div class="cite">${srcLinks([].concat(r.s))}</div>`:""}${r.act?`<button class="secondary act" data-act="${r.act}">${r.act==="surf"?"Start 60 seconds":"Make an if-then plan"}</button>`:""}</div>`).join("")}`;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
   $("#closeSheet").onclick=closeSheet;if($("#helpBack"))$("#helpBack").onclick=openHelp;$("#closeSheet").focus();
+  document.querySelectorAll("#sheet [data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="surf"?openSurf():openPlans());
   $("#sheet").scrollTop=0;
 }
-function closeSheet(){$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");if(lastFocus)lastFocus.focus()}
+function closeSheet(){clearInterval(surfT);$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");if(lastFocus)lastFocus.focus()}
 $("#sheetBg").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeFridge()}});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.setup&&!setupDraft){const P=phases(state.setup);drawChart(state.setup,P,diff(state.setup.start,todayIso()))}},150)});
