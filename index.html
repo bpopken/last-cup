@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Last Cup">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACnUlEQVR42u3dMVKlQBCA4X4UqQmJZ/LEnsmExANgYNWLLB8BzHTPfH+8W+uwnw3OA3wcxxHSXy0OgeAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE41KK1zT+zbZtjfb59300OOa0IDsEhOASHQyA4BIeu69H9xfjT7o8l2enKOzlm3jnNv/bVdxj3GU8rLw9fURbDrHExMKyiGI4xZFRfy+KU7NKk0uQYaWyUXpFNMMEhOASH4BAcgkNwCA7BofA4pCLnpy0dt95NjgJWen04BwcicCACxwy3dzTzAYdbhODgAw4+4AiPwTXwAUdGH7919wFHdiUdfSTdPv/6eHv5Z94/v0v8lUtONF02SU2OQa5F7tADBx9weDgKDsFheLQ4s3R7P8c/yxjvWdnL19vm6Jkc9tThEByuPOCQyaGulx1wOLPAITgEh+AQHAoPUnt/rckhOASHwhNvCpuncAgO5xQ4BIfaf1oLh3MKHHPIuPYmDzgEhxMKHDPLuPzGQTjICO8+dyqBY0oWN92JDkf5UXHfMwquOciAI+yUw0EGHGSETTD/6x3ffOSnFQMDDizgwAIOGsIFqeAQHIJDcAgOwSHBITgEh+AQHIIjqnzyNPmKTA6VwrFt20jDY9/3oq/dXUxaZ5xip5VhhkfdsRGZ7wR7+ih6cEt/8dH3lw6ff/qv3FE+/wUnn46rdxD4gpNec8x8WZp/7YtjZNU2wVQTx2zDo8p6O/+0Mtsv8Kr1bbA4dlZXY3KMOkKKok+KYwwl1QdhdhxyzSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDsHhEAgOwSE4BIfgUMp+AA+v9XvsD+WeAAAAAElFTkSuQmCC">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Last Cup</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -253,6 +258,23 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 .seg2 button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .pre{background:var(--tint);padding:16px;margin:0 0 16px}
 .pre b{display:block;font-size:20px;font-weight:800;font-stretch:85%}
+/* menu + install */
+.menubtn{width:40px;height:40px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);display:grid;place-items:center;padding:0}
+.menubtn svg{width:18px;height:18px}
+.menu{list-style:none;margin:14px 0 0;padding:0}
+.menu li{border-top:1px solid var(--rule)}
+.menu li:last-child{border-bottom:1px solid var(--rule)}
+.menu button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:15px 2px;font-weight:800;font-size:16px;text-align:left}
+.menu button small{font-weight:400;font-size:12.5px;color:var(--ink-2)}
+.menu button .ok{color:var(--accent);font-weight:800;font-size:12px}
+.menu .danger-row button{color:var(--accent)}
+.steps{list-style:none;counter-reset:s;margin:10px 0;padding:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--rule);font-size:15px}
+.steps li::before{content:counter(s);width:24px;height:24px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800}
+.steps li b{font-weight:800}
+.callout{border-left:4px solid var(--accent);background:var(--tint);padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.4}
+.callout b{display:block;margin-bottom:2px}
+.shareglyph{display:inline-block;vertical-align:-3px;width:16px;height:18px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -586,7 +608,7 @@ function render(){
   pl.push(["Coffee free",`From ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Keep the mug for herbal tea or hot water.`,"Free"]);
 
   $("#app").innerHTML=`
-  <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div><button class="linkbtn" id="edit">Edit plan</button></div>
+  <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>
   <div class="hero">
     <div class="bigday num">${dayLabel}</div>
     <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?"Plan complete":"Day of "+P.total}</div><div class="phase">${phaseLine}</div></div>
@@ -650,13 +672,13 @@ function render(){
   <section class="foot">
     <details class="srcs"><summary>Sources and studies (${Object.keys(SRC).length})</summary>
     <ol>${Object.values(SRC).map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.c)}</a></li>`).join("")}</ol></details>
-    <p>Caffeine numbers are estimates based on ${su.mg8} mg per 8 oz; change it under Edit plan. Not medical advice. Your data stays in this browser only.</p>
-    <p style="display:flex;gap:10px;align-items:center"><button class="danger" id="reset">Reset all data</button><span id="resetConfirm"></span></p>
+    <p>Caffeine numbers are estimates based on ${su.mg8} mg per 8 oz; change it under Edit plan. Not medical advice. Your data stays on this device only.</p>
+    <p>${ENV.standalone?"You're using the Home Screen app, so your data is kept on this phone.":`<b style="color:var(--ink)">Not on your Home Screen yet?</b> Your data could be erased. Open the menu and tap Save to Home Screen.`}</p>
   </section>`;
 
   // events
   $("#nextFact").onclick=()=>{openFact=(openFact+1)%FACTS.length;state.factIdx=openFact;save();render()};
-  $("#edit").onclick=()=>{setupDraft={...state.setup};render();window.scrollTo(0,0)};
+  wireMenu();
   $("#prev").onclick=()=>{viewDate=addDays(viewDate,-1);draft=null;render()};
   $("#next").onclick=()=>{viewDate=addDays(viewDate,1);draft=null;render()};
   const upd=()=>{
@@ -673,7 +695,6 @@ function render(){
   $("#dPlus").onclick=()=>{draft.mugs=Math.min(10,draft.mugs+.5);upd()};
   $("#logBtn").onclick=()=>{state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();render();window.scrollTo({top:0,behavior:"smooth"})};
   document.querySelectorAll("[data-sym]").forEach(b=>b.onclick=()=>openSheet(+b.dataset.sym));
-  $("#reset").onclick=()=>{$("#resetConfirm").innerHTML=`<button class="danger" id="reallyReset" style="background:var(--ink);color:#fff">Yes, erase everything</button>`;$("#reallyReset").onclick=()=>{state={setup:null,logs:{}};save();viewDate=null;draft=null;render();window.scrollTo(0,0)}};
 
   drawChart(su,P,todayIdx);
 }
@@ -764,6 +785,68 @@ function tomorrowHTML(su,P,ti,log){
 }
 
 
+
+/* ---------- Install / where your data lives ---------- */
+const ENV=(()=>{
+  const ua=navigator.userAgent||"";let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+  const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const android=/Android/.test(ua);
+  return{standalone,framed,ios,android,mobile:ios||android};
+})();
+const APP_URL="https://bpopken.github.io/last-cup/";
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+const SHARE_ICON='<svg class="shareglyph" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1v11M4 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8H2v9h12V8h-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function installSteps(){
+  if(ENV.standalone)return `<div class="callout"><b>You're using the Home Screen app.</b>Your plan and logs are saved on this phone, inside this app. Keep opening Last Cup from this icon.</div>`;
+  if(ENV.framed)return `<div class="callout"><b>You're viewing Last Cup inside another app.</b>To install it, open <a href="${APP_URL}" target="_blank" rel="noopener">${APP_URL.replace("https://","")}</a> in Safari (iPhone) or Chrome (Android), then follow the steps there.</div>`;
+  if(ENV.ios)return `<ol class="steps">
+    <li><span>In Safari, tap the <b>Share</b> button ${SHARE_ICON}. On newer iPhones it may be inside the <b>•••</b> menu.</span></li>
+    <li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
+    <li><span>Tap <b>Add</b>, then open <b>Last Cup</b> from your Home Screen and set up your plan there.</span></li></ol>`;
+  if(ENV.android)return `<ol class="steps">
+    <li><span>In Chrome, tap the <b>⋮</b> menu in the top right.</span></li>
+    <li><span>Tap <b>Add to Home screen</b> or <b>Install app</b>.</span></li>
+    <li><span>Open <b>Last Cup</b> from your Home Screen and set up your plan there.</span></li></ol>`;
+  return `<div class="callout"><b>On a computer there's no Home Screen.</b>Bookmark this page and always open it in the same browser. For daily logging, install it on your phone instead: open ${APP_URL.replace("https://","")} there.</div>`;
+}
+function dataInfoHTML(){
+  return `<p class="why">Last Cup is a web app. Everything you enter stays on this device, in this browser or Home Screen app. Nothing is sent to a server, and no one else can see it.</p>
+  <div class="remedy"><h3>Why the Home Screen matters</h3><p>${ENV.ios?"On iPhone, Safari can erase a website's saved data after 7 days of using Safari without visiting it. Home Screen apps are exempt and keep their own data.":"Browsers can clear website data when storage runs low or when you clear your history. A Home Screen app is the safest place to keep your log."}</p></div>
+  <div class="remedy"><h3>Things that erase your data</h3><p>Deleting the Home Screen icon, clearing browser or website data, using private browsing, or tapping Reset all data.</p></div>
+  ${ENV.ios?`<div class="remedy"><h3>Safari and the Home Screen app are separate</h3><p>On iPhone, a Home Screen app doesn't share data with Safari. A plan started in Safari won't appear in the Home Screen app, so set up from the icon.</p></div>`:""}`;
+}
+function openInfoSheet(title,eyebrow,html){
+  lastFocus=document.activeElement;
+  $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><div class="eyebrow muted">${eyebrow}</div><h2 id="sheetTitle">${title}</h2>${html}`;
+  $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
+}
+const MENU_ICON='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>';
+function menuBtn(){return `<button class="menubtn" id="menuBtn" aria-label="Menu" aria-haspopup="dialog">${MENU_ICON}</button>`}
+function wireMenu(){const b=$("#menuBtn");if(b)b.onclick=openMenu}
+function openMenu(){
+  lastFocus=document.activeElement;const has=!!state.setup;
+  $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><div class="eyebrow muted">Last Cup</div><h2 id="sheetTitle">Menu</h2>
+   <ul class="menu">
+    ${has?`<li><button data-m="edit">Edit plan <small>mug, fill, cups, strength</small></button></li>`:""}
+    ${has?`<li><button data-m="fridge">Print a fridge chart <small>letter-size check-off sheet</small></button></li>`:""}
+    <li><button data-m="install">Save to Home Screen ${ENV.standalone?'<span class="ok">Installed</span>':"<small>keeps your data safe</small>"}</button></li>
+    <li><button data-m="data">Your data and privacy <small>stays on this device</small></button></li>
+    <li><button data-m="sources">Sources and studies <small>${Object.keys(SRC).length} references</small></button></li>
+    ${has?`<li class="danger-row"><button data-m="reset">Reset all data <small>erases plan and logs</small></button></li>`:""}
+   </ul><p class="note">Not medical advice.</p>`;
+  $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
+    const m=b.dataset.m;
+    if(m==="edit"){closeSheet();setupDraft={...state.setup};render();window.scrollTo(0,0)}
+    else if(m==="fridge"){closeSheet();openFridge()}
+    else if(m==="install")openInfoSheet("Save to Home Screen","Install",`<p class="why">Last Cup is a web app, not an App Store app. Adding it to your Home Screen gives it an icon and keeps your plan and logs from being erased.</p>${installSteps()}`);
+    else if(m==="data")openInfoSheet("Your data","Privacy",dataInfoHTML());
+    else if(m==="sources")openInfoSheet("Sources","Research",`<ol class="foot" style="padding-left:18px">${Object.values(SRC).map(x=>`<li style="margin:6px 0"><a href="${x.u}" target="_blank" rel="noopener">${esc(x.c)}</a></li>`).join("")}</ol>`);
+    else if(m==="reset"){b.parentElement.innerHTML=`<button id="reallyReset" style="color:#fff;background:var(--accent);padding:15px 12px">Yes, erase my plan and every log</button>`;$("#reallyReset").onclick=()=>{state={setup:null,logs:{}};save();viewDate=null;draft=null;ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false};closeSheet();render();window.scrollTo(0,0)}}
+  });
+}
+
 /* ---------- First-run onboarding ---------- */
 let ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false};
 const OB_INTRO=[
@@ -822,8 +905,9 @@ function renderOnboarding(){
   const top=(skip)=>`<div class="ob-top"><button class="ob-back" id="obBack" aria-label="Back" ${st===0?"hidden":""}>‹</button>${obProgress()}${skip?`<button class="ob-skip" id="obSkip">Skip</button>`:`<span class="ob-skip"></span>`}</div>`;
   let body,foot,skip=false;
   if(st===0){
+    if(ob.install){renderInstallStep();return}
     $("#app").innerHTML=`<div class="ob welcome">
-      <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div><span class="eyebrow muted">Quit coffee, gently</span></div>
+      <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>
       <div class="ob-body">
         <div class="ob-art">${mugSVG(80,55)}</div>
         <h1>Your last cup starts <em>here.</em></h1>
@@ -831,7 +915,8 @@ function renderOnboarding(){
       </div>
       <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">Takes about a minute · Your data stays on this device</p></div>
     </div>`;
-    $("#obNext").onclick=()=>{ob.step=1;renderOnboarding()};
+    wireMenu();
+    $("#obNext").onclick=()=>{if(!ENV.standalone&&!ob.installSeen){ob.install=true}else ob.step=1;renderOnboarding();window.scrollTo(0,0)};
     return;
   }
   if(st<=nI){
@@ -898,11 +983,26 @@ function renderOnboarding(){
     save();viewDate=null;draft=null;_pc={k:null};render();window.scrollTo(0,0);
   };
 }
+function renderInstallStep(){
+  const title=ENV.mobile||ENV.framed?"First, save it to your <em>Home Screen.</em>":"Keep it in <em>one browser.</em>";
+  $("#app").innerHTML=`<div class="ob">
+    <div class="ob-top"><button class="ob-back" id="obBack" aria-label="Back">‹</button><span style="flex:1"></span><span class="ob-skip"></span></div>
+    <div class="ob-body">
+      <div class="eyebrow" style="color:var(--accent)">Before you start</div>
+      <h1 style="font-size:52px">${title}</h1>
+      <p class="lede">Last Cup is a web app, not an App Store app. Your plan and daily logs are saved only on your device. ${ENV.ios?"In Safari they can be erased after 7 days without a visit, and Safari's data doesn't carry over to the Home Screen app. So add it first, then set up from the icon.":"Saving it to your Home Screen keeps that data from being cleared."}</p>
+      ${installSteps()}
+    </div>
+    <div class="ob-foot"><button class="primary" id="obCont">${ENV.mobile&&!ENV.framed?"Continue in the browser for now":"Continue"}</button>${ENV.mobile&&!ENV.framed?`<p class="note">You can install later from the menu, but a plan started here stays in the browser.</p>`:""}</div>
+  </div>`;
+  $("#obBack").onclick=()=>{ob.install=false;renderOnboarding()};
+  $("#obCont").onclick=()=>{ob.install=false;ob.installSeen=true;ob.step=1;renderOnboarding();window.scrollTo(0,0)};
+}
 /* Plan starts tomorrow: a waiting screen */
 function renderPre(su,P){
   const d0=planFor(su,0),f=FACTS[openFact%FACTS.length];
   $("#app").innerHTML=`
-  <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div><button class="linkbtn" id="edit">Edit plan</button></div>
+  <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>
   <div class="hero"><div class="bigday num">0</div><div class="hero-side"><div class="eyebrow muted">Starts ${fmt(su.start,{weekday:"long"})}</div><div class="phase">Tonight, drink as usual. Day 1 is tomorrow.</div></div></div>
   <section><div class="eyebrow">Tomorrow</div><p class="instruction">Fill your mug to <em>${d0.fill}%</em>${d0.mugs>1?`, <em>${d0.mugs}</em> times`:", once"}.</p>
     <div class="mugwrap">${mugSVG(d0.fill,d0.fill)}</div>
@@ -910,7 +1010,7 @@ function renderPre(su,P){
     <button class="secondary" id="fridgeBtn" style="margin-top:8px">Print a fridge chart</button></section>
   <section class="factsec"><div class="sec-head"><h2 class="eyebrow" id="factH">Why quit · finding ${openFact%FACTS.length+1} of ${FACTS.length}</h2></div>
     <div class="fact"><span class="tag">${esc(f.t)}</span><p>${esc(f.p)}</p></div><div class="cite">Source: ${srcLinks(f.s)}</div></section>`;
-  $("#edit").onclick=()=>{setupDraft={...state.setup};render();window.scrollTo(0,0)};
+  wireMenu();
   $("#fridgeBtn").onclick=openFridge;
 }
 /* Launch screen, shown briefly on every open */

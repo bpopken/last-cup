@@ -6,6 +6,7 @@ Built as a single self-contained `index.html` (no build step, no server, no depe
 
 ## Features
 
+- **Install prompt and menu.** Onboarding explains that Last Cup is a web app and walks iPhone and Android users through saving it to the Home Screen before setup, since an iPhone Home Screen app keeps its own data separate from Safari. A menu (top right) holds Edit plan, the fridge chart, install steps, a data and privacy explainer, sources, and Reset.
 - **Opening screen and first-run onboarding.** A brief launch screen on every open, then for new users a welcome, four short science cards, four one-question setup screens, and a plan reveal with your coffee-free date and a choice to start today or tomorrow.
 - **Personal taper plan.** Enter mug size, usual fill, mugs per day and coffee strength. The plan runs 4 to 6 weeks depending on your starting dose and never cuts more than about 25% of your starting amount per week.
 - **Fewer, fuller cups.** The plan tracks total daily coffee and splits it into the fewest cups that fit in a full mug, so two 50% cups become one full cup.
@@ -28,7 +29,7 @@ Open `index.html` in a browser. To use it on your phone, host it with GitHub Pag
 
 ## Data and privacy
 
-All logs are stored in the browser's `localStorage` on the device you use. Nothing is sent to a server, and data does not sync between devices or browsers. Clearing site data erases your log.
+All logs are stored in `localStorage` on the device you use. Add the app to your Home Screen and set it up from the icon: on iPhone, Safari can clear a site's data after 7 days of Safari use without a visit, Home Screen apps are exempt, and the two do not share data. Nothing is sent to a server, and data does not sync between devices or browsers. Clearing site data erases your log.
 
 ## The science
 
