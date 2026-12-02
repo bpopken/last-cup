@@ -149,14 +149,32 @@ body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .sndrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .sndrow button{border:1.5px solid var(--ink);background:var(--paper);padding:9px 12px;border-radius:2px;font-weight:800;font-size:13px;min-height:44px}
-body.has-tabs .wrap{padding-bottom:calc(max(6px,env(safe-area-inset-bottom) - 14px) + 66px)}
+body.has-tabs .wrap{padding-bottom:calc(max(6px,env(safe-area-inset-bottom) - 14px) + 52px)}
 .today .hero{padding:4px 0 10px}
 .today .bigday{font-size:68px}
 .today .hero-side .phase{font-size:19px}
 .today .datenav{margin-bottom:2px}
 .today .datenav button{width:36px;height:36px;font-size:16px}
 .today .instruction{font-size:24px;margin-top:2px}
-.today .mugwrap svg{max-height:min(200px,26vh);width:auto;max-width:100%}
+/* Today fills the real screen: the mug flexes to whatever height is left, Log stays just above the tab bar */
+body.today #app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
+.today .mugwrap{flex:1 1 0;min-height:110px;max-height:300px;display:flex;align-items:center;justify-content:center;margin:6px 0}
+.today .mugwrap svg{height:100%;width:auto;max-width:100%}
+.logblock{margin-top:auto}
+@media (max-height:720px){
+  .today .mast{padding-bottom:6px}
+  .today .hero{grid-template-columns:auto 1fr;padding:2px 0 6px;align-items:center}
+  .today .bigday{font-size:44px}
+  .today .hero-side .eyebrow{font-size:10px}
+  .today .hero-side .phase{font-size:16px}
+  .today .dueline{padding:9px 12px;margin-bottom:8px;min-height:40px}
+  .today .datenav .d div+div{display:none}
+  .today .instruction{font-size:21px}
+  .today .mugwrap{min-height:84px;margin:2px 0}
+  .today .control{margin:3px 0}
+  .today .primary{padding:13px;margin-top:4px}
+}
 .today .control{margin:6px 0}
 .logrow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:10px}
 .logrow .stepper{gap:6px}
@@ -822,7 +840,7 @@ function render(){
     <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?"Plan complete":"Day of "+P.total}</div><div class="phase">${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</div></div>
   </div>
   ${dueW!=null?`<button class="dueline" id="ciBtn"><span><b>Week ${dueW+1} done.</b> Check in to tune next week.</span><span aria-hidden="true">›</span></button>`:""}
-  <section aria-labelledby="todayH">
+  <section aria-labelledby="todayH" class="todaysec">
     <div class="datenav">
       <button id="prev" aria-label="Previous day" ${d<=0?"disabled":""}>‹</button>
       <div class="d"><div id="todayH">${viewDate===t?"Today":fmt(viewDate)}</div><div class="muted num" style="font-weight:400;font-size:12px">${viewDate===t?fmt(viewDate)+" · ":""}Day ${d+1} · ${plan.phase}</div></div>
@@ -832,11 +850,13 @@ function render(){
     <div class="subrow"><p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${curUnit()==="cup"?(plan.mugs===1?"mug":"mugs"):(plan.mugs===1?"cup":"cups")} · `:""}${mgTxt(plan.mg)}${plan.fill?` · finish by ${sensCutoff()}`:""}</p>${plan.fill?unitSwitchHTML():""}</div>
     ${splitHint(plan.fill)?`<p class="muted" style="margin:2px 0 0;font-size:13px">${splitHint(plan.fill)}</p>`:""}
     <div class="mugwrap" id="mug">${mugSVG(draft.fill,plan.fill)}</div>
+    <div class="logblock">
     ${curUnit()==="pct"?`<div class="control"><label for="regIn">I filled it</label><input type="range" id="regIn" min="0" max="100" step="5" value="${draft.fill}"><output class="num" id="regOut">${draft.fill}%</output></div>`
       :`<div class="control wide"><label for="regIn">I poured</label><input type="range" id="regIn" min="0" max="${MK.length-1}" step="1" value="${markIdx(draft.fill,curUnit(),su.mugOz)}" aria-valuetext="${amtTxt(draft.fill)}"><output class="num" id="regOut">${amtTxt(draft.fill)}</output></div>`}
-    <div class="logrow"><div class="stepper" role="group" aria-label="Mugs"><button id="dMinus" aria-label="Fewer mugs">−</button><span class="v num" id="dMugs" aria-label="mugs">${draft.mugs}</span><button id="dPlus" aria-label="More mugs">+</button><small>${draft.mugs===1?"mug":"mugs"}</small></div>
-    <button class="primary ${viewLog?"done":""}" id="logBtn">${viewLog?"Logged · update":"Log "+(viewDate===t?"today":fmt(viewDate))}</button></div>
+    <div class="control"><label>Mugs</label><div class="stepper"><button id="dMinus" aria-label="Fewer mugs">−</button><span class="v num" id="dMugs">${draft.mugs}</span><button id="dPlus" aria-label="More mugs">+</button></div><span></span></div>
+    <button class="primary ${viewLog?"done":""}" id="logBtn">${viewLog?"Logged · update":"Log "+(viewDate===t?"today":fmt(viewDate))}</button>
     ${viewLog?`<p class="feelrow"><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt · edit":"How do you feel today? ›"}</button></p>`:""}
+    </div>
   </section>
   ${viewDate===t?tmrw:""}`;
   }else if(tab==="progress"){
@@ -897,7 +917,7 @@ function render(){
     $("#next").onclick=()=>{viewDate=addDays(viewDate,1);draft=null;render()};
     const upd=()=>{
       $("#mug").innerHTML=mugSVG(draft.fill,plan.fill);
-      $("#regOut").textContent=amtTxt(draft.fill);if(MK)$("#regIn").setAttribute("aria-valuetext",amtTxt(draft.fill));$("#dMugs").textContent=draft.mugs;$(".logrow small").textContent=draft.mugs===1?"mug":"mugs";
+      $("#regOut").textContent=amtTxt(draft.fill);if(MK)$("#regIn").setAttribute("aria-valuetext",amtTxt(draft.fill));$("#dMugs").textContent=draft.mugs;
     };
     $("#regIn").oninput=e=>{draft.fill=MK?fillOfMl(MK[+e.target.value][0],su.mugOz):+e.target.value;upd()};
     document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{const y=window.scrollY;state.unit=b.dataset.unit;save();if(!viewLog)draft=null;render();window.scrollTo(0,y)});
@@ -1855,7 +1875,7 @@ function openSheet(i,fromHelp){
 function closeSheet(){clearInterval(surfT);surfBed(false);$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");if(lastFocus)lastFocus.focus()}
 $("#sheetBg").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeFridge()}});
-let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.setup&&!setupDraft){const P=phases(state.setup);drawChart(state.setup,P,diff(state.setup.start,todayIso()))}},150)});
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.setup&&!setupDraft&&$("#chartbox")){const P=phases(state.setup);drawChart(state.setup,P,diff(state.setup.start,todayIso()))}},150)});
 
 render();
 showLaunch();
