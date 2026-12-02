@@ -143,6 +143,12 @@ body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 .sensc li{margin:4px 0}
 .sensc details{margin-top:4px}
 .sensc summary{font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,12px);opacity:0;z-index:30;background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:2px;font-weight:800;font-size:15px;max-width:340px;width:max-content;transition:opacity .25s,transform .25s;pointer-events:none}
+.toast i{font-style:normal;margin-right:8px}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.sndrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.sndrow button{border:1.5px solid var(--ink);background:var(--paper);padding:9px 12px;border-radius:2px;font-weight:800;font-size:13px;min-height:44px}
 .foryou{border:1.5px solid var(--ink);padding:12px 14px;margin-top:14px}
 .foryou b{display:block;font-size:16px;font-weight:800;margin-top:2px}
 .foryou p{font-family:var(--body);font-size:14px;line-height:1.4;margin:4px 0 0}
@@ -345,6 +351,7 @@ body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 </head>
 <body>
 <div id="launch" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="wrap" id="app"></div>
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
@@ -808,7 +815,7 @@ function render(){
   $("#fridgeBtn").onclick=openFridge;
   $("#dMinus").onclick=()=>{draft.mugs=Math.max(0,draft.mugs-.5);upd()};
   $("#dPlus").onclick=()=>{draft.mugs=Math.min(10,draft.mugs+.5);upd()};
-  $("#logBtn").onclick=()=>{state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();render();window.scrollTo({top:0,behavior:"smooth"})};
+  $("#logBtn").onclick=()=>{const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();window.scrollTo({top:0,behavior:"smooth"})};
   showFab(true);
 
   drawChart(su,P,todayIdx);
@@ -961,6 +968,7 @@ function openMenu(){
     ${has?`<li><button data-m="why">Why you drink it <small>${state.why&&state.why.length?state.why.length+" reason"+(state.why.length>1?"s":"")+" picked":"pick your reasons"}</small></button></li>`:""}
     ${has?`<li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?(state.plans.length)+" saved":"plan for cravings"}</small></button></li>`:""}
     ${has?`<li><button data-m="focus">Your focus test <small>focus vs. how full your cup was</small></button></li>`:""}
+    <li><button data-m="sound">Sound <small>${{soft:"Soft",full:"Full",off:"Off"}[sndMode()]}</small></button></li>
     <li><button data-m="install">Save to Home Screen ${ENV.standalone?'<span class="ok">Installed</span>':"<small>keeps your data safe</small>"}</button></li>
     <li><button data-m="data">Your data and privacy <small>stays on this device</small></button></li>
     <li><button data-m="sources">Sources and studies <small>${Object.keys(SRC).length} references</small></button></li>
@@ -975,6 +983,7 @@ function openMenu(){
     else if(m==="fridge"){closeSheet();openFridge()}
     else if(m==="sens")openSensSheet();
     else if(m==="why")openWhySheet();
+    else if(m==="sound")openSoundSheet();
     else if(m==="plans")openPlans();
     else if(m==="focus")openFocusTest();
     else if(m==="backup")bkSheet();
@@ -1118,7 +1127,7 @@ function openPlans(){
     document.querySelectorAll("[data-pi]").forEach(b=>b.onclick=()=>{d.i=b.dataset.pi;draw()});
     document.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{d.t=b.dataset.pt;draw()});
     document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{state.plans.splice(+b.dataset.del,1);save();draw()});
-    if($("#planSave"))$("#planSave").onclick=()=>{state.plans=[...(state.plans||[]),{i:d.i,t:d.t}];save();d.i=d.t=null;draw();$("#sheet").scrollTop=0};
+    if($("#planSave"))$("#planSave").onclick=()=>{state.plans=[...(state.plans||[]),{i:d.i,t:d.t}];save();sfx("plan");d.i=d.t=null;draw();$("#sheet").scrollTop=0};
   };
   draw();$("#closeSheet").focus();
 }
@@ -1164,16 +1173,118 @@ function openSurf(){
   $("#closeSheet").onclick=()=>{clearInterval(surfT);closeSheet()};
   $("#surfGo").onclick=()=>{
     const t0=performance.now();let last=-1;$("#surfGo").disabled=true;$("#surfGo").textContent="Surfing…";
-    clearInterval(surfT);
+    clearInterval(surfT);surfBed(true);
     surfT=setInterval(()=>{
       if(!$("#surfI")){clearInterval(surfT);return}
       const e=(performance.now()-t0)/1000,i=Math.min(3,Math.floor(e/15));
       $("#surfI").style.width=Math.min(100,e/60*100)+"%";
-      if(i!==last){last=i;$("#surfCap").textContent=SURF[i]}
-      if(e>=60){clearInterval(surfT);$("#surfCap").textContent="Done. The urge rose and fell. Next time it comes back, you've done this once already.";$("#surfGo").disabled=false;$("#surfGo").textContent="Again"}
+      if(i!==last){last=i;$("#surfCap").textContent=SURF[i];sfx("tone")}
+      if(e>=60){clearInterval(surfT);surfBed(false);sfx("tone");$("#surfCap").textContent="Done. The urge rose and fell. Next time it comes back, you've done this once already.";$("#surfGo").disabled=false;$("#surfGo").textContent="Again"}
     },250);
   };
   $("#closeSheet").focus();
+}
+
+
+/* ---------- Sound: synthesized tea-ritual sounds (no coffee cues) ---------- */
+const SND={ctx:null,bed:null};
+const sndMode=()=>state.snd||"soft";
+function ac(){
+  if(sndMode()==="off")return null;
+  try{
+    if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+      try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
+      SND.ctx=new C()}
+    if(SND.ctx.state==="suspended")SND.ctx.resume();
+    return SND.ctx;
+  }catch(e){return null}
+}
+function sOut(c,gain){const g=c.createGain();g.gain.value=gain;g.connect(c.destination);return g}
+function noiseBuf(c,sec){const n=Math.ceil(c.sampleRate*sec),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let x=0;for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function env(c,t,a,hold,rel,peak){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+rel);return g}
+// hot water into a glass mug: shorter pour for a lower fill; the cavity tone rises as it fills
+function sPour(c,out,t,fill){
+  const dur=.3+.55*Math.max(0,fill)/100;
+  const n=c.createBufferSource();n.buffer=noiseBuf(c,dur+.3);
+  const bp=c.createBiquadFilter();bp.type="bandpass";bp.Q.value=1.4;bp.frequency.setValueAtTime(520,t);bp.frequency.exponentialRampToValueAtTime(1350,t+dur);
+  const g=env(c,t,.05,dur-.1,.18,.85);n.connect(bp).connect(g).connect(out);
+  const n2=c.createBufferSource();n2.buffer=noiseBuf(c,dur+.3);const hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=3200;
+  const g2=env(c,t,.03,dur-.1,.12,.09);n2.connect(hp).connect(g2).connect(out);
+  n.start(t);n.stop(t+dur+.3);n2.start(t);n2.stop(t+dur+.3);
+  const k=Math.round(dur*22);
+  for(let i=0;i<k;i++){
+    const tb=t+.04+Math.random()*(dur-.06),f0=(650+Math.random()*900)*(1+.6*(tb-t)/dur);
+    const o=c.createOscillator();o.type="sine";o.frequency.setValueAtTime(f0,tb);o.frequency.exponentialRampToValueAtTime(f0*1.7,tb+.025);
+    const gb=c.createGain();gb.gain.setValueAtTime(0,tb);gb.gain.linearRampToValueAtTime(.07+Math.random()*.06,tb+.003);gb.gain.exponentialRampToValueAtTime(.0001,tb+.04);
+    o.connect(gb).connect(out);o.start(tb);o.stop(tb+.05);
+  }
+  return dur;
+}
+// kettle switch clicking off
+function sClick(c,out,t){
+  [[0,.4],[.045,.18]].forEach(([dt,a])=>{
+    const n=c.createBufferSource();n.buffer=noiseBuf(c,.03);const hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=1800;
+    const g=env(c,t+dt,.001,.002,.018,a);n.connect(hp).connect(g).connect(out);n.start(t+dt);n.stop(t+dt+.03);
+    const o=c.createOscillator();o.frequency.setValueAtTime(190,t+dt);o.frequency.exponentialRampToValueAtTime(90,t+dt+.05);
+    const go=env(c,t+dt,.002,.005,.05,a*.5);o.connect(go).connect(out);o.start(t+dt);o.stop(t+dt+.07);
+  });
+  return .12;
+}
+// glass tap: rings higher when the mug is emptier
+function sTink(c,out,t,fill,gain=.32,hz){
+  const f=hz||1500+(100-Math.max(0,fill))*7;
+  [[1,1,.7],[2.32,.45,.4],[4.25,.2,.22]].forEach(([m,a,d])=>{const o=c.createOscillator();o.type="sine";o.frequency.value=f*m;const g=env(c,t,.002,0,d,a*gain);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)});
+  return .35;
+}
+function sSteam(c,out,t,dur,peak=.22){
+  const n=c.createBufferSource();n.buffer=noiseBuf(c,dur+.2);
+  const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=4200;bp.Q.value=.6;
+  const hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=1600;
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+dur*.4);g.gain.linearRampToValueAtTime(peak*.7,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);
+  n.connect(bp).connect(hp).connect(g).connect(out);n.start(t);n.stop(t+dur+.2);return dur;
+}
+function sChime(c,out,t){[1568,1976,2349,3136].forEach((f,i)=>sTink(c,out,t+i*.13,0,.26,f));return .9}
+function sTone(c,out,t){const o=c.createOscillator();o.frequency.value=660;const o2=c.createOscillator();o2.frequency.value=1320;const g=env(c,t,.02,.05,.5,.18),g2=env(c,t,.02,0,.3,.04);o.connect(g).connect(out);o2.connect(g2).connect(out);o.start(t);o.stop(t+.6);o2.start(t);o2.stop(t+.4);return .6}
+function playSfx(c,out,t,kind,fill){
+  if(kind==="log")return fill>0?sPour(c,out,t,fill):sTink(c,out,t,0);
+  if(kind==="step"){const d=fill>0?sPour(c,out,t,fill):sTink(c,out,t,0);return d+.08+sClick(c,out,t+d+.08)}
+  if(kind==="milestone"){const d=fill>0?sPour(c,out,t,fill):sTink(c,out,t,0);sSteam(c,out,t+d,1.1);sChime(c,out,t+d+.25);return d+1.2}
+  if(kind==="click")return sClick(c,out,t);
+  if(kind==="plan")return sTink(c,out,t,40);
+  if(kind==="tone")return sTone(c,out,t);
+  return 0;
+}
+function sfx(kind,fill){const c=ac();if(!c)return;try{playSfx(c,sOut(c,sndMode()==="full"?.95:.4),c.currentTime+.02,kind,fill||0)}catch(e){}}
+function surfBed(on){
+  try{if(SND.bed){SND.bed.stop();SND.bed=null}if(!on||sndMode()!=="full")return;const c=ac();if(!c)return;
+    const n=c.createBufferSource();n.buffer=noiseBuf(c,4);n.loop=true;const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3800;bp.Q.value=.5;
+    const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.035,c.currentTime+2);n.connect(bp).connect(g).connect(c.destination);n.start();SND.bed=n}catch(e){}
+}
+let toastT;function toast(msg){const el=$("#toast");if(!el)return;el.innerHTML=`<i aria-hidden="true">✓</i>${esc(msg)}`;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2800)}
+function logEvent(su,P,d,plan,fill,first){
+  const prev=planFor(su,d-1);let ms=null;
+  if(first){
+    if(d===P.total)ms="Your first coffee-free day.";
+    else if(d===P.total+6)ms="A full week coffee free.";
+    else if(d>0&&prev.mugs>plan.mugs&&plan.fill>0)ms=plan.mugs===1?"One cup now. Same coffee, fewer pours.":`${plan.mugs} cups now. Fewer pours.`;
+    else if(d===Math.floor(P.total/2))ms="Halfway there.";
+  }
+  const step=first&&!ms&&d>0&&plan.fill<prev.fill-.5;
+  sfx(ms?"milestone":step?"step":"log",fill);
+  if(ms)toast(ms);
+}
+const SND_OPTS=[["soft","Soft","Quiet pours, clicks and chimes. The default."],["full","Full","Louder, plus quiet steam during urge surfing."],["off","Off","Silent. Everything still shows on screen."]];
+function openSoundSheet(){
+  const draw=()=>{
+    sheetOpen(`<div class="eyebrow muted">Settings</div><h2 id="sheetTitle">Sound</h2>
+    <p class="why">Last Cup uses tea-ritual sounds, made in the app: hot water pouring into a glass mug, a kettle clicking off, and steam. There are no coffee sounds, because coffee cues raised craving and heart rate in a lab study <span class="cite">(${srcLinks(["cues"])})</span>.</p>
+    <div class="choice">${SND_OPTS.map(o=>`<button data-snd="${o[0]}" aria-pressed="${sndMode()===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
+    ${sndMode()!=="off"?`<div class="eyebrow muted" style="margin-top:14px">Hear them</div><div class="sndrow"><button data-try="log" data-f="80">Log, full cup</button><button data-try="log" data-f="30">Log, small cup</button><button data-try="step" data-f="60">New step</button><button data-try="milestone" data-f="50">Milestone</button></div>`:""}
+    <p class="note">On iPhone, turn the volume up to hear them. Where Safari supports it, the silent switch mutes them.</p>`);
+    document.querySelectorAll("[data-snd]").forEach(b=>b.onclick=()=>{state.snd=b.dataset.snd;save();draw();if(state.snd!=="off")sfx("plan")});
+    document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>sfx(b.dataset.try,+b.dataset.f));
+  };
+  draw();$("#closeSheet").focus();
 }
 
 /* ---------- First-run onboarding ---------- */
@@ -1504,6 +1615,7 @@ function openCheckin(w){
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
     const o=A.options[+b.dataset.opt];
     if(o.apply)applyAdj(o.apply,A.cur);
+    sfx("click");
     state.checkins=state.checkins||{};
     state.checkins[w]={title:o.alt?"Go faster":A.title,applied:!!o.apply||A.kind==="need-data"||(A.kind==="go"&&!o.apply),date:todayIso()};
     if(A.kind!=="need-data"&&!o.apply&&A.kind!=="go")state.checkins[w].applied=false;
@@ -1610,7 +1722,7 @@ function openSheet(i,fromHelp){
   document.querySelectorAll("#sheet [data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="surf"?openSurf():openPlans());
   $("#sheet").scrollTop=0;
 }
-function closeSheet(){clearInterval(surfT);$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");if(lastFocus)lastFocus.focus()}
+function closeSheet(){clearInterval(surfT);surfBed(false);$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");if(lastFocus)lastFocus.focus()}
 $("#sheetBg").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeFridge()}});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.setup&&!setupDraft){const P=phases(state.setup);drawChart(state.setup,P,diff(state.setup.start,todayIso()))}},150)});
