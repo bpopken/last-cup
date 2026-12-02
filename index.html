@@ -149,6 +149,11 @@ body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .sndrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .sndrow button{border:1.5px solid var(--ink);background:var(--paper);padding:9px 12px;border-radius:2px;font-weight:800;font-size:13px;min-height:44px}
+.unitsw{display:flex;align-items:center;gap:6px;margin:10px 0 2px;font-size:12px}
+.unitsw span{font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-right:4px;color:var(--ink-2)}
+.unitsw button{border:1.5px solid var(--ink);background:var(--paper);min-width:44px;min-height:36px;padding:0 10px;border-radius:2px;font-weight:800;font-size:13px}
+.unitsw button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.control.wide{grid-template-columns:86px 1fr 74px}
 .foryou{border:1.5px solid var(--ink);padding:12px 14px;margin-top:14px}
 .foryou b{display:block;font-size:16px;font-weight:800;margin-top:2px}
 .foryou p{font-family:var(--body);font-size:14px;line-height:1.4;margin:4px 0 0}
@@ -580,7 +585,45 @@ function cupsFor(su,raw){
   const cap=Math.max(100,su.fill),cups=Math.max(1,Math.ceil(V/cap-1e-9)),fill=Math.min(cap,r5(V/cups));
   return fill>0?{cups,fill}:{cups:0,fill:0};
 }
-const cupLbl=(c,f)=>c>1?`${c} cups at ${f}%`:`1 cup at ${f}%`;
+/* ---------- Measuring: percent of mug, or a kitchen measuring cup ---------- */
+const ML_OZ=29.5735,ML_CUP=236.588;
+const UNIT_OPTS=[["pct","Percent of my mug","Eyeball it, or use the Last Cup mug's lines"],["ml","Milliliters","Measuring cup with 25 ml marks"],["oz","Ounces","Measuring cup with 1 oz marks"],["cup","Cups","Measuring cup with ¼, ⅓, ½, ⅔ and ¾ marks"]];
+const UNIT_SHORT={pct:"%",ml:"ml",oz:"oz",cup:"cups"};
+const curUnit=()=>state.unit||"pct";
+const mugOzNow=()=>(state.setup&&state.setup.mugOz)||12;
+const FR=[[0,""],[1/4,"¼"],[1/3,"⅓"],[1/2,"½"],[2/3,"⅔"],[3/4,"¾"]];
+function unitMarks(u,oz){
+  const cap=oz*ML_OZ,m=[[0,u==="cup"?"0 cups":"0 "+u,0]];
+  if(u==="ml")for(let v=25;v<=cap+1;v+=25)m.push([v,v+" ml",v]);
+  else if(u==="oz"){m.push([.5*ML_OZ,"½ oz",.5]);for(let v=1;v<=oz+.01;v++)m.push([v*ML_OZ,v+" oz",v])}
+  else if(u==="cup"){for(let w=0;w<6;w++)for(const [f,g] of FR){const v=w+f;if(v<=0)continue;if(v*ML_CUP>cap+8)break;m.push([v*ML_CUP,(w?w:"")+g+(v<=1?" cup":" cups"),v])}}
+  return m;
+}
+function markIdx(fill,u,oz){
+  const M=unitMarks(u,oz);if(fill<=0)return 0;const ml=fill/100*oz*ML_OZ;let b=1;
+  for(let i=1;i<M.length;i++)if(Math.abs(M[i][0]-ml)<Math.abs(M[b][0]-ml))b=i;return b;
+}
+const fillOfMl=(ml,oz)=>Math.min(100,Math.round(ml/(oz*ML_OZ)*1000)/10);
+function amtTxt(fill,u=curUnit(),oz=mugOzNow()){if(u==="pct")return fill+"%";return unitMarks(u,oz)[markIdx(fill,u,oz)][1]}
+function amtShort(fill,u=curUnit(),oz=mugOzNow()){if(u==="pct")return fill+"%";const t=amtTxt(fill,u,oz);return u==="cup"?t.replace(/ cups?$/," c"):t}
+function amtNum(fill,u=curUnit(),oz=mugOzNow()){if(u==="pct")return String(fill);return amtTxt(fill,u,oz).replace(/ (ml|oz|cups?)$/,"")}
+function splitHint(fill,u=curUnit(),oz=mugOzNow()){
+  if(u==="pct"||fill<=0)return "";const M=unitMarks(u,oz),v=M[markIdx(fill,u,oz)][2];
+  const lim={ml:250,oz:8,cup:1}[u];if(v<=lim+1e-6)return "";
+  const rest=Math.round((v-lim)*1000)/1000,restTxt=u==="cup"?(()=>{const w=Math.floor(rest+1e-6),f=FR.find(x=>Math.abs(x[0]-(rest-w))<.01);return (w?w:"")+(f?f[1]:"")+(rest<=1?" cup":" cups")})():rest+" "+u;
+  return `Measure ${lim} ${u==="cup"?"cup":u}, then ${restTxt}.`;
+}
+const mugTag=v=>amtShort(v);
+const cupLbl=(c,f)=>{const u=curUnit();if(u==="pct")return c>1?`${c} cups at ${f}%`:`1 cup at ${f}%`;const n=u==="cup"?(c>1?`${c} mugs`:"1 mug"):(c>1?`${c} cups`:"1 cup");return `${n} of ${amtTxt(f,u)}`};
+function unitSwitchHTML(){const u=curUnit();return `<div class="unitsw" role="radiogroup" aria-label="Measure in"><span>Measure in</span>${["pct","ml","oz","cup"].map(k=>`<button role="radio" data-unit="${k}" aria-checked="${u===k}">${UNIT_SHORT[k]}</button>`).join("")}</div>`}
+function openUnitSheet(){
+  const draw=()=>{sheetOpen(`<div class="eyebrow muted">Settings</div><h2 id="sheetTitle">How you measure</h2>
+    <p class="why">Pick how Last Cup shows each day's amount. Measuring cup amounts are rounded to the nearest mark on a standard cup, so your caffeine stays within a few milligrams of the plan.</p>
+    <div class="choice">${UNIT_OPTS.map(o=>`<button data-unitset="${o[0]}" aria-pressed="${curUnit()===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
+    <p class="note">You can also switch any day from the home screen.</p>`);
+    document.querySelectorAll("[data-unitset]").forEach(b=>b.onclick=()=>{state.unit=b.dataset.unitset;save();draft=null;render();draw()});};
+  draw();$("#closeSheet").focus();
+}
 function mgOf(su,fill,mugs){return mugs*su.mugOz*(fill/100)*(su.mg8/8)}
 function logFill(v){return v.fill!=null?v.fill:(v.reg||0)}
 function planFor(su,d){
@@ -623,9 +666,9 @@ function mugSVG(fill,target){
   <line x1="54" x2="224" y1="32" y2="32" stroke="#111" stroke-width="5" stroke-linecap="round"/>
   ${grads}
   ${tTot>0?`<line x1="66" x2="248" y1="${tY}" y2="${tY}" stroke="#e8480c" stroke-width="2.5" stroke-dasharray="7 5"/>
-  <path d="M252 ${tY} l10 -6 v12 z" fill="#e8480c"/><text x="266" y="${tY+4}" font-size="11" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">${tTot}%</text>`:`<text x="139" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">Coffee free</text>`}
+  <path d="M252 ${tY} l10 -6 v12 z" fill="#e8480c"/><text x="266" y="${tY+4}" font-size="11" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">${mugTag(tTot)}</text>`:`<text x="139" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">Coffee free</text>`}
   ${showSplit?`<line x1="66" x2="212" y1="${trY}" y2="${trY}" stroke="#e8480c" stroke-width="1.5" stroke-dasharray="2 4"/>
-  <path d="M225 ${trY} l10 -6 v12 z" fill="none" stroke="#e8480c" stroke-width="1.5"/><text x="240" y="${trY+4}" font-size="11" fill="#e8480c" font-family="Archivo, sans-serif">${tReg}%</text>`:""}
+  <path d="M225 ${trY} l10 -6 v12 z" fill="none" stroke="#e8480c" stroke-width="1.5"/><text x="240" y="${trY+4}" font-size="11" fill="#e8480c" font-family="Archivo, sans-serif">${mugTag(tReg)}</text>`:""}
   </svg>`;
 }
 
@@ -646,6 +689,9 @@ function renderSetup(){
       <span class="inline"><input type="number" id="ozIn" min="2" max="40" step="1" value="${su.mugOz}" aria-label="Custom mug size in ounces"> oz</span></div></div>
     <div class="field"><label for="fillIn">How full do you usually fill it? <span class="num muted" id="fillOut">${su.fill}%</span></label>
       <input type="range" id="fillIn" min="30" max="100" step="5" value="${su.fill}"></div>
+    <div class="field"><span class="lab">How you measure</span>
+      <div class="chips">${UNIT_OPTS.map(o=>`<button class="chip" data-unitsetup="${o[0]}" aria-pressed="${curUnit()===o[0]}">${{pct:"% of mug",ml:"ml",oz:"oz",cup:"cups"}[o[0]]}</button>`).join("")}</div>
+      <p class="note">Milliliters, ounces and cups are rounded to the nearest mark on a standard measuring cup.</p></div>
     <div class="field"><span class="lab">Mugs per day</span>
       <div class="stepper"><button id="mMinus" aria-label="Fewer mugs">−</button><span class="v num" id="mugsOut">${su.mugs}</span><button id="mPlus" aria-label="More mugs">+</button></div></div>
     <div class="field"><label for="mgIn">Caffeine per 8 oz</label>
@@ -661,6 +707,7 @@ function renderSetup(){
     <p class="note">Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>
   </div>`;
   document.querySelectorAll("[data-oz]").forEach(b=>b.onclick=()=>{su.mugOz=+b.dataset.oz;renderSetup()});
+  document.querySelectorAll("[data-unitsetup]").forEach(b=>b.onclick=()=>{state.unit=b.dataset.unitsetup;save();draft=null;renderSetup()});
   $("#ozIn").onchange=e=>{const v=Math.min(40,Math.max(2,+e.target.value||12));su.mugOz=v;renderSetup()};
   $("#fillIn").oninput=e=>{su.fill=+e.target.value;$("#fillOut").textContent=su.fill+"%"};
   $("#fillIn").onchange=()=>renderSetup();
@@ -691,6 +738,8 @@ function render(){
   const plan=planFor(su,d);
   const log=state.logs[viewDate];
   if(!draft||draft.date!==viewDate)draft={date:viewDate,fill:log?logFill(log):plan.fill,mugs:log?log.mugs:(plan.mugs||1),sx:log&&log.sx?{...log.sx}:{}};
+  const MK=curUnit()==="pct"?null:unitMarks(curUnit(),su.mugOz);
+  if(MK&&!log)draft.fill=fillOfMl(MK[markIdx(draft.fill,curUnit(),su.mugOz)][0],su.mugOz);
   const curMg=mgOf(su,draft.fill,draft.mugs);
   const base=baseMg(su);
 
@@ -712,7 +761,8 @@ function render(){
   if(plan.fill===0)instr=`No coffee today. <em>You're done.</em> Keep the mug for tea or hot water.`;
   else{
     const prev=planFor(su,d-1);
-    instr=`Fill your mug to <em>${plan.fill}%</em>${plan.mugs>1?`, <em>${plan.mugs}</em> times today`:`, once today`}.`;
+    instr=curUnit()==="pct"?`Fill your mug to <em>${plan.fill}%</em>${plan.mugs>1?`, <em>${plan.mugs}</em> times today`:`, once today`}.`
+      :`Pour <em>${amtTxt(plan.fill)}</em> into your mug${plan.mugs>1?`, <em>${plan.mugs}</em> times today`:`, once today`}.`;
     if(d>0&&prev.mugs>plan.mugs)instr+=`<span class="switch">New today: ${plan.mugs} fuller ${plan.mugs===1?"cup":"cups"} instead of ${prev.mugs} smaller ones. Same coffee, fewer pours.</span>`;
   }
 
@@ -751,13 +801,16 @@ function render(){
       <button id="next" aria-label="Next day" ${viewDate===t?"disabled":""}>›</button>
     </div>
     <p class="instruction">${instr}</p>
-    <p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${plan.mugs===1?"cup":"cups"} · `:""}target ${mgTxt(plan.mg)} today${plan.fill?` · finish by ${sensCutoff()}`:""}</p>
+    <p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${curUnit()==="cup"?(plan.mugs===1?"mug":"mugs"):(plan.mugs===1?"cup":"cups")} · `:""}target ${mgTxt(plan.mg)} today${plan.fill?` · finish by ${sensCutoff()}`:""}${plan.fill&&curUnit()!=="pct"?` · about ${plan.fill}% of your mug`:""}</p>
+    ${splitHint(plan.fill)?`<p class="muted" style="margin:2px 0 0;font-size:13px">${splitHint(plan.fill)}</p>`:""}
+    ${unitSwitchHTML()}
     ${sensCardHTML()}
     ${dayTip(su,P,d,plan)}
     <div class="mugwrap" id="mug">${mugSVG(draft.fill,plan.fill)}</div>
     <div class="key"><span><i class="sw" style="background:repeating-linear-gradient(45deg,#111 0 2px,#fff 2px 4px)"></i>What you poured</span><span><i class="sw" style="border-color:#e8480c;border-style:dashed;border-width:2px 0 0 0;height:0"></i>Today's line</span></div>
 
-    <div class="control"><label for="regIn">I filled it</label><input type="range" id="regIn" min="0" max="100" step="5" value="${draft.fill}"><output class="num" id="regOut">${draft.fill}%</output></div>
+    ${curUnit()==="pct"?`<div class="control"><label for="regIn">I filled it</label><input type="range" id="regIn" min="0" max="100" step="5" value="${draft.fill}"><output class="num" id="regOut">${draft.fill}%</output></div>`
+      :`<div class="control wide"><label for="regIn">I poured</label><input type="range" id="regIn" min="0" max="${MK.length-1}" step="1" value="${markIdx(draft.fill,curUnit(),su.mugOz)}" aria-valuetext="${amtTxt(draft.fill)}"><output class="num" id="regOut">${amtTxt(draft.fill)}</output></div>`}
     <div class="control"><label>Mugs</label><div class="stepper"><button id="dMinus" aria-label="Fewer mugs">−</button><span class="v num" id="dMugs">${draft.mugs}</span><button id="dPlus" aria-label="More mugs">+</button></div><span></span></div>
 
     <div class="sx" role="group" aria-labelledby="sxH">
@@ -804,11 +857,12 @@ function render(){
   $("#next").onclick=()=>{viewDate=addDays(viewDate,1);draft=null;render()};
   const upd=()=>{
     $("#mug").innerHTML=mugSVG(draft.fill,plan.fill);
-    $("#regOut").textContent=draft.fill+"%";$("#dMugs").textContent=draft.mugs;
+    $("#regOut").textContent=amtTxt(draft.fill);if(MK)$("#regIn").setAttribute("aria-valuetext",amtTxt(draft.fill));$("#dMugs").textContent=draft.mugs;
     const m=mgOf(su,draft.fill,draft.mugs);
     $("#youMg").textContent=mgTxt(m);$("#vsStart").textContent=base?"−"+Math.max(0,Math.round((1-m/base)*100))+"%":"0%";
   };
-  $("#regIn").oninput=e=>{draft.fill=+e.target.value;upd()};
+  $("#regIn").oninput=e=>{draft.fill=MK?fillOfMl(MK[+e.target.value][0],su.mugOz):+e.target.value;upd()};
+  document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{const y=window.scrollY;state.unit=b.dataset.unit;save();if(!log)draft=null;render();window.scrollTo(0,y)});
   document.querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>{const k=b.dataset.sx,v=+b.dataset.v;draft.sx[k]=draft.sx[k]===v?undefined:v;document.querySelectorAll(`[data-sx="${k}"]`).forEach(x=>x.setAttribute("aria-checked",+x.dataset.v===draft.sx[k]))});
   if($("#ciBtn"))$("#ciBtn").onclick=()=>openCheckin(dueW);
   wireForYou();
@@ -842,7 +896,7 @@ function drawChart(su,P,todayIdx){
   const dots=logs.map(l=>`<circle cx="${x(l.d)}" cy="${y(l.mg)}" r="4" fill="#e8480c" stroke="#fff" stroke-width="2"/>`).join("");
   const last=logs[logs.length-1];
   const tIdx=Math.min(N-1,Math.max(0,todayIdx));
-  const fillRow=fills.map((f,d)=>d>=P.total&&d>P.total?"":`<text transform="translate(${x(d)+3} ${H-mb+44}) rotate(-90)" font-size="8.5" ${d===tIdx?'font-weight="800" fill="#e8480c"':'fill="#5a5a5a"'} class="num">${f}</text>`).join("")+`<text x="0" y="${H-mb+36}" font-size="7.5" font-weight="700" fill="#111">FILL %</text><text x="0" y="${H-mb+15}" font-size="7.5" font-weight="700" fill="#111">CUPS</text><line x1="${ml}" x2="${W-mr}" y1="${H-mb+48}" y2="${H-mb+48}" stroke="#dcdcd8"/>`;
+  const fillRow=fills.map((f,d)=>d>=P.total&&d>P.total?"":`<text transform="translate(${x(d)+3} ${H-mb+44}) rotate(-90)" font-size="8.5" ${d===tIdx?'font-weight="800" fill="#e8480c"':'fill="#5a5a5a"'} class="num">${f?amtNum(f):0}</text>`).join("")+`<text x="0" y="${H-mb+36}" font-size="7.5" font-weight="700" fill="#111">${curUnit()==="pct"?"FILL %":UNIT_SHORT[curUnit()].toUpperCase()}</text><text x="0" y="${H-mb+15}" font-size="7.5" font-weight="700" fill="#111">CUPS</text><line x1="${ml}" x2="${W-mr}" y1="${H-mb+48}" y2="${H-mb+48}" stroke="#dcdcd8"/>`;
   let cupRow="";{let s0=0;for(let d=1;d<=P.total;d++){if(d===P.total||pds[d].mugs!==pds[s0].mugs){const c=pds[s0].mugs,x0=x(s0)-1,x1=x(d-1)+5;cupRow+=`<path d="M${x0} ${H-mb+6} v4 H${x1} v-4" fill="none" stroke="#111" stroke-width="1"/><text x="${(x0+x1)/2}" y="${H-mb+21}" text-anchor="middle" font-size="9" font-weight="700" fill="#111">${c} ${c===1?"cup":"cups"}</text>`;s0=d}}}
   const xl=(d)=>`<text x="${x(d)}" y="${H-mb+62}" font-size="10" fill="#5a5a5a" text-anchor="${d===0?"start":d>=N-1?"end":"middle"}">${fmt(addDays(su.start,d),{month:"short",day:"numeric"})}</text>`;
   box.querySelector("svg")?.remove();
@@ -968,7 +1022,8 @@ function openMenu(){
     ${has?`<li><button data-m="why">Why you drink it <small>${state.why&&state.why.length?state.why.length+" reason"+(state.why.length>1?"s":"")+" picked":"pick your reasons"}</small></button></li>`:""}
     ${has?`<li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?(state.plans.length)+" saved":"plan for cravings"}</small></button></li>`:""}
     ${has?`<li><button data-m="focus">Your focus test <small>focus vs. how full your cup was</small></button></li>`:""}
-    <li><button data-m="sound">Sound <small>${{soft:"Soft",full:"Full",off:"Off"}[sndMode()]}</small></button></li>
+    ${SOUND_ON?`<li><button data-m="sound">Sound <small>${{soft:"Soft",full:"Full",off:"Off"}[sndMode()]}</small></button></li>`:""}
+    ${has?`<li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1]}</small></button></li>`:""}
     <li><button data-m="install">Save to Home Screen ${ENV.standalone?'<span class="ok">Installed</span>':"<small>keeps your data safe</small>"}</button></li>
     <li><button data-m="data">Your data and privacy <small>stays on this device</small></button></li>
     <li><button data-m="sources">Sources and studies <small>${Object.keys(SRC).length} references</small></button></li>
@@ -983,6 +1038,7 @@ function openMenu(){
     else if(m==="fridge"){closeSheet();openFridge()}
     else if(m==="sens")openSensSheet();
     else if(m==="why")openWhySheet();
+    else if(m==="unit")openUnitSheet();
     else if(m==="sound")openSoundSheet();
     else if(m==="plans")openPlans();
     else if(m==="focus")openFocusTest();
@@ -1188,7 +1244,8 @@ function openSurf(){
 
 /* ---------- Sound: synthesized tea-ritual sounds (no coffee cues) ---------- */
 const SND={ctx:null,bed:null};
-const sndMode=()=>state.snd||"soft";
+const SOUND_ON=false; // on hold: flip to true to enable sounds and the Sound setting
+const sndMode=()=>SOUND_ON?(state.snd||"soft"):"off";
 function ac(){
   if(sndMode()==="off")return null;
   try{
@@ -1422,12 +1479,16 @@ function renderOnboarding(){
     const oz=[8,12,16,20];
     body=`<div class="eyebrow muted">Your mug · 1 of 6</div><h1>How big is your mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
       <div class="choice">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}">${o} oz <small>${{8:"Small cup",12:"Standard mug",16:"Large mug",20:"Travel mug"}[o]}</small></button>`).join("")}</div>
-      <div class="inline" style="margin-top:10px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>`;
+      <div class="inline" style="margin-top:10px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>
+      <div class="eyebrow muted" style="margin-top:22px">How will you measure each day?</div>
+      <div class="choice">${UNIT_OPTS.map(o=>`<button data-unitob="${o[0]}" aria-pressed="${(ob.unit||"pct")===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
+      <p class="note">You can switch any day from the home screen.</p>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+2){
     body=`<div class="eyebrow muted">Your pour · 2 of 6</div><h1>How full do you usually pour it?</h1>
       <div class="ob-art" id="obMug">${mugSVG(su.fill,su.fill)}</div>
-      <div class="control" style="grid-template-columns:1fr 56px"><input type="range" id="obFill" min="30" max="100" step="5" value="${su.fill}" aria-label="Usual fill percent"><output class="num" id="obFillOut" style="font-size:20px">${su.fill}%</output></div>`;
+      <div class="control" style="grid-template-columns:1fr 56px"><input type="range" id="obFill" min="30" max="100" step="5" value="${su.fill}" aria-label="Usual fill percent"><output class="num" id="obFillOut" style="font-size:20px">${su.fill}%</output></div>
+      ${(ob.unit||"pct")!=="pct"?`<p class="note" id="obFillU">That's about ${amtTxt(su.fill,ob.unit,su.mugOz)} in a measuring cup.</p>`:""}`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+3){
     const mugs=n=>[...Array(Math.ceil(n)).keys()].map(i=>`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 6v15q0 4 4 4h10q4 0 4-4V6" fill="${i<Math.floor(n)?"#111":"none"}" stroke="#111" stroke-width="2"/><path d="M23 10c5 0 5 7 0 7" fill="none" stroke="#111" stroke-width="2"/>${i>=Math.floor(n)?'<path d="M5 15h18v6q0 4-4 4H9q-4 0-4-4z" fill="#111"/>':""}</svg>`).join("");
@@ -1466,7 +1527,7 @@ function renderOnboarding(){
       <div class="reveal-date">Coffee free by <span>${end}.</span></div>
       <p class="lede">${P.total} days (about ${Math.round(P.total/7)} weeks), starting at ${mgTxt(baseMg(su))} a day. Never more than about a 25% cut per week.</p>
       <div class="minichart"><svg viewBox="0 0 300 104" font-family="Archivo, sans-serif" aria-label="Daily coffee falling to zero over ${N} days"><line x1="8" x2="292" y1="84.5" y2="84.5" stroke="#111"/>${bars}<text x="10" y="100" font-size="10" fill="#5a5a5a">${fmt(start,{month:"short",day:"numeric"})}</text><text x="290" y="100" font-size="10" text-anchor="end" fill="#e8480c" font-weight="700">${end}</text></svg></div>
-      <div class="pre" style="margin:12px 0 10px"><div class="eyebrow muted">Day 1</div><b>Fill your mug to ${d0.fill}%${d0.mugs>1?`, ${d0.mugs} times`:""}, and finish by ${(()=>{const r=sensScore(ob.sens);return r&&r.level==="high"?"10 am":"noon"})()}.</b></div>
+      <div class="pre" style="margin:12px 0 10px"><div class="eyebrow muted">Day 1</div><b>${(ob.unit||"pct")==="pct"?`Fill your mug to ${d0.fill}%`:`Pour ${amtTxt(d0.fill,ob.unit,su.mugOz)} into your mug`}${d0.mugs>1?`, ${d0.mugs} times`:""}, and finish by ${(()=>{const r=sensScore(ob.sens);return r&&r.level==="high"?"10 am":"noon"})()}.</b></div>
       <div class="eyebrow muted" style="margin-top:4px">Start</div>
       <div class="seg2" role="group" aria-label="Start date"><button id="obToday" aria-pressed="${!ob.startTomorrow}">Today</button><button id="obTom" aria-pressed="${ob.startTomorrow}">Tomorrow</button></div>`;
     foot=`<button class="primary" id="obNext">${ob.preview?"Finish preview":"Start my plan"}</button><p class="note">Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>`;
@@ -1478,7 +1539,8 @@ function renderOnboarding(){
   if($("#obSkip"))$("#obSkip").onclick=()=>go(nI+1);
   document.querySelectorAll("[data-oz]").forEach(b=>b.onclick=()=>{su.mugOz=+b.dataset.oz;renderOnboarding()});
   if($("#obOz"))$("#obOz").onchange=e=>{const v=+e.target.value;if(v>=2&&v<=40){su.mugOz=v;renderOnboarding()}};
-  if($("#obFill"))$("#obFill").oninput=e=>{su.fill=+e.target.value;$("#obFillOut").textContent=su.fill+"%";$("#obMug").innerHTML=mugSVG(su.fill,su.fill)};
+  document.querySelectorAll("[data-unitob]").forEach(b=>b.onclick=()=>{const y=window.scrollY;ob.unit=b.dataset.unitob;renderOnboarding();window.scrollTo(0,y)});
+  if($("#obFill"))$("#obFill").oninput=e=>{su.fill=+e.target.value;$("#obFillOut").textContent=su.fill+"%";if($("#obFillU"))$("#obFillU").textContent=`That's about ${amtTxt(su.fill,ob.unit,su.mugOz)} in a measuring cup.`;$("#obMug").innerHTML=mugSVG(su.fill,su.fill)};
   const setM=v=>{su.mugs=Math.min(10,Math.max(.5,v));$("#obMugs").textContent=su.mugs;$("#obMugRow").innerHTML=window._obMugs(su.mugs)};
   if($("#obMinus")){$("#obMinus").onclick=()=>setM(su.mugs-.5);$("#obPlus").onclick=()=>setM(su.mugs+.5)}
   document.querySelectorAll("[data-mg]").forEach(b=>b.onclick=()=>{su.mg8=+b.dataset.mg;renderOnboarding()});
@@ -1492,6 +1554,7 @@ function renderOnboarding(){
     state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};state.adj=[];state.checkins={};state.onboarded=true;
     {const r=sensScore(ob.sens);if(r)state.sens={a:{...ob.sens},...r}}
     if(ob.why&&ob.why.length)state.why=[...ob.why];
+    if(ob.unit)state.unit=ob.unit;
     save();viewDate=null;draft=null;_pc={k:null};render();window.scrollTo(0,0);
   };
 }
@@ -1517,7 +1580,7 @@ function renderPre(su,P){
   $("#app").innerHTML=`
   <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>
   <div class="hero"><div class="bigday num">0</div><div class="hero-side"><div class="eyebrow muted">Starts ${fmt(su.start,{weekday:"long"})}</div><div class="phase">Tonight, drink as usual. Day 1 is tomorrow.</div></div></div>
-  <section><div class="eyebrow">Tomorrow</div><p class="instruction">Fill your mug to <em>${d0.fill}%</em>${d0.mugs>1?`, <em>${d0.mugs}</em> times`:", once"}.</p>
+  <section><div class="eyebrow">Tomorrow</div><p class="instruction">${curUnit()==="pct"?`Fill your mug to <em>${d0.fill}%</em>`:`Pour <em>${amtTxt(d0.fill)}</em> into your mug`}${d0.mugs>1?`, <em>${d0.mugs}</em> times`:", once"}.</p>
     <div class="mugwrap">${mugSVG(d0.fill,d0.fill)}</div>
     <p class="note">Coffee free by ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Want it on the fridge? Print your chart now.</p>
     <button class="secondary" id="fridgeBtn" style="margin-top:8px">Print a fridge chart</button></section>
@@ -1636,14 +1699,14 @@ function fridgeSVG(su){
   g+=t(R,64,`${startD} to ${endD} · coffee free ${endD}`,'font-size="12" text-anchor="end" fill="#5a5a5a"');
   g+=`<line x1="${L}" x2="${R}" y1="76" y2="76" stroke="#111" stroke-width="2.5"/>`;
   g+=t(L,140,"Fill line.",'font-size="62" font-weight="900" letter-spacing="-1.5"');
-  g+=t(L,170,`Fill your ${su.mugOz} oz mug to the day's line. One box per cup: tick each one as you drink it.`,'font-size="14" fill="#333"');
+  g+=t(L,170,curUnit()==="pct"?`Fill your ${su.mugOz} oz mug to the day's line. One box per cup: tick each one as you drink it.`:`Measure the day's amount in ${{ml:"milliliters",oz:"ounces",cup:"cups"}[curUnit()]}, pour it in your mug. One box per cup: tick each one.`,'font-size="14" fill="#333"');
   // bar chart
   const cT=214,cB=340,cL=L+30,cR=R,bw=(cR-cL)/N;
   const vMax=Math.max(100,Math.ceil(Math.max(...pds.map(p=>p.fill*p.mugs))/100)*100);
   const yv=v=>cB-v/vMax*(cB-cT);
   for(let v=0;v<=vMax;v+=100){g+=`<line x1="${cL}" x2="${cR}" y1="${yv(v)}" y2="${yv(v)}" stroke="#dcdcd8"/>`+t(cL-8,yv(v)+4,v?(v/100)+(v===100?" mug":" mugs"):"0",'font-size="10" text-anchor="end" fill="#5a5a5a"')}
   pds.forEach((p,d)=>{for(let c=0;c<p.mugs;c++){const y0=yv(p.fill*c),y1=yv(p.fill*(c+1));g+=`<rect x="${(cL+d*bw+bw*.15).toFixed(1)}" y="${(y1+(c?0:0)).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${Math.max(0,y0-y1-(c<p.mugs-1||c?1.5:0)).toFixed(1)}" fill="#111"/>`}});
-  for(let w=0;w*7<P.total;w++){const x0=cL+w*7*bw;if(w)g+=`<line x1="${x0}" x2="${x0}" y1="${cT-22}" y2="${cB}" stroke="#111" stroke-width="1"/>`;g+=t(x0+4,cT-10,`WK ${w+1} · ${pds[w*7].mugs>1?pds[w*7].mugs+"×":""}${fills[w*7]}%`,'font-size="10" font-weight="700" letter-spacing=".5"')}
+  for(let w=0;w*7<P.total;w++){const x0=cL+w*7*bw;if(w)g+=`<line x1="${x0}" x2="${x0}" y1="${cT-22}" y2="${cB}" stroke="#111" stroke-width="1"/>`;g+=t(x0+4,cT-10,`WK ${w+1} · ${pds[w*7].mugs>1?pds[w*7].mugs+"×":""}${amtShort(fills[w*7])}`,'font-size="10" font-weight="700" letter-spacing=".5"')}
   g+=t(Math.min(cL+P.total*bw+bw/2,cR-12),yv(14),"FREE",'font-size="10" font-weight="800" fill="#e8480c" text-anchor="middle"');
   g+=t(L,cB+22,"Coffee per day, one block per cup. Withdrawal peaks 20 to 51 hours after a cut, so day 2 of a step is usually the hardest.",'font-size="11" fill="#5a5a5a"');
   // calendar
@@ -1655,10 +1718,11 @@ function fridgeSVG(su){
     g+=`<rect x="${x+.5}" y="${y+.5}" width="${cwid-1}" height="${ch-1}" fill="none" stroke="#c9c9c4"/>`;
     g+=t(x+7,y+15,fmt(addDays(su.start,d),{weekday:"short",month:"numeric",day:"numeric"}),'font-size="10" fill="#5a5a5a"');
     if(d>=P.total){g+=t(x+cwid/2,y+ch/2+8,"Coffee free",'font-size="15" font-weight="900" text-anchor="middle" fill="#e8480c"');continue}
-    g+=t(x+cwid-9,y+18+fs,f+"%",`font-size="${fs}" font-weight="900" text-anchor="end" letter-spacing="-.5"`);
+    g+=t(x+cwid-9,y+18+fs,curUnit()==="pct"?f+"%":amtNum(f),`font-size="${fs}" font-weight="900" text-anchor="end" letter-spacing="-.5"`);
+    if(curUnit()!=="pct")g+=t(x+cwid-9,y+18+fs+(nc0=>nc0>1||(d>0&&pds[d-1].mugs>nc0)?24:12)(pds[d].mugs),UNIT_SHORT[curUnit()],'font-size="10" font-weight="700" text-anchor="end" fill="#5a5a5a"');
     const nc=pds[d].mugs;for(let k=0;k<nc;k++)g+=`<rect x="${x+cwid-21-k*17}" y="${y+ch-21}" width="12" height="12" fill="none" stroke="#111" stroke-width="1.5"/>`;
-    if(nc>1)g+=t(x+cwid-9,y+18+fs+12,`× ${nc} cups`,'font-size="10" font-weight="700" text-anchor="end" fill="#5a5a5a"');
-    else if(d>0&&pds[d-1].mugs>nc)g+=t(x+cwid-9,y+18+fs+12,"1 cup now",'font-size="10" font-weight="800" text-anchor="end" fill="#e8480c"');
+    if(nc>1)g+=t(x+cwid-9,y+18+fs+12,`× ${nc} ${curUnit()==="cup"?"mugs":"cups"}`,'font-size="10" font-weight="700" text-anchor="end" fill="#5a5a5a"');
+    else if(d>0&&pds[d-1].mugs>nc)g+=t(x+cwid-9,y+18+fs+12,curUnit()==="cup"?"1 mug now":"1 cup now",'font-size="10" font-weight="800" text-anchor="end" fill="#e8480c"');
     if(mh<12)continue;
     const mx=x+9,my=y+ch-7-mh,inH=mh-4,lh=inH*f/100;
     g+=`<clipPath id="mc${d}"><rect x="${mx+2}" y="${my+2}" width="${mw-4}" height="${inH}" rx="3"/></clipPath>`;
