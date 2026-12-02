@@ -415,6 +415,10 @@ body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
 <script>
 /* ---------- Sources ---------- */
 const SRC={
+  kaplan1997:{c:"Kaplan et al., J Clin Pharmacol, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9378841/"},
+  topup2005:{c:"Caffeine after 4, 6 and 8 h abstinence, 2005 (PubMed 15696321)",u:"https://pubmed.ncbi.nlm.nih.gov/15696321/"},
+  light2006:{c:"Study of 102 light caffeine users (PubMed 16541243)",u:"https://pubmed.ncbi.nlm.nih.gov/16541243/"},
+  haskell2005:{c:"Haskell et al., Psychopharmacology, 2005",u:"https://pubmed.ncbi.nlm.nih.gov/15678363/"},
   caffeq2012:{c:"Huntley & Juliano, Caffeine Expectancy Questionnaire, 2012",u:"https://api.isr.umich.edu/?p=188440"},
   mccq2018:{c:"Ágoston et al., Int J Ment Health Addict, 2018",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6096549"},
   roehrs2008:{c:"Roehrs & Roth, Sleep Med Rev, 2008",u:"https://pubmed.ncbi.nlm.nih.gov/17950009/"},
@@ -465,6 +469,10 @@ const SRC={
 
 /* ---------- Daily findings (one per logged day) ---------- */
 const FACTS=[
+ {t:"Too much",s:["kaplan1997"],p:"More isn't better. In a double-blind study, 250 mg of caffeine sped up a coding test and finger tapping, but 500 mg gave less of a boost, along with more tension, nervousness, irritability, nausea and palpitations."},
+ {t:"Too much",s:["topup2005"],p:"Topping up can backfire. Caffeine taken just 4 hours after the last dose made hands less steady and tasks feel harder. A performance boost showed up only after 8 hours without caffeine."},
+ {t:"Too much",s:["light2006"],p:"Faster isn't the same as sharper. In 102 light caffeine users given up to 450 mg, caffeine sped reactions on a vigilance task but impaired performance on a memory task."},
+ {t:"Performance",s:["haskell2005","rogers2010"],p:"Scientists still debate this. One study found caffeine sped up reactions in people who rarely drink it too, and its authors said that doesn't fit a pure withdrawal explanation. The largest study, of 379 people, found regular drinkers on caffeine were no more alert than non-users without it."},
  {t:"Performance",s:["roehrs2008"],p:"A sleep medicine review concluded that for people who sleep normally, caffeine mostly restores performance lost to sleepiness or overnight withdrawal. It doesn't lift you above your normal."},
  {t:"Expectation",s:["caffeq2012"],p:"In a study of over 1,000 people, beliefs about what caffeine does predicted signs of dependence, including withdrawal and finding it hard to stop. The belief most tied to regular use: that you need it to avoid feeling bad."},
  {t:"Expectation",s:["juliano2008exp"],p:"In Laura Juliano's lab, simply expecting caffeine eased some withdrawal symptoms in the short term. What you believe about coffee partly shapes how you feel without it."},
