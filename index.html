@@ -149,6 +149,9 @@ body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .sndrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .sndrow button{border:1.5px solid var(--ink);background:var(--paper);padding:9px 12px;border-radius:2px;font-weight:800;font-size:13px;min-height:44px}
+.subrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.unitcyc{flex:none;border:1.5px solid var(--ink);background:var(--paper);min-width:64px;min-height:36px;padding:0 10px;border-radius:999px;font-weight:800;font-size:13px}
+.unitcyc span{font-weight:400;margin-left:2px}
 .unitsw{display:flex;align-items:center;gap:6px;margin:10px 0 2px;font-size:12px}
 .unitsw span{font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-right:4px;color:var(--ink-2)}
 .unitsw button{border:1.5px solid var(--ink);background:var(--paper);min-width:44px;min-height:36px;padding:0 10px;border-radius:2px;font-weight:800;font-size:13px}
@@ -615,7 +618,9 @@ function splitHint(fill,u=curUnit(),oz=mugOzNow()){
 }
 const mugTag=v=>amtShort(v);
 const cupLbl=(c,f)=>{const u=curUnit();if(u==="pct")return c>1?`${c} cups at ${f}%`:`1 cup at ${f}%`;const n=u==="cup"?(c>1?`${c} mugs`:"1 mug"):(c>1?`${c} cups`:"1 cup");return `${n} of ${amtTxt(f,u)}`};
-function unitSwitchHTML(){const u=curUnit();return `<div class="unitsw" role="radiogroup" aria-label="Measure in"><span>Measure in</span>${["pct","ml","oz","cup"].map(k=>`<button role="radio" data-unit="${k}" aria-checked="${u===k}">${UNIT_SHORT[k]}</button>`).join("")}</div>`}
+const UNIT_ORDER=["pct","ml","oz","cup"];
+const nextUnit=u=>UNIT_ORDER[(UNIT_ORDER.indexOf(u)+1)%UNIT_ORDER.length];
+function unitSwitchHTML(){const u=curUnit(),n=nextUnit(u);return `<button class="unitcyc" data-unit="${n}" aria-label="Measuring in ${UNIT_OPTS.find(o=>o[0]===u)[1].toLowerCase()}. Tap to switch to ${UNIT_OPTS.find(o=>o[0]===n)[1].toLowerCase()}.">${UNIT_SHORT[u]} <span aria-hidden="true">↻</span></button>`}
 function openUnitSheet(){
   const draw=()=>{sheetOpen(`<div class="eyebrow muted">Settings</div><h2 id="sheetTitle">How you measure</h2>
     <p class="why">Pick how Last Cup shows each day's amount. Measuring cup amounts are rounded to the nearest mark on a standard cup, so your caffeine stays within a few milligrams of the plan.</p>
@@ -801,9 +806,8 @@ function render(){
       <button id="next" aria-label="Next day" ${viewDate===t?"disabled":""}>›</button>
     </div>
     <p class="instruction">${instr}</p>
-    <p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${curUnit()==="cup"?(plan.mugs===1?"mug":"mugs"):(plan.mugs===1?"cup":"cups")} · `:""}target ${mgTxt(plan.mg)} today${plan.fill?` · finish by ${sensCutoff()}`:""}${plan.fill&&curUnit()!=="pct"?` · about ${plan.fill}% of your mug`:""}</p>
+    <div class="subrow"><p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${curUnit()==="cup"?(plan.mugs===1?"mug":"mugs"):(plan.mugs===1?"cup":"cups")} · `:""}target ${mgTxt(plan.mg)} today${plan.fill?` · finish by ${sensCutoff()}`:""}</p>${plan.fill?unitSwitchHTML():""}</div>
     ${splitHint(plan.fill)?`<p class="muted" style="margin:2px 0 0;font-size:13px">${splitHint(plan.fill)}</p>`:""}
-    ${unitSwitchHTML()}
     ${sensCardHTML()}
     ${dayTip(su,P,d,plan)}
     <div class="mugwrap" id="mug">${mugSVG(draft.fill,plan.fill)}</div>
