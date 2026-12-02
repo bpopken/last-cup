@@ -135,6 +135,14 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-
 .fab svg{width:18px;height:18px;fill:var(--accent);stroke:none}
 body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 .backlink{background:none;border:0;padding:4px 0 8px;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.sensc{border:1.5px solid var(--ink);padding:12px 14px;margin:12px 0 4px}
+.sensflag{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.sensflag i{font-style:normal;color:var(--accent);font-size:12px}
+.sensc b.h{display:block;font-size:18px;font-weight:900;font-stretch:85%;line-height:1.1;margin:4px 0 2px}
+.sensc ul{margin:6px 0 0;padding-left:18px;font-family:var(--body);font-size:14px;line-height:1.4}
+.sensc li{margin:4px 0}
+.sensc details{margin-top:4px}
+.sensc summary{font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px;display:flex;align-items:center}
 .foryou{border:1.5px solid var(--ink);padding:12px 14px;margin-top:14px}
 .foryou b{display:block;font-size:16px;font-weight:800;margin-top:2px}
 .foryou p{font-family:var(--body);font-size:14px;line-height:1.4;margin:4px 0 0}
@@ -737,6 +745,7 @@ function render(){
     </div>
     <p class="instruction">${instr}</p>
     <p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${plan.mugs===1?"cup":"cups"} · `:""}target ${mgTxt(plan.mg)} today${plan.fill?` · finish by ${sensCutoff()}`:""}</p>
+    ${sensCardHTML()}
     ${dayTip(su,P,d,plan)}
     <div class="mugwrap" id="mug">${mugSVG(draft.fill,plan.fill)}</div>
     <div class="key"><span><i class="sw" style="background:repeating-linear-gradient(45deg,#111 0 2px,#fff 2px 4px)"></i>What you poured</span><span><i class="sw" style="border-color:#e8480c;border-style:dashed;border-width:2px 0 0 0;height:0"></i>Today's line</span></div>
@@ -1004,6 +1013,23 @@ function sensResultHTML(r){
   tips.push("Your taper speed stays the same. Withdrawal depends on how much you cut, so gradual is right for everyone.");
   return `<div class="sensres" role="status"><div class="lvl"><i>${r.level==="typical"?"●":"▲"}</i>${lbl}</div><ul>${tips.map(x=>`<li>${x}</li>`).join("")}</ul></div>
   <p class="note">This is the app's own screener built from study findings, not a validated test or a diagnosis.</p>`;
+}
+function sensCardHTML(){
+  const S=state.sens;if(!S||S.level==="typical")return "";
+  const L=k=>`<span class="cite">(${srcLinks(k)})</span>`;
+  const main=[
+    `<b>Anxiety.</b> In studies of healthy people, caffeine was linked to more anxiety, and even low doses raised the risk. ${L(["liu2024"])}`,
+    `<b>Sleep.</b> Half of a dose is still in you about 5 hours later, and 400 mg six hours before bed cut sleep by over an hour without people noticing. ${L(["abernethy1985","drake2013"])}`];
+  if(S.anx)main.push(`<b>Panic.</b> About half of people with panic disorder had a panic attack after a high dose, versus about 2% of healthy adults. Tell your clinician you're tapering. ${L(["klevebrant2022"])}`);
+  const more=[
+    `Feeling worse doesn't break the habit on its own: people with an anxiety-prone gene variant drank more coffee, not less. ${L(["rogers2010gene"])}`,
+    `Even 150 mg made people more likely to avoid uncomfortable situations at a cost to themselves. ${L(["hoppe2025"])}`];
+  if(S.slow)more.unshift(`Birth control pills, pregnancy and some medicines slow how fast you clear caffeine, so it stays in you longer. Ask your doctor or pharmacist. ${L(["abernethy1985","cyp1a2meds"])}`);
+  return `<div class="sensc"><div class="sensflag"><i aria-hidden="true">▲</i>Sensitive · ${S.level==="high"?"likely":"some signs"}</div>
+    <b class="h">Why cutting back matters more for you</b>
+    <ul>${main.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <details><summary>${more.length} more findings</summary><ul>${more.map(x=>`<li>${x}</li>`).join("")}</ul></details>
+    <p class="note" style="margin:6px 0 0">Your taper speed stays the same: a gradual cut still means fewer withdrawal symptoms. Based on your screener answers, not a diagnosis.</p></div>`;
 }
 function sensQuestionsHTML(a){
   return SENS_Q.map(q=>`<div class="sensq"><div class="q">${q.q}<small>${q.h}</small></div><div class="seg3" role="group" aria-label="${esc(q.q)}">${q.o.map(([v,l])=>`<button data-sq="${q.k}" data-sv="${v}" aria-pressed="${a[q.k]===v}">${l}</button>`).join("")}</div></div>`).join("");
