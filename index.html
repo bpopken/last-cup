@@ -415,6 +415,12 @@ body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
 <script>
 /* ---------- Sources ---------- */
 const SRC={
+  poole2017:{c:"Poole et al., BMJ, 2017 (umbrella review)",u:"https://pubmed.ncbi.nlm.nih.gov/29167102/"},
+  diab2014:{c:"Ding et al., Diabetes Care, 2014 (meta-analysis)",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC3898757"},
+  grosso2017:{c:"Coffee, caffeine and health outcomes, Annu Rev Nutr, 2017",u:"https://pubmed.ncbi.nlm.nih.gov/28826374/"},
+  nonutrient:{c:"Tennessee Dept. of Mental Health caffeine module (Branum et al., 2014)",u:"https://TN.gov/content/dam/tn/mentalhealth/documents/FINAL_Caffeine_Use_Module.pdf"},
+  dga2020:{c:"Dietary Guidelines for Americans 2020 to 2025, coffee excerpts",u:"https://dailycoffeenews.com/2020/12/31/here-is-every-mention-of-coffee-in-the-new-dietary-guidelines-for-americans"},
+  dpp2002:{c:"Diabetes Prevention Program, N Engl J Med, 2002",u:"https://pubmed.ncbi.nlm.nih.gov/11832527/"},
   kaplan1997:{c:"Kaplan et al., J Clin Pharmacol, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9378841/"},
   topup2005:{c:"Caffeine after 4, 6 and 8 h abstinence, 2005 (PubMed 15696321)",u:"https://pubmed.ncbi.nlm.nih.gov/15696321/"},
   light2006:{c:"Study of 102 light caffeine users (PubMed 16541243)",u:"https://pubmed.ncbi.nlm.nih.gov/16541243/"},
@@ -469,6 +475,11 @@ const SRC={
 
 /* ---------- Daily findings (one per logged day) ---------- */
 const FACTS=[
+ {t:"Benefits",s:["poole2017"],p:"Coffee's health links come mostly from observational studies. A review of 201 meta-analyses found lower risks for several diseases in coffee drinkers, but its authors said randomized trials are needed to know whether coffee causes them."},
+ {t:"Benefits",s:["diab2014"],p:"Decaf shares many of coffee's links. Across 28 studies of over a million people, both regular and decaf coffee were tied to lower type 2 diabetes risk, which points to compounds in the bean, not the caffeine."},
+ {t:"Benefits",s:["nonutrient","dga2020"],p:"Caffeine isn't a nutrient. Neither the Institute of Medicine nor the Dietary Guidelines for Americans set any need for it, and the guidelines don't encourage people who skip caffeine to start."},
+ {t:"Benefits",s:["dpp2002"],p:"Movement beats the mug. In a randomized trial of 3,234 people at high risk, about 150 minutes a week of activity like brisk walking plus modest weight loss cut new type 2 diabetes by 58%. Coffee's links to diabetes come from observational studies."},
+ {t:"Benefits",s:["grosso2017"],p:"To be fair, a few links may come from caffeine itself. A review of observational studies tied caffeine to lower risk of Parkinson's disease and type 2 diabetes, though also to higher risk of pregnancy loss."},
  {t:"Too much",s:["kaplan1997"],p:"More isn't better. In a double-blind study, 250 mg of caffeine sped up a coding test and finger tapping, but 500 mg gave less of a boost, along with more tension, nervousness, irritability, nausea and palpitations."},
  {t:"Too much",s:["topup2005"],p:"Topping up can backfire. Caffeine taken just 4 hours after the last dose made hands less steady and tasks feel harder. A performance boost showed up only after 8 hours without caffeine."},
  {t:"Too much",s:["light2006"],p:"Faster isn't the same as sharper. In 102 light caffeine users given up to 450 mg, caffeine sped reactions on a vigilance task but impaired performance on a memory task."},
@@ -899,6 +910,11 @@ function render(){
   </section>
   ${forYouHTML(d)}
   ${dayTip(su,P,d,plan)}
+  <div class="tip2"><div class="eyebrow">Benefits without the buzz</div>
+    <p><b>Move most days.</b> In a randomized trial, about 150 minutes a week of brisk walking plus modest weight loss cut new type 2 diabetes by 58%. That's stronger evidence than any coffee study.</p>
+    <p><b>For energy, go easy.</b> 20 minutes of easy cycling three times a week cut fatigue by 65% in tired, inactive adults.</p>
+    <p><b>Miss the taste?</b> Once you're done tapering, decaf keeps it, and decaf's link to lower diabetes risk looks like regular coffee's. It still has a few milligrams of caffeine, so keep it occasional.</p>
+    <div class="cite">${srcLinks(["dpp2002","puetz2008","diab2014","mccusker2006"])}</div></div>
   ${sensCardHTML()}
   <div class="ritual"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M8 14v18q0 7 7 7h11q7 0 7-7V14" fill="none" stroke="#111" stroke-width="2.6"/><path d="M33 19c7 0 7 10 0 10" fill="none" stroke="#111" stroke-width="2.6"/><path d="M15 5c0 3 3 3 3 6M22 5c0 3 3 3 3 6" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/><circle cx="26" cy="24" r="4.5" fill="none" stroke="#e8480c" stroke-width="2.2"/><path d="M26 19.5v9M21.5 24h9" stroke="#e8480c" stroke-width="1.4"/></svg><div><b>Keep the ritual</b><p>${plan.fill?"When your cup is done, refill":"Fill"} the same mug with herbal tea or hot water with lemon. Same mug, same moment, no caffeine.</p><div class="cite">${srcLinks(["jhu2004"])}</div></div></div>
   <section class="foot">
