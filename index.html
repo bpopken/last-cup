@@ -180,9 +180,10 @@ body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
 .logrow .stepper{gap:6px}
 .logrow .stepper small{font-size:11px;color:var(--ink-2);font-weight:700;margin-left:2px}
 .logrow .primary{margin-top:0}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto;background:var(--paper);border-top:1.5px solid var(--ink);padding-bottom:max(6px,env(safe-area-inset-bottom) - 14px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);max-width:430px;margin:0 auto;background:var(--paper);border-top:1.5px solid var(--ink);padding-bottom:max(6px,env(safe-area-inset-bottom) - 14px)}
 .tabbar button{position:relative;border:0;background:none;color:var(--ink-2);display:grid;justify-items:center;gap:1px;padding:7px 0 4px;font-size:11px;font-weight:700;min-height:50px}
 .tabbar svg{width:24px;height:24px}
+.tabbar button[data-tab=surf]{color:var(--ink);font-weight:900}
 .tabbar button[aria-current=page]{color:var(--ink);font-weight:900}
 .tabbar button[aria-current=page]::before{content:"";position:absolute;top:-1.5px;left:28%;right:28%;height:3px;background:var(--ink)}
 .tabbar .dot{position:absolute;top:7px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
@@ -225,6 +226,37 @@ body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
 .bgday{border:1.5px solid var(--ink);padding:12px 14px;margin:0 0 12px}
 .bgday b{display:block;font-size:17px;font-weight:800;margin-top:2px}
 .bgday p{font-family:var(--body);font-size:14px;line-height:1.38;margin:4px 0 0}
+.surfx{position:fixed;inset:0;z-index:60;background:var(--paper);overflow:auto;display:none}
+.surfx.open{display:block}
+body.surfing{overflow:hidden}
+.sxin{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column}
+.sxtop{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.sxx{width:44px;height:44px;border:1.5px solid var(--rule);border-radius:50%;background:var(--paper);color:var(--ink-2);font-size:20px}
+.sxh{font-weight:900;font-stretch:85%;font-size:40px;line-height:1;letter-spacing:-.01em;margin:14px 0 0;outline:none}
+.sxintrowave{width:100%;margin-top:18px}
+.sxsteps{list-style:none;margin:14px 0 0;padding:0;border-top:1.5px solid var(--ink)}
+.sxsteps li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.sxsteps b{font-size:22px;font-weight:900}
+.sxsteps p,.sxlede{margin:0;font-family:var(--body);font-size:17px;line-height:1.4}
+.sxlede{margin-top:22px}
+.sxev{font-size:13px;line-height:1.4;margin:12px 0 2px;color:var(--ink)}
+.sxgo{margin-top:auto}
+.sxsmall{font-size:12px;color:var(--ink-2);text-align:center;margin:10px 0 0}
+.sxscale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.sxscale button{height:48px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font-size:18px;font-weight:900}
+.sxscale button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.sxends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-top:6px}
+.sxbar{height:4px;background:var(--tint);margin-top:10px;position:relative}.sxbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
+.sxwave{width:100%;margin-top:8vh}
+.sxcap{margin:5vh 0 0;font-size:30px;font-weight:800;line-height:1.2;min-height:150px;transition:opacity .35s;outline:none}
+.sxq{margin:12px 0 0;font-size:16px;font-weight:800}
+.sxchart{margin-top:12px;border-top:1.5px solid var(--ink);padding-top:6px}
+.sxchart svg{width:100%;display:block;font-family:var(--display)}
+.surfstat{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.surfstat .big{font-size:52px;font-weight:900;font-stretch:85%;line-height:.9}
+.surfstat b{display:block;font-size:16px;font-weight:800}
+.surfstat small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
+@media (prefers-reduced-motion:reduce){.sxcap{transition:none}}
 .foryou{border:1.5px solid var(--ink);padding:12px 14px;margin-top:14px}
 .foryou b{display:block;font-size:16px;font-weight:800;margin-top:2px}
 .foryou p{font-family:var(--body);font-size:14px;line-height:1.4;margin:4px 0 0}
@@ -598,7 +630,7 @@ const SYMPTOMS=[
   {h:"Protect tonight",p:"Late caffeine steals sleep you do not notice losing, so keep any remaining coffee in the morning.",s:"drake2013"}
  ]},
  {k:"craving",n:"Cravings",why:"Avoiding withdrawal is a main driver of the daily habit, so cravings are the habit talking, not a real need.",ws:["juliano2004"],r:[
-  {h:"Surf the urge, 60 seconds",p:"Notice the urge, rate it, and watch it rise and fall without acting on it. Smokers taught this during cravings smoked less over the next week. It hasn't been tested with coffee yet.",s:"bowen2009",act:"surf"},
+  {h:"Surf the urge, 60 seconds",p:"Notice the urge, rate it, and watch it rise and fall without acting on it. Smokers taught this during cravings smoked less over the next week. It hasn't been tested with coffee drinkers, but it seems to work for this app's developer.",s:"bowen2009",act:"surf"},
   {h:"Decide your next one now",p:"Pick the moment cravings usually hit and what you'll do instead. If-then plans helped people follow through across 94 studies, though effects look smaller for breaking habits.",s:["gollwitzer2006","iidiet"],act:"plans"},
   {h:"Keep the mug, change the drink",p:"Johns Hopkins researchers teach substituting non-caffeinated drinks. Refill this mug with herbal tea or hot water with lemon: same mug, same moment, no caffeine.",s:"jhu2004"},
   {h:"Log it",p:"Self-monitoring with a daily diary was part of the programs that worked in Johns Hopkins trials. Logging the urge counts.",s:"evattNews"}
@@ -884,7 +916,7 @@ function render(){
   const downPct=base?Math.max(0,Math.round((1-pNow.mg/base)*100)):0;
   const sxDone=viewLog&&viewLog.sx&&Object.values(viewLog.sx).some(v=>v!=null);
   const mast=`<div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>`;
-  const tabbar=`<nav class="tabbar" aria-label="Sections">${[["today","Today",TAB_IC.today],["progress","Progress",TAB_IC.progress],["learn","Learn",TAB_IC.learn],["help","Help",TAB_IC.help]].map(([k,n,ic])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':""}>${ic}<span>${n}</span>${k==="learn"&&!learnSeen?'<i class="dot" aria-label="New finding"></i>':""}</button>`).join("")}</nav>`;
+  const tabbar=`<nav class="tabbar" aria-label="Sections">${[["today","Today",TAB_IC.today],["progress","Progress",TAB_IC.progress],["surf","Surf",TAB_IC.surf],["learn","Learn",TAB_IC.learn],["help","Help",TAB_IC.help]].map(([k,n,ic])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':""}>${ic}<span>${n}</span>${k==="learn"&&!learnSeen?'<i class="dot" aria-label="New finding"></i>':""}</button>`).join("")}</nav>`;
   let body="";
   if(tab==="today"){
     body=`
@@ -922,6 +954,7 @@ function render(){
     <div><small>Target</small><b class="num">${mgTxt(pNow.mg)}</b></div>
     <div><small>vs. start</small><b class="num">${todayMg!=null&&base?"−"+Math.max(0,Math.round((1-todayMg/base)*100))+"%":"−"+downPct+"%"}</b></div>
   </div>
+  ${surfStatHTML()}
   ${dueW!=null?`<div class="due"><div><div class="eyebrow">Week ${dueW+1} complete</div><b>Check in to tune next week.</b><p>Uses your logged caffeine and symptoms to hold, slow down or keep going.</p></div><button id="ciBtn">Check in</button></div>`:""}
   <section aria-labelledby="chartH">
     <div class="sec-head"><h2 class="eyebrow" id="chartH">Caffeine per day</h2><span class="muted" style="font-size:12px">mg</span></div>
@@ -964,7 +997,7 @@ function render(){
 
   // events
   const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
-  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{const k=b.dataset.tab;if(k==="help"){openHelp();return}tab=k;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)});
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{const k=b.dataset.tab;if(k==="help"){openHelp();return}if(k==="surf"){openSurf(null);return}tab=k;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)});
   wireMenu();
   on("#nextFact",()=>{openFact=(openFact+1)%FACTS.length;state.factIdx=openFact;save();render()});
   on("#ciBtn",()=>openCheckin(dueW));
@@ -991,6 +1024,7 @@ function render(){
 /* ---------- Tabs ---------- */
 let tab="today",learnSeen=false;
 const TAB_IC={
+  surf:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c2.5 0 3-6 6.5-6S12 15 14.5 15s3-4 5.5-4 2 2 2 2" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   today:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h11v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   progress:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v15h16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8l4 4 3-2 5 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   learn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
@@ -1361,30 +1395,112 @@ function openFocusTest(ciWeek){
 }
 
 /* ---------- Urge surfing, 60 seconds (Bowen & Marlatt 2009, tested in smokers) ---------- */
-const SURF=["Notice where you feel the urge: mouth, chest, hands. Just notice it.","Rate it from 1 to 10. Breathe slowly in and out.","Picture it as a wave. Let it rise without acting on it.","Watch it crest and start to fall. Rate it again."];
-let surfT=null;
-function openSurf(){
-  clearInterval(surfT);
-  sheetOpen(`<div class="eyebrow muted">Cravings</div><h2 id="sheetTitle">Surf the urge</h2>
-   <p class="why">Urges rise, peak and pass whether or not you act. Smokers taught this during cravings smoked less over the next 7 days <span class="cite">(${srcLinks(["bowen2009"])})</span>. It hasn't been tested with coffee yet.</p>
-   <div class="surfbar" aria-hidden="true"><i id="surfI" style="width:0"></i></div>
-   <p class="surfcap" id="surfCap" aria-live="polite">Sixty seconds, four short steps. Stay where you are.</p>
-   <button class="primary" id="surfGo">Start</button>`);
-  $("#closeSheet").onclick=()=>{clearInterval(surfT);closeSheet()};
-  $("#surfGo").onclick=()=>{
-    const t0=performance.now();let last=-1;$("#surfGo").disabled=true;$("#surfGo").textContent="Surfing…";
-    clearInterval(surfT);surfBed(true);
-    surfT=setInterval(()=>{
-      if(!$("#surfI")){clearInterval(surfT);return}
-      const e=(performance.now()-t0)/1000,i=Math.min(3,Math.floor(e/15));
-      $("#surfI").style.width=Math.min(100,e/60*100)+"%";
-      if(i!==last){last=i;$("#surfCap").textContent=SURF[i];sfx("tone")}
-      if(e>=60){clearInterval(surfT);surfBed(false);sfx("tone");$("#surfCap").textContent="Done. The urge rose and fell. Next time it comes back, you've done this once already.";$("#surfGo").disabled=false;$("#surfGo").textContent="Again"}
-    },250);
-  };
-  $("#closeSheet").focus();
+/* ---------- Urge surfing takeover (Bowen & Marlatt 2009) ---------- */
+const SURF=["Notice where you feel the urge: mouth, chest, hands. Breathe slowly.","Picture it as a wave. Let it rise without acting on it.","Watch it crest and start to fall.","Notice it fading. You didn't have to do anything."];
+let SRF={origin:null,before:null,after:null,raf:0,idx:-1,lastFocus:null};
+const surfShape=x=>{const q=x<.4?x/.4*.5:.5+(x-.4)/.6*.5;return Math.sin(Math.PI*q)};
+const surfPt=x=>[x*354,200-170*surfShape(x)];
+function surfPath(to){let d="";for(let k=0;k<=100;k++){const q=surfPt(to*k/100);d+=(k?" L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)}return d}
+function surfWeek(){const t=todayIso();return (state.surfs||[]).filter(x=>diff(x.date,t)<7)}
+function surfEl(){let el=$("#surfx");if(!el){el=document.createElement("div");el.id="surfx";el.className="surfx";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","surfTitle");document.body.appendChild(el)}return el}
+function surfScale(sel,key){return `<div class="sxscale" role="radiogroup" aria-label="Urge strength, 1 to 10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button role="radio" aria-checked="${sel===n}" data-sv="${n}" data-sk="${key}">${n}</button>`).join("")}</div><div class="sxends"><span>Barely there</span><span>Overwhelming</span></div>`}
+function surfClose(){cancelAnimationFrame(SRF.raf);const el=$("#surfx");if(el){el.classList.remove("open");el.innerHTML=""}document.body.classList.remove("surfing");if(SRF.lastFocus&&SRF.lastFocus.focus)SRF.lastFocus.focus()}
+function openSurf(origin){
+  if($("#sheet").classList.contains("open"))closeSheet();
+  SRF={origin:origin||null,before:null,after:null,raf:0,idx:-1,lastFocus:document.activeElement};
+  surfEl().classList.add("open");document.body.classList.add("surfing");
+  surfShow(state.surfIntro?"start":"intro");
 }
-
+function surfShow(step){
+  cancelAnimationFrame(SRF.raf);
+  const el=surfEl(),x=`<button class="sxx" id="sxClose" aria-label="Close">×</button>`;
+  let h="";
+  if(step==="intro"){
+    h=`<div class="sxtop"><span class="eyebrow muted">Surf the urge · how it works</span>${x}</div>
+     <svg viewBox="0 0 354 90" class="sxintrowave" aria-hidden="true"><path d="M0 80 C 70 80, 90 12, 150 10 S 250 70, 354 80" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/></svg>
+     <h1 id="surfTitle" class="sxh">Ride it out instead of fighting it.</h1>
+     <ol class="sxsteps"><li><b>1</b><p>A craving is a wave. It builds, peaks and fades, whether or not you act on it.</p></li>
+      <li><b>2</b><p>Instead of fighting it or giving in, you watch it: where you feel it, how strong it is, how it changes.</p></li>
+      <li><b>3</b><p>Each one you ride out builds confidence for the next.</p></li></ol>
+     <p class="sxev"><b>The evidence:</b> smokers given brief urge-surfing instructions smoked less over the next 7 days. It hasn't been tested with coffee drinkers, but it seems to work for this app's developer.</p>
+     <div class="cite">${srcLinks(["bowen2009","marlatt1999"])}</div>
+     <button class="primary sxgo" id="sxNext">Try it, 60 seconds</button>
+     <p class="sxsmall">You'll see this once. It's always under "How urge surfing works" on the start screen.</p>`;
+  }else if(step==="start"){
+    h=`<div class="sxtop"><span class="eyebrow muted">Surf the urge</span>${x}</div>
+     <h1 id="surfTitle" class="sxh" style="margin-top:28px">How strong is the urge right now?</h1>
+     ${surfScale(SRF.before,"before")}
+     <p class="sxlede">Sixty seconds, four short steps. Stay where you are. You don't have to make the urge go away, just watch it.</p>
+     <p style="margin:10px 0 0"><button class="linkbtn u" id="sxHow">How urge surfing works ›</button></p>
+     <button class="primary sxgo" id="sxNext" ${SRF.before?"":"disabled"}>${SRF.before?"Start":"Rate it to start"}</button>`;
+  }else if(step==="wave"){
+    h=`<div class="sxtop"><span class="eyebrow muted" id="sxHead" aria-live="off">Step 1 of 4 · 0:00</span>${x}</div>
+     <div class="sxbar" aria-hidden="true"><i id="sxBar"></i></div>
+     <svg viewBox="0 0 354 220" class="sxwave" role="img" aria-label="A wave rising and falling over 60 seconds"><path d="${surfPath(1)}" fill="none" stroke="var(--rule)" stroke-width="3"/><path id="sxDone" d="M0 200" fill="none" stroke="var(--ink)" stroke-width="3"/><circle id="sxDot" cx="0" cy="200" r="9" fill="var(--ink)"/></svg>
+     <p class="sxcap" id="sxCap" aria-live="polite"></p>
+     <p class="sxsmall" style="margin-top:auto"><button class="linkbtn u" id="sxSkip">Skip to the end</button></p>`;
+  }else{
+    const n=surfWeek().length;
+    h=`<div class="sxtop"><span class="eyebrow muted">Done · surf #${n} this week</span>${x}</div>
+     <h1 id="surfTitle" class="sxh" style="margin-top:10px">The wave passed.</h1>
+     <p class="sxq">How strong is it now?</p>
+     ${surfScale(SRF.after,"after")}
+     <div class="sxchart">${surfChart(SRF.before,SRF.after)}<div class="sxsmall" style="text-align:left;margin-top:2px">Urge strength, your two ratings. The line between them is the shape of a wave, not a measurement.</div></div>
+     <p class="sxlede" style="margin-top:8px">Urges rise and fall whether or not you act. You just proved it.</p>
+     <button class="primary sxgo" id="sxGood">I'm good</button>
+     <button class="secondary" id="sxAgain" style="margin-top:10px;width:100%">Surf again</button>
+     ${SRF.origin?`<p style="text-align:center;margin:10px 0 0"><button class="linkbtn u" id="sxBack">‹ Back to ${esc(SRF.origin.label)}</button></p>`:""}`;
+  }
+  el.innerHTML=`<div class="sxin">${h}</div>`;el.scrollTop=0;
+  $("#sxClose").onclick=surfClose;
+  el.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{const v=+b.dataset.sv;if(b.dataset.sk==="before"){SRF.before=v;surfShow("start")}else{SRF.after=v;const last=(state.surfs||[])[state.surfs.length-1];if(last&&last.id===SRF.id){last.after=v;save()}surfShow("done")}});
+  if(step==="intro")$("#sxNext").onclick=()=>{state.surfIntro=true;save();surfShow("start")};
+  if(step==="start"){$("#sxHow").onclick=()=>surfShow("intro");$("#sxNext").onclick=()=>{if(SRF.before)surfShow("wave")}}
+  if(step==="wave")surfRun();
+  if(step==="done"){
+    $("#sxGood").onclick=()=>{surfClose();tab="today";render();window.scrollTo(0,0)};
+    $("#sxAgain").onclick=()=>{SRF.before=null;SRF.after=null;surfShow("start")};
+    if($("#sxBack"))$("#sxBack").onclick=()=>{const o=SRF.origin;surfClose();o.back()};
+  }
+  const f=el.querySelector("h1,#sxCap");if(f){f.setAttribute("tabindex","-1");f.focus({preventScroll:true})}
+}
+function surfFinish(){
+  cancelAnimationFrame(SRF.raf);
+  SRF.id=Date.now();state.surfs=[...(state.surfs||[]),{id:SRF.id,date:todayIso(),before:SRF.before,after:null}];save();
+  surfShow("done");
+}
+function surfRun(){
+  const still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,DUR=60000;let t0=null;SRF.idx=-1;
+  $("#sxSkip").onclick=surfFinish;
+  const tick=now=>{
+    if(!$("#sxBar"))return;
+    if(t0===null)t0=now;const p=Math.min(1,(now-t0)/DUR),i=Math.min(3,Math.floor(p*4));
+    $("#sxBar").style.width=(p*100)+"%";
+    if(!still){$("#sxDone").setAttribute("d",surfPath(Math.max(p,.001)));const q=surfPt(p);$("#sxDot").setAttribute("cx",q[0].toFixed(1));$("#sxDot").setAttribute("cy",q[1].toFixed(1))}
+    $("#sxHead").textContent=`Step ${i+1} of 4 · 0:${String(Math.floor(p*60)).padStart(2,"0")}`;
+    if(i!==SRF.idx){const cap=$("#sxCap"),first=SRF.idx<0;SRF.idx=i;if(first||still){cap.textContent=SURF[i]}else{cap.style.opacity=0;setTimeout(()=>{if($("#sxCap")){cap.textContent=SURF[i];cap.style.opacity=1}},350)}}
+    if(p>=1){surfFinish();return}
+    SRF.raf=requestAnimationFrame(tick);
+  };
+  SRF.raf=requestAnimationFrame(tick);
+}
+function surfChart(b,a){
+  const Y=v=>140-v*12,y0=Y(b||0);
+  let g=`<svg viewBox="0 0 354 170" role="img" aria-label="${a?`Urge went from ${b} at the start to ${a} now`:`Urge was ${b} at the start`}">
+   <line x1="0" y1="20" x2="354" y2="20" stroke="#eeeeea"/><line x1="0" y1="80" x2="354" y2="80" stroke="#eeeeea"/><line x1="0" y1="140" x2="354" y2="140" stroke="var(--ink)"/>
+   <text x="0" y="16" font-size="10" fill="var(--ink-2)">10</text><text x="0" y="76" font-size="10" fill="var(--ink-2)">5</text>
+   <text x="0" y="160" font-size="10" fill="var(--ink-2)">Start</text><text x="354" y="160" font-size="10" fill="var(--ink-2)" text-anchor="end">Now</text>
+   <circle cx="40" cy="${y0}" r="7" fill="var(--ink)"/><text x="40" y="${y0-14}" font-size="30" font-weight="900" text-anchor="middle" fill="var(--ink)">${b}</text>`;
+  if(a){const y1=Y(a),pk=Math.min(y0,y1)-22;g+=`<path d="M40 ${y0} C 110 ${y0}, 120 ${pk}, 170 ${pk} S 250 ${y1}, 314 ${y1}" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="314" cy="${y1}" r="7" fill="var(--ink)"/><text x="314" y="${y1-14}" font-size="30" font-weight="900" text-anchor="middle" fill="var(--ink)">${a}</text>`}
+  else g+=`<text x="314" y="100" font-size="13" text-anchor="middle" fill="var(--ink-2)">Rate it above</text>`;
+  return g+`</svg>`;
+}
+function surfStatHTML(){
+  const w=surfWeek(),rated=w.filter(x=>x.after);
+  if(!w.length)return `<div class="surfstat"><div class="big num">0</div><div><b>urges surfed this week</b><small>When a craving hits, tap Surf in the bar below. It takes 60 seconds.</small></div></div>`;
+  const avg=k=>Math.round(rated.reduce((s,x)=>s+x[k],0)/rated.length*10)/10;
+  return `<div class="surfstat"><div class="big num">${w.length}</div><div><b>${w.length===1?"urge":"urges"} surfed this week</b><small>${rated.length?`Average drop: ${avg("before")} → ${avg("after")}. `:""}Each one you ride out builds the confidence to ride the next.</small></div></div>`;
+}
 
 /* ---------- Sound: synthesized tea-ritual sounds (no coffee cues) ---------- */
 const SND={ctx:null,bed:null};
@@ -1530,7 +1646,7 @@ function openHard(i){
    <button class="bgbtn" id="hardGlass">Break glass <span aria-hidden="true">›</span></button></div>`);
   $("#hardBack").onclick=openHelp;
   if($("#hardSave"))$("#hardSave").onclick=()=>{state.plans=[...(state.plans||[]),{...h.plan}];save();openHard(i)};
-  if($("#hardSurf"))$("#hardSurf").onclick=openSurf;
+  if($("#hardSurf"))$("#hardSurf").onclick=()=>openSurf({label:h.n,back:()=>openHard(i)});
   $("#hardGlass").onclick=()=>openBreakGlass(i);
   $("#closeSheet").focus();
 }
@@ -2013,10 +2129,10 @@ function openSheet(i,fromHelp){
    ${s.r.map((r,j)=>`<div class="remedy"><h3><span class="num">${j+1}</span>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.s?`<div class="cite">${srcLinks([].concat(r.s))}</div>`:""}${r.act?`<button class="secondary act" data-act="${r.act}">${r.act==="surf"?"Start 60 seconds":"Make an if-then plan"}</button>`:""}</div>`).join("")}`;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
   $("#closeSheet").onclick=closeSheet;if($("#helpBack"))$("#helpBack").onclick=openHelp;$("#closeSheet").focus();
-  document.querySelectorAll("#sheet [data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="surf"?openSurf():openPlans());
+  document.querySelectorAll("#sheet [data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="surf"?openSurf({label:s.n,back:()=>openSheet(i,fromHelp)}):openPlans());
   $("#sheet").scrollTop=0;
 }
-function closeSheet(){clearInterval(surfT);surfBed(false);$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");if(lastFocus)lastFocus.focus()}
+function closeSheet(){$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");if(lastFocus)lastFocus.focus()}
 $("#sheetBg").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeFridge()}});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.setup&&!setupDraft&&$("#chartbox")){const P=phases(state.setup);drawChart(state.setup,P,diff(state.setup.start,todayIso()))}},150)});
