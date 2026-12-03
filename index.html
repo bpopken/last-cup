@@ -199,6 +199,32 @@ body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
 .unitsw button{border:1.5px solid var(--ink);background:var(--paper);min-width:44px;min-height:36px;padding:0 10px;border-radius:2px;font-weight:800;font-size:13px}
 .unitsw button[aria-checked=true]{background:var(--ink);color:var(--paper)}
 .control.wide{grid-template-columns:86px 1fr 74px}
+.hardsec{border-top:5px solid var(--accent);margin:16px 0 4px;padding-top:10px}
+.hardsec .lede2{font-family:var(--body);font-size:14px;line-height:1.35;color:var(--ink-2);margin:2px 0 6px}
+.hardrow{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--rule);background:none;padding:12px 2px;min-height:56px;text-align:left;color:var(--ink)}
+.hardrow:last-child{border-bottom:1.5px solid var(--ink)}
+.hardrow svg{width:24px;height:24px;flex:none}
+.hardrow b{display:block;font-size:17px;font-weight:800}
+.hardrow small{font-size:13px;color:var(--ink-2)}
+.hardrow .chev{margin-left:auto;font-size:20px}
+.hstep{display:grid;grid-template-columns:30px 1fr;gap:10px;border-top:1px solid var(--rule);padding:12px 0}
+.hstep .n{font-size:26px;font-weight:900;line-height:1}
+.hstep h3{margin:0;font-size:16px;font-weight:800}
+.hstep p{margin:3px 0 0;font-family:var(--body);font-size:15px;line-height:1.38}
+.bgbtn{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--accent);color:#111;border:1.5px solid var(--accent);border-radius:2px;padding:0 16px;min-height:52px;font-size:16px;font-weight:900;margin-top:8px}
+.bgband{background:var(--accent);color:#111;margin:-22px -20px 14px;padding:22px 20px 14px}
+.bgband .eyebrow{color:#111}
+.bgband h2{color:#111}
+.bgband p{font-family:var(--body);font-size:15px;line-height:1.4;margin:8px 0 0;color:#111}
+.bgband .cite,.bgband .cite a{color:#111}
+.bgopt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:800;margin-bottom:6px;text-align:left}
+.bgopt[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.bgopt span+span{font-weight:700}
+.bgrules{list-style:none;margin:6px 0 0;padding:0;font-size:14px;font-weight:700}
+.bgrules li{margin:5px 0}
+.bgday{border:1.5px solid var(--ink);padding:12px 14px;margin:0 0 12px}
+.bgday b{display:block;font-size:17px;font-weight:800;margin-top:2px}
+.bgday p{font-family:var(--body);font-size:14px;line-height:1.38;margin:4px 0 0}
 .foryou{border:1.5px solid var(--ink);padding:12px 14px;margin-top:14px}
 .foryou b{display:block;font-size:16px;font-weight:800;margin-top:2px}
 .foryou p{font-family:var(--body);font-size:14px;line-height:1.4;margin:4px 0 0}
@@ -415,6 +441,14 @@ body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
 <script>
 /* ---------- Sources ---------- */
 const SRC={
+  reyner1997:{c:"Reyner & Horne, Psychophysiology, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9401427/"},
+  hayashi2003:{c:"Short nap plus bright light or face washing, 2003 (PubMed 14652086)",u:"https://pubmed.ncbi.nlm.nih.gov/14652086/"},
+  smit2000:{c:"Caffeine doses of 12.5 to 100 mg, Psychopharmacology, 2000",u:"https://doi.org/10.1007/s002130000506"},
+  evans1999:{c:"Evans & Griffiths, J Pharmacol Exp Ther, 1999",u:"https://pubmed.ncbi.nlm.nih.gov/10087016/"},
+  marlatt1999:{c:"Larimer, Palmer & Marlatt, relapse prevention, Alcohol Res Health, 1999",u:"https://pubmed.ncbi.nlm.nih.gov/10890810/"},
+  fdacaf:{c:"US FDA, caffeine in 12 oz drinks",u:"https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much"},
+  hccaf:{c:"Health Canada, caffeine in foods",u:"https://www.canada.ca/en/health-canada/services/food-nutrition/food-safety/food-additives/caffeine-foods.html"},
+  webmdchoc:{c:"WebMD, surprising caffeine sources",u:"https://www.webmd.com/diet/ss/slideshow-how-much-caffeine"},
   poole2017:{c:"Poole et al., BMJ, 2017 (umbrella review)",u:"https://pubmed.ncbi.nlm.nih.gov/29167102/"},
   diab2014:{c:"Ding et al., Diabetes Care, 2014 (meta-analysis)",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC3898757"},
   grosso2017:{c:"Coffee, caffeine and health outcomes, Annu Rev Nutr, 2017",u:"https://pubmed.ncbi.nlm.nih.gov/28826374/"},
@@ -846,7 +880,7 @@ function render(){
   pl.push(["Coffee free",`From ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Keep the mug for herbal tea or hot water.`,"Free"]);
 
   const viewLog=state.logs[viewDate];
-  const todayMg=state.logs[t]?mgOf(su,logFill(state.logs[t]),state.logs[t].mugs):null;
+  const todayMg=state.logs[t]||bgMg(t)?(state.logs[t]?mgOf(su,logFill(state.logs[t]),state.logs[t].mugs):0)+bgMg(t):null;
   const downPct=base?Math.max(0,Math.round((1-pNow.mg/base)*100)):0;
   const sxDone=viewLog&&viewLog.sx&&Object.values(viewLog.sx).some(v=>v!=null);
   const mast=`<div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>`;
@@ -858,6 +892,7 @@ function render(){
     <div class="bigday num">${dayLabel}</div>
     <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?"Plan complete":"Day of "+P.total}</div><div class="phase">${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</div></div>
   </div>
+  ${viewDate===t?bgDayHTML(t):""}
   ${dueW!=null?`<button class="dueline" id="ciBtn"><span><b>Week ${dueW+1} done.</b> Check in to tune next week.</span><span aria-hidden="true">›</span></button>`:""}
   <section aria-labelledby="todayH" class="todaysec">
     <div class="datenav">
@@ -866,7 +901,7 @@ function render(){
       <button id="next" aria-label="Next day" ${viewDate===t?"disabled":""}>›</button>
     </div>
     <p class="instruction">${instr}</p>
-    <div class="subrow"><p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${curUnit()==="cup"?(plan.mugs===1?"mug":"mugs"):(plan.mugs===1?"cup":"cups")} · `:""}${mgTxt(plan.mg)}${plan.fill?` · finish by ${sensCutoff()}`:""}</p>${plan.fill?unitSwitchHTML():""}</div>
+    <div class="subrow"><p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${curUnit()==="cup"?(plan.mugs===1?"mug":"mugs"):(plan.mugs===1?"cup":"cups")} · `:""}${mgTxt(plan.mg)}${bgMg(viewDate)?` + ${bgMg(viewDate)} mg break glass`:""}${plan.fill?` · finish by ${sensCutoff()}`:""}</p>${plan.fill?unitSwitchHTML():""}</div>
     ${splitHint(plan.fill)?`<p class="muted" style="margin:2px 0 0;font-size:13px">${splitHint(plan.fill)}</p>`:""}
     <div class="mugwrap" id="mug">${mugSVG(draft.fill,plan.fill)}</div>
     <div class="logblock">
@@ -982,7 +1017,7 @@ function drawChart(su,P,todayIdx){
   const cw=Math.max(300,box.clientWidth||366);const W=Math.max(cw,ml+mr+N*8.5);
   const pds=[...Array(N).keys()].map(d=>planFor(su,d)),fills=pds.map(p=>p.fill);
   const plan=[...Array(N).keys()].map(d=>planFor(su,d).mg);
-  const logs=Object.entries(state.logs).map(([k,v])=>({d:diff(su.start,k),mg:mgOf(su,logFill(v),v.mugs),date:k})).filter(o=>o.d>=0&&o.d<N).sort((a,b)=>a.d-b.d);
+  const logs=Object.entries(state.logs).map(([k,v])=>({d:diff(su.start,k),mg:mgOf(su,logFill(v),v.mugs)+bgMg(k),date:k})).filter(o=>o.d>=0&&o.d<N).sort((a,b)=>a.d-b.d);
   const rawMax=Math.max(baseMg(su),...plan,...logs.map(l=>l.mg),10);
   const step=rawMax>400?100:rawMax>200?50:25;
   const yMax=Math.ceil(rawMax*1.05/step)*step;
@@ -1267,8 +1302,8 @@ function openWhySheet(){
 }
 
 /* ---------- If-then plans (implementation intentions) ---------- */
-const IF_OPTS=["it's mid-afternoon and I'm dragging","I sit down to start work","I'm about to go into a meeting","I smell coffee or pass a café","I feel stressed or anxious","I slept badly"];
-const THEN_OPTS=["take a 10 minute walk outside","drink a glass of water","fill my mug with herbal tea","take a 10 minute nap before 3 pm","surf the urge for 60 seconds","remind myself it's withdrawal and it passes"];
+const IF_OPTS=["I land groggy after travel","it's mid-afternoon and I'm dragging","I sit down to start work","I'm about to go into a meeting","I smell coffee or pass a café","I feel stressed or anxious","I slept badly"];
+const THEN_OPTS=["have green tea, not coffee","take a 10 minute walk outside","drink a glass of water","fill my mug with herbal tea","take a 10 minute nap before 3 pm","surf the urge for 60 seconds","remind myself it's withdrawal and it passes"];
 const planTxt=p=>`<b>If</b> ${esc(p.i)}, <b>then</b> I'll ${esc(p.t)}.`;
 function plansMini(){
   const P=state.plans||[];
@@ -1451,6 +1486,88 @@ function openSoundSheet(){
     document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>sfx(b.dataset.try,+b.dataset.f));
   };
   draw();$("#closeSheet").focus();
+}
+
+
+/* ---------- Hard day kit: high-risk situations (Marlatt's relapse prevention model) ---------- */
+const HARD_IC={
+ sleep:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>',
+ travel:'<path d="M3 15l18-6-3 9-6-3-3 4v-5z" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>',
+ deadline:'<circle cx="12" cy="13" r="8" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>'
+};
+const HARD=[
+ {k:"sleep",n:"Short on sleep",sub:"Nap, light, then decide",lede:"This is the one trigger where caffeine really does help. Try these first, in order.",
+  steps:[["Nap under 15 minutes","Set an alarm for 15. In driving studies, a nap this short cut sleepiness on its own.",["reyner1997"]],
+         ["Then light or cold water","Bright light or washing your face right after made a short nap work better.",["hayashi2003"]],
+         ["Protect tonight","Finish any caffeine by your cutoff. Tonight's sleep is what fixes this.",["drake2013"]]],
+  plan:{i:"I slept badly",t:"take a 10 minute nap before 3 pm"}},
+ {k:"travel",n:"Traveling",sub:"Plan the airport moment ahead",lede:"Travel breaks routines, and new cafés are everywhere. Decide before you go.",
+  steps:[["Decide at home","Pick your one break-glass drink now, so the airport isn't a decision. If-then plans helped people follow through across 94 studies.",["gollwitzer2006"]],
+         ["Pack the ritual","Bring tea bags. Swapping in a drink without caffeine is the method Johns Hopkins teaches.",["jhu2004"]],
+         ["A missed day is a dip","If travel throws off your doses, withdrawal peaks 20 to 51 hours later and passes within 2 to 9 days.",["juliano2004"]]],
+  plan:{i:"I land groggy after travel",t:"have green tea, not coffee"}},
+ {k:"deadline",n:"Work deadline",sub:"The \"boost\" is mostly relief",lede:"The pull here is the belief that you can't think without it. Test the belief, not your willpower.",
+  steps:[["Name the boost","For regular drinkers, the morning lift is mostly the end of overnight withdrawal. Non-users without caffeine did as well.",["rogers2010"]],
+         ["Same desk, tea in the mug","People who had caffeine in one setting later did better there even on a placebo.",["context2009"]],
+         ["Don't top up","A second dose 4 hours after the first made hands less steady and tasks feel harder.",["topup2005"]]],
+  surf:true}
+];
+function hardSecHTML(){
+  if(!state.setup)return "";
+  return `<div class="hardsec"><div class="eyebrow muted">Hard day</div><p class="lede2">The times you're most likely to reach for coffee. Open one before you do.</p>
+   <div style="border-top:1.5px solid var(--ink)">${HARD.map((h,i)=>`<button class="hardrow" data-hard="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${HARD_IC[h.k]}</svg><span><b>${h.n}</b><small>${esc(h.sub)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div></div>`;
+}
+function openHard(i){
+  const h=HARD[i],P=state.plans||[];
+  const mine=h.plan?P.find(p=>p.i===h.plan.i):null;
+  const planHTML=h.plan?`<div class="ifthen" style="margin:8px 0 0"><div class="eyebrow muted" style="margin-bottom:3px">${mine?"Your plan":"Suggested plan"}</div>${planTxt(mine||h.plan)}${!mine&&P.length<3?`<p style="margin:6px 0 0"><button class="linkbtn u" id="hardSave">Save as my plan</button></p>`:""}</div>`:"";
+  sheetOpen(`<button class="backlink" id="hardBack">‹ Hard day</button><div class="eyebrow muted">Hard day</div><h2 id="sheetTitle">${h.n}</h2>
+   <p class="why">${h.lede}</p>
+   ${h.steps.map((s,j)=>`<div class="hstep"><div class="n num">${j+1}</div><div><h3>${s[0]}</h3><p>${s[1]}</p><div class="cite">${srcLinks(s[2])}</div></div></div>`).join("")}
+   ${planHTML}
+   ${h.surf?`<p style="margin:10px 0 0"><button class="linkbtn u" id="hardSurf">Anxious? Surf the urge, 60 seconds ›</button></p>`:""}
+   <div style="border-top:1.5px solid var(--ink);margin-top:16px;padding-top:12px"><div style="font-size:14px;font-weight:800">Still can't function?</div>
+   <button class="bgbtn" id="hardGlass">Break glass <span aria-hidden="true">›</span></button></div>`);
+  $("#hardBack").onclick=openHelp;
+  if($("#hardSave"))$("#hardSave").onclick=()=>{state.plans=[...(state.plans||[]),{...h.plan}];save();openHard(i)};
+  if($("#hardSurf"))$("#hardSurf").onclick=openSurf;
+  $("#hardGlass").onclick=()=>openBreakGlass(i);
+  $("#closeSheet").focus();
+}
+const BG_OPTS=[{n:"Green tea, 12 oz",mg:37,t:"about 37 mg",s:"fdacaf"},{n:"Cola, 1 can",mg:41,t:"36 to 46 mg",s:"hccaf"},{n:"Dark chocolate, 1 oz",mg:23,t:"about 23 mg",s:"webmdchoc"},{n:"Black tea, 12 oz",mg:71,t:"about 71 mg",s:"fdacaf"}];
+function bgLast(){const k=Object.keys(state.bg||{}).sort();return k.length?k[k.length-1]:null}
+function pastCutoff(){const c=sensCutoff()==="10 am"?10:12;return new Date().getHours()>=c}
+function openBreakGlass(from){
+  let sel=0;const t=todayIso(),last=bgLast(),usedToday=state.bg&&state.bg[t],yest=last===addDays(t,-1);
+  const draw=()=>{
+    const ago=last?diff(last,t):null;
+    const block=usedToday?"Already used today. One serving only.":yest?"Used yesterday. Never two days in a row, so not today.":pastCutoff()?`It's past your ${sensCutoff()} cutoff. Caffeine now would cost you tonight's sleep.`:"";
+    sheetOpen(`<div class="bgband"><button class="backlink" id="bgBack" style="color:#111">‹ ${HARD[from]?HARD[from].n:"Hard day"}</button>
+      <div class="eyebrow">Break glass${ago!=null?` · last used ${ago===0?"today":ago===1?"yesterday":ago+" days ago"}`:""}</div>
+      <h2 id="sheetTitle">One small dose. Not coffee.</h2>
+      <p>Small works: 12.5 to 100 mg improved performance about equally. Skipping coffee keeps the old habit from resurfacing. <span class="cite">(${srcLinks(["smit2000"])})</span></p></div>
+      <div role="radiogroup" aria-label="Pick one">${BG_OPTS.map((o,j)=>`<button class="bgopt" role="radio" aria-checked="${j===sel}" data-bg="${j}"><span>${o.n}</span><span>${o.t}</span></button>`).join("")}</div>
+      <div class="cite">${srcLinks(["fdacaf","hccaf","webmdchoc"])}</div>
+      <div class="eyebrow muted" style="margin-top:12px">The rules</div>
+      <ul class="bgrules"><li>✓ One serving</li><li>✓ Before your ${sensCutoff()} cutoff</li><li>✓ Never two days in a row</li><li>✓ Logged, so it counts toward today</li></ul>
+      <p class="note">Why the rules: even 100 mg a day caused withdrawal when it stopped. Occasional doses don't build that. <span class="cite">(${srcLinks(["evans1999"])})</span></p>
+      ${block?`<p class="note" style="color:var(--ink);font-weight:700">${block}</p>`:""}
+      <button class="primary" id="bgLog" ${block?"disabled":""}>Log ${BG_OPTS[sel].n.split(",")[0].toLowerCase()}</button>
+      <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="bgNot">Not today</button></p>`);
+    $("#closeSheet").style.background="transparent";
+    $("#bgBack").onclick=()=>HARD[from]?openHard(from):openHelp();
+    document.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{sel=+b.dataset.bg;const y=$("#sheet").scrollTop;draw();$("#sheet").scrollTop=y});
+    $("#bgNot").onclick=closeSheet;
+    $("#bgLog").onclick=()=>{const o=BG_OPTS[sel];state.bg={...(state.bg||{}),[t]:{n:o.n,mg:o.mg}};save();closeSheet();tab="today";viewDate=t;draft=null;render();window.scrollTo(0,0)};
+  };
+  draw();$("#closeSheet").focus();
+}
+const bgMg=date=>(state.bg&&state.bg[date]?state.bg[date].mg:0);
+function bgDayHTML(date){
+  const b=state.bg&&state.bg[date];if(!b)return "";
+  return `<div class="bgday"><div class="eyebrow muted">Break-glass day</div><b>${esc(b.n.split(",")[0])}, about ${b.mg} mg. Logged.</b>
+   <p>Your plan carries on tomorrow, nothing resets. A slip is a fork in the road, not a dead end: how you read it matters more than the slip.</p>
+   <div class="cite">${srcLinks(["marlatt1999"])}</div></div>`;
 }
 
 /* ---------- First-run onboarding ---------- */
@@ -1715,7 +1832,7 @@ function effFill(su,mg){const full=su.mugs*su.mugOz*su.mg8/8;return full?mg/full
 function assess(w){
   const su=state.setup,P=phases(su),cur=Math.max(diff(su.start,todayIso()),(w+1)*7);
   const days=[...Array(7).keys()].map(i=>w*7+i);
-  const rows=days.map(d=>{const dt=addDays(su.start,d),l=state.logs[dt];return{d,plan:planFor(su,d).mg,log:l?mgOf(su,logFill(l),l.mugs):null,sx:l&&l.sx?l.sx:null}});
+  const rows=days.map(d=>{const dt=addDays(su.start,d),l=state.logs[dt];return{d,plan:planFor(su,d).mg,log:l?mgOf(su,logFill(l),l.mugs)+bgMg(dt):(bgMg(dt)||null),sx:l&&l.sx?l.sx:null}});
   const logged=rows.filter(r=>r.log!=null);
   const n=logged.length;
   const avgPlan=logged.length?logged.reduce((a,r)=>a+r.plan,0)/n:0;
@@ -1876,11 +1993,14 @@ function openHelp(){
    <div class="eyebrow muted">Quick help</div><h2 id="sheetTitle">What's hitting you?</h2>
    <p class="why">Tap what you feel right now for fast, research-backed fixes.</p>
    ${plansMini()}
+   ${hardSecHTML()}
+   <div class="eyebrow muted" style="margin-top:14px">Symptoms</div>
    <div class="tools">${SYMPTOMS.map((x,i)=>`<button class="tool" data-sym="${i}"><svg viewBox="0 0 28 28" aria-hidden="true">${ICONS[x.k]}</svg>${x.n}</button>`).join("")}</div>`;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
   $("#closeSheet").onclick=closeSheet;
   document.querySelectorAll("#sheet [data-sym]").forEach(b=>b.onclick=()=>openSheet(+b.dataset.sym,true));
   if($("#plansGo"))$("#plansGo").onclick=openPlans;
+  document.querySelectorAll("#sheet [data-hard]").forEach(b=>b.onclick=()=>openHard(+b.dataset.hard));
   $("#closeSheet").focus();
 }
 $("#fab").onclick=openHelp;
