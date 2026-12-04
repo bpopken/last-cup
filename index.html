@@ -1269,12 +1269,14 @@ function menuBtn(){return `<button class="menubtn" id="menuBtn" aria-label="Menu
 function wireMenu(){const b=$("#menuBtn");if(b)b.onclick=openMenu}
 function openMenu(){
   lastFocus=document.activeElement;const has=!!state.setup;
+  $("#sheet").scrollTop=0;
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><h2 id="sheetTitle">Menu</h2>
    ${has?menuSummary():""}
    ${has?`<div class="msec">You</div><ul class="menu">
     <li><button data-m="why">Your main reason <small>${state.why&&state.why[0]?MOTIVES.find(m=>m.k===state.why[0]).n:"Pick one"}</small></button></li>
     <li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"Likely",some:"Some signs",typical:"Typical"}[state.sens.level]:"Take the screener"}</small></button></li>
     <li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?state.plans.length+" saved":"None yet"}</small></button></li>
+    <li><button data-m="asktrig">Questions after surfing <small>${state.askTriggers===false?"Off · just surf":"On"}</small></button></li>
     <li><button data-m="cravings">Your craving log <small>${(state.cravings||[]).length?(state.cravings.length)+" logged":"Nothing yet"}</small></button></li>
    </ul>
    <div class="msec">Your plan</div><ul class="menu">
@@ -1303,6 +1305,7 @@ function openMenu(){
     else if(m==="sens")openSensSheet();
     else if(m==="why")openWhySheet();
     else if(m==="cravings")openCravings();
+    else if(m==="asktrig"){state.askTriggers=state.askTriggers===false;save();b.querySelector("small").textContent=state.askTriggers===false?"Off · just surf":"On";return}
     else if(m==="goal")openGoalSheet();
     else if(m==="unit")openUnitSheet();
     else if(m==="sound")openSoundSheet();
@@ -1418,7 +1421,7 @@ function forYouHTML(d){
 function wireForYou(){document.querySelectorAll("[data-fy]").forEach(b=>b.onclick=()=>{const a=b.dataset.fy;a==="why"?openWhySheet():a==="focus"?openFocusTest():openPlans()})}
 function sheetOpen(html){
   setTimeout(()=>noOrphans($("#sheet")),0);
-  if(!$("#sheet").classList.contains("open"))lastFocus=document.activeElement;
+  if(!$("#sheet").classList.contains("open")){lastFocus=document.activeElement;$("#sheet").scrollTop=0}
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>`+html;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;
 }
@@ -1550,7 +1553,7 @@ function surfShow(step){
      ${surfScale(SRF.after,"after")}
      <div class="sxchart">${surfChart(SRF.before,SRF.after)}</div>
      <p class="sxlede" style="margin-top:8px">Urges rise and fall whether or not you act. You just proved it.</p>
-     <button class="primary sxgo" id="sxDet">Next: what set it off?</button>
+     ${state.askTriggers===false?`<button class="primary sxgo" id="sxDet">I'm good</button>`:`<button class="primary sxgo" id="sxDet">Next: what set it off?</button>`}
      <button class="secondary" id="sxAgain" style="margin-top:10px;width:100%">Surf again</button>`;
   }else if(step==="details"){
     const c=(state.cravings||[]).find(x=>x.id===SRF.cravingId)||{trig:[],where:null};
@@ -1575,7 +1578,7 @@ function surfShow(step){
   if(step==="start"){$("#sxHow").onclick=()=>surfShow("intro");$("#sxJust").onclick=()=>{SRF.logOnly=true;surfShow("details")}}
   if(step==="wave")surfRun();
   if(step==="done"){
-    $("#sxDet").onclick=()=>surfShow("details");
+    $("#sxDet").onclick=()=>{if(state.askTriggers===false){surfClose();tab="today";render();window.scrollTo(0,0)}else surfShow("details")};
     $("#sxAgain").onclick=()=>{SRF.before=null;SRF.after=null;SRF.cravingId=null;surfShow("start")};
   }
   if(step==="details"){
