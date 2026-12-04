@@ -183,7 +183,7 @@ body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);max-width:430px;margin:0 auto;background:var(--paper);border-top:1.5px solid var(--ink);padding-bottom:max(6px,env(safe-area-inset-bottom) - 14px)}
 .tabbar button{position:relative;border:0;background:none;color:var(--ink-2);display:grid;justify-items:center;gap:1px;padding:7px 0 4px;font-size:11px;font-weight:700;min-height:50px}
 .tabbar svg{width:24px;height:24px}
-.tabbar button[data-tab=surf]{color:var(--ink);font-weight:900}
+.tabbar button[data-tab=craving]{color:var(--ink);font-weight:900}
 .tabbar button[aria-current=page]{color:var(--ink);font-weight:900}
 .tabbar button[aria-current=page]::before{content:"";position:absolute;top:-1.5px;left:28%;right:28%;height:3px;background:var(--ink)}
 .tabbar .dot{position:absolute;top:7px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
@@ -257,6 +257,44 @@ body.surfing{overflow:hidden}
 .surfstat b{display:block;font-size:16px;font-weight:800}
 .surfstat small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
 @media (prefers-reduced-motion:reduce){.sxcap{transition:none}}
+.msum{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:var(--tint);padding:14px 16px;margin:12px 0 4px}
+.msum .big{font-size:52px;font-weight:900;font-stretch:85%;line-height:.85}
+.msum p{margin:4px 0 0;font-size:14px;font-weight:700;line-height:1.35}
+.msum .tri{color:var(--accent)}
+.msec{margin:20px 0 0;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.msec+.menu{margin-top:6px;border-top:1.5px solid var(--ink)}
+.msec+.menu li:first-child{border-top:0}
+.msec+.menu li:last-child{border-bottom:1.5px solid var(--ink)}
+.menu button small{text-align:right}
+.crhint{font-weight:400;font-size:13px;color:var(--ink-2)}
+.cr10{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cr10 button{height:44px;font-size:15px}
+.crchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.crchip{min-height:40px;padding:0 14px;border:1.5px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:800}
+.crchip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.crbar{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center;margin:7px 0;font-size:13px;font-weight:700}
+.crbar .trk{height:12px;background:var(--tint);position:relative}.crbar .trk i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.crbar b{text-align:right}
+.crcta{display:block;width:100%;text-align:left;margin-top:8px;background:var(--tint);border:0;padding:12px 14px;font-size:15px;font-weight:800;color:var(--ink)}
+.crtime{width:100%;display:block;margin-top:6px;font-family:var(--display)}
+.plans.crlist li{grid-template-columns:1fr auto auto;align-items:center;font-size:14px;gap:10px}
+.plans.crlist .x{margin:-10px -12px -10px 0}
+.srckey{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;line-height:1.35;background:var(--tint);padding:12px 14px;margin-top:10px}
+.srcgroups{border-top:1.5px solid var(--ink);margin-top:6px}
+.srcg{border-bottom:1px solid var(--rule)}
+.srcg summary{text-decoration:none;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;min-height:44px}
+.srcg summary::-webkit-details-marker{display:none}
+.srcg summary>span:first-child{flex:1}
+.srcg summary b{display:block;font-size:16px;font-weight:800}
+.srcg summary small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px;line-height:1.35}
+.srcg summary .num{font-size:13px;font-weight:800}
+.srcg summary::after{content:"›";font-size:18px;color:var(--ink-2);transition:transform .2s}
+.srcg[open] summary::after{transform:rotate(90deg)}
+.srcg ul{list-style:none;margin:0 0 10px;padding:0}
+.srcg li{padding:8px 0;border-top:1px solid var(--rule);font-size:13px;line-height:1.4}
+.srcg li a{font-weight:800;color:var(--ink)}
+.srcg li p{margin:3px 0 0;font-family:var(--body);font-size:14px}
+.srct{color:var(--ink-2)}
 .foryou{border:1.5px solid var(--ink);padding:12px 14px;margin-top:14px}
 .foryou b{display:block;font-size:16px;font-weight:800;margin-top:2px}
 .foryou p{font-family:var(--body);font-size:14px;line-height:1.4;margin:4px 0 0}
@@ -473,6 +511,10 @@ body.surfing{overflow:hidden}
 <script>
 /* ---------- Sources ---------- */
 const SRC={
+  michie2009:{c:"Michie et al., Health Psychol, 2009 (meta-regression of 122 evaluations)",u:"https://pubmed.ncbi.nlm.nih.gov/19916637/"},
+  ema2015:{c:"EMA frequency and craving in smokers trying to quit, randomized trial (PMC4565778)",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC4565778"},
+  smartquit:{c:"Coping strategies during craving episodes in SmartQuit users, review table (PMC7837607)",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC7837607/table/T2"},
+  emaguilt:{c:"Stevens et al., JMIR mHealth, 2024 (smoking diary perceptions)",u:"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10837109/"},
   reyner1997:{c:"Reyner & Horne, Psychophysiology, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9401427/"},
   hayashi2003:{c:"Short nap plus bright light or face washing, 2003 (PubMed 14652086)",u:"https://pubmed.ncbi.nlm.nih.gov/14652086/"},
   smit2000:{c:"Caffeine doses of 12.5 to 100 mg, Psychopharmacology, 2000",u:"https://doi.org/10.1007/s002130000506"},
@@ -916,7 +958,7 @@ function render(){
   const downPct=base?Math.max(0,Math.round((1-pNow.mg/base)*100)):0;
   const sxDone=viewLog&&viewLog.sx&&Object.values(viewLog.sx).some(v=>v!=null);
   const mast=`<div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>`;
-  const tabbar=`<nav class="tabbar" aria-label="Sections">${[["today","Today",TAB_IC.today],["progress","Progress",TAB_IC.progress],["surf","Surf",TAB_IC.surf],["learn","Learn",TAB_IC.learn],["help","Help",TAB_IC.help]].map(([k,n,ic])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':""}>${ic}<span>${n}</span>${k==="learn"&&!learnSeen?'<i class="dot" aria-label="New finding"></i>':""}</button>`).join("")}</nav>`;
+  const tabbar=`<nav class="tabbar" aria-label="Sections">${[["today","Today",TAB_IC.today],["progress","Progress",TAB_IC.progress],["craving","Craving",TAB_IC.surf],["learn","Learn",TAB_IC.learn],["help","Help",TAB_IC.help]].map(([k,n,ic])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':""}>${ic}<span>${n}</span>${k==="learn"&&!learnSeen?'<i class="dot" aria-label="New finding"></i>':""}</button>`).join("")}</nav>`;
   let body="";
   if(tab==="today"){
     body=`
@@ -954,7 +996,7 @@ function render(){
     <div><small>Target</small><b class="num">${mgTxt(pNow.mg)}</b></div>
     <div><small>vs. start</small><b class="num">${todayMg!=null&&base?"−"+Math.max(0,Math.round((1-todayMg/base)*100))+"%":"−"+downPct+"%"}</b></div>
   </div>
-  ${surfStatHTML()}
+  ${cravingStatHTML()}
   ${dueW!=null?`<div class="due"><div><div class="eyebrow">Week ${dueW+1} complete</div><b>Check in to tune next week.</b><p>Uses your logged caffeine and symptoms to hold, slow down or keep going.</p></div><button id="ciBtn">Check in</button></div>`:""}
   <section aria-labelledby="chartH">
     <div class="sec-head"><h2 class="eyebrow" id="chartH">Caffeine per day</h2><span class="muted" style="font-size:12px">mg</span></div>
@@ -997,11 +1039,12 @@ function render(){
 
   // events
   const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
-  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{const k=b.dataset.tab;if(k==="help"){openHelp();return}if(k==="surf"){openSurf(null);return}tab=k;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)});
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{const k=b.dataset.tab;if(k==="help"){openHelp();return}if(k==="craving"){openCraving();return}tab=k;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)});
   wireMenu();
   on("#nextFact",()=>{openFact=(openFact+1)%FACTS.length;state.factIdx=openFact;save();render()});
   on("#ciBtn",()=>openCheckin(dueW));
   on("#ftBtn",()=>openFocusTest());
+  on("#crBtn",()=>openCravings());
   on("#fridgeBtn",openFridge);
   wireForYou();
   if(tab==="today"){
@@ -1178,28 +1221,41 @@ function openInfoSheet(title,eyebrow,html){
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><div class="eyebrow muted">${eyebrow}</div><h2 id="sheetTitle">${title}</h2>${html}`;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
 }
+function menuSummary(){
+  const su=state.setup,P=phases(su),t=todayIso(),d=Math.max(0,diff(su.start,t)),end=addDays(su.start,P.total);
+  const m=state.why&&state.why[0]?MOTIVES.find(x=>x.k===state.why[0]):null,sv=state.sens&&state.sens.level!=="typical";
+  return `<div class="msum"><div class="big num">${d>=P.total?"✓":d+1}</div><div><div class="eyebrow muted">${d>=P.total?"Coffee free":"Day of "+P.total+" · coffee free "+fmt(end,{month:"short",day:"numeric"})}</div>
+   <p>${m?"Main reason: "+esc(m.n.toLowerCase()):"No main reason picked"}${sv?`<br><span class="tri" aria-hidden="true">▲</span> ${state.sens.level==="high"?"Likely":"Somewhat"} caffeine sensitive`:""}</p></div></div>`;
+}
 const MENU_ICON='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>';
 function menuBtn(){return `<button class="menubtn" id="menuBtn" aria-label="Menu" aria-haspopup="dialog">${MENU_ICON}</button>`}
 function wireMenu(){const b=$("#menuBtn");if(b)b.onclick=openMenu}
 function openMenu(){
   lastFocus=document.activeElement;const has=!!state.setup;
-  $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><div class="eyebrow muted">Last Cup</div><h2 id="sheetTitle">Menu</h2>
-   <ul class="menu">
-    ${has?`<li><button data-m="edit">Edit plan <small>mug, fill, cups, strength</small></button></li>`:""}
-    ${has?`<li><button data-m="fridge">Print a fridge chart <small>letter-size check-off sheet</small></button></li>`:""}
-    ${has?`<li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"likely sensitive",some:"some signs",typical:"typical"}[state.sens.level]:"take the 4-question screener"}</small></button></li>`:""}
-    ${has?`<li><button data-m="why">Your main reason <small>${state.why&&state.why[0]?MOTIVES.find(m=>m.k===state.why[0]).n:"pick one"}</small></button></li>`:""}
-    ${has?`<li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?(state.plans.length)+" saved":"plan for cravings"}</small></button></li>`:""}
-    ${has?`<li><button data-m="focus">Your focus test <small>focus vs. how full your cup was</small></button></li>`:""}
+  $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><h2 id="sheetTitle">Menu</h2>
+   ${has?menuSummary():""}
+   ${has?`<div class="msec">You</div><ul class="menu">
+    <li><button data-m="why">Your main reason <small>${state.why&&state.why[0]?MOTIVES.find(m=>m.k===state.why[0]).n:"Pick one"}</small></button></li>
+    <li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"Likely",some:"Some signs",typical:"Typical"}[state.sens.level]:"Take the screener"}</small></button></li>
+    <li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?state.plans.length+" saved":"None yet"}</small></button></li>
+   </ul>
+   <div class="msec">Your plan</div><ul class="menu">
+    <li><button data-m="edit">Edit plan <small>${state.setup.mugOz} oz mug · ${state.setup.mugs} ${state.setup.mugs===1?"cup":"cups"}</small></button></li>
+    <li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1].replace(" of my mug","")}</small></button></li>
+    <li><button data-m="fridge">Print a fridge chart <small>Letter size</small></button></li>
     ${SOUND_ON?`<li><button data-m="sound">Sound <small>${{soft:"Soft",full:"Full",off:"Off"}[sndMode()]}</small></button></li>`:""}
-    ${has?`<li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1]}</small></button></li>`:""}
-    <li><button data-m="install">Save to Home Screen ${ENV.standalone?'<span class="ok">Installed</span>':"<small>keeps your data safe</small>"}</button></li>
-    <li><button data-m="data">Your data and privacy <small>stays on this device</small></button></li>
+   </ul>`:""}
+   <div class="msec">App and data</div><ul class="menu">
+    <li><button data-m="install">Save to Home Screen <small>${ENV.standalone?"Done":"Keeps your data safe"}</small></button></li>
+    <li><button data-m="backup">Back up or restore <small>${has?"Save or load a copy":"Load a backup"}</small></button></li>
+    <li><button data-m="data">Your data and privacy <small>On this device</small></button></li>
+   </ul>
+   <div class="msec">About</div><ul class="menu">
     <li><button data-m="sources">Sources and studies <small>${Object.keys(SRC).length} references</small></button></li>
-    <li><button data-m="backup">Back up or restore data <small>${has?"save a copy, or load one":"load a saved backup"}</small></button></li>
-    ${has?`<li><button data-m="intro">Replay intro <small>preview only, your plan stays</small></button></li>`:""}
-    ${has?`<li class="danger-row"><button data-m="reset">Reset all data <small>erases plan and logs</small></button></li>`:""}
-   </ul><p class="note">Not medical advice.</p>`;
+    ${has?`<li><button data-m="intro">Replay intro <small>Preview only</small></button></li>`:""}
+   </ul>
+   ${has?`<p style="text-align:center;margin:22px 0 0" id="resetWrap"><button class="linkbtn u" data-m="reset" style="color:var(--ink-2)">Reset all data</button></p>`:""}
+   <p class="note" style="text-align:center">Not medical advice.</p>`;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
     const m=b.dataset.m;
@@ -1215,8 +1271,8 @@ function openMenu(){
     else if(m==="intro"){closeSheet();ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{},preview:true};renderOnboarding();window.scrollTo(0,0)}
     else if(m==="install")openInfoSheet("Save to Home Screen","Install",`<p class="why">Last Cup is a web app, not an App Store app. Adding it to your Home Screen gives it an icon and keeps your plan and logs from being erased.</p>${installSteps()}`);
     else if(m==="data")openInfoSheet("Your data","Privacy",dataInfoHTML());
-    else if(m==="sources")openInfoSheet("Sources","Research",`<ol class="foot" style="padding-left:18px">${Object.values(SRC).map(x=>`<li style="margin:6px 0"><a href="${x.u}" target="_blank" rel="noopener">${esc(x.c)}</a></li>`).join("")}</ol>`);
-    else if(m==="reset"){b.parentElement.innerHTML=`<button id="reallyReset" style="color:#fff;background:var(--accent);padding:15px 12px">Yes, erase my plan and every log</button>`;$("#reallyReset").onclick=()=>{state={setup:null,logs:{}};save();viewDate=null;draft=null;ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};closeSheet();render();window.scrollTo(0,0)}}
+    else if(m==="sources")openResearch();
+    else if(m==="reset"){b.parentElement.innerHTML=`<button id="reallyReset" class="primary">Yes, erase my plan and every log</button>`;$("#reallyReset").onclick=()=>{state={setup:null,logs:{}};save();viewDate=null;draft=null;ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};closeSheet();render();window.scrollTo(0,0)}}
   });
 }
 
@@ -1336,7 +1392,7 @@ function openWhySheet(){
 }
 
 /* ---------- If-then plans (implementation intentions) ---------- */
-const IF_OPTS=["I land groggy after travel","it's mid-afternoon and I'm dragging","I sit down to start work","I'm about to go into a meeting","I smell coffee or pass a café","I feel stressed or anxious","I slept badly"];
+const IF_OPTS=["I land groggy after travel","I'm bored","I'm with people having coffee","I feel low","it's mid-afternoon and I'm dragging","I sit down to start work","I'm about to go into a meeting","I smell coffee or pass a café","I feel stressed or anxious","I slept badly"];
 const THEN_OPTS=["have green tea, not coffee","take a 10 minute walk outside","drink a glass of water","fill my mug with herbal tea","take a 10 minute nap before 3 pm","surf the urge for 60 seconds","remind myself it's withdrawal and it passes"];
 const planTxt=p=>`<b>If</b> ${esc(p.i)}, <b>then</b> I'll ${esc(p.t)}.`;
 function plansMini(){
@@ -1345,8 +1401,8 @@ function plansMini(){
   if(!P.length)return `<p style="margin:0 0 4px"><button class="linkbtn u" id="plansGo">Make an if-then plan for cravings ›</button></p>`;
   return `<div class="eyebrow muted" style="margin-top:4px">Your plans</div><ul class="plans" style="margin-top:2px">${P.map(p=>`<li><span>${planTxt(p)}</span></li>`).join("")}</ul><p style="margin:-6px 0 4px"><button class="linkbtn u" id="plansGo">Edit plans ›</button></p>`;
 }
-function openPlans(){
-  const d={i:null,t:null};
+function openPlans(preI){
+  const d={i:typeof preI==="string"?preI:null,t:null};
   const draw=()=>{
     const P=state.plans||[],y=$("#sheet").classList.contains("open")?$("#sheet").scrollTop:0;
     sheetOpen(`<div class="eyebrow muted">Cravings</div><h2 id="sheetTitle">If-then plans</h2>
@@ -1354,7 +1410,7 @@ function openPlans(){
     ${P.length?`<ul class="plans">${P.map((p,j)=>`<li><span>${planTxt(p)}</span><button class="x" data-del="${j}" aria-label="Remove this plan">×</button></li>`).join("")}</ul>`:""}
     ${P.length<3?`<div class="eyebrow muted" style="margin-top:8px">If</div><div class="pick">${IF_OPTS.map(o=>`<button data-pi="${esc(o)}" aria-pressed="${d.i===o}">${esc(o)}</button>`).join("")}</div>
     <div class="eyebrow muted" style="margin-top:12px">Then I'll</div><div class="pick">${THEN_OPTS.map(o=>`<button data-pt="${esc(o)}" aria-pressed="${d.t===o}">${esc(o)}</button>`).join("")}</div>
-    <div class="ifthen" aria-live="polite">${d.i&&d.t?planTxt(d):"<b>If</b> … , <b>then</b> I'll … ."}</div>
+    <div class="ifthen" aria-live="polite">${d.i&&d.t?planTxt(d):`<b>If</b> ${d.i?esc(d.i):"…"}, <b>then</b> I'll ${d.t?esc(d.t):"…"}.`}</div>
     <button class="primary" id="planSave" ${d.i&&d.t?"":"disabled"}>Save plan</button>`:`<p class="note">Three plans is plenty. Remove one to add another.</p>`}
     <p class="note">Your plans also appear when you tap the help button.</p>`);
     $("#sheet").scrollTop=y;
@@ -1453,8 +1509,8 @@ function surfShow(step){
   }
   el.innerHTML=`<div class="sxin">${h}</div>`;el.scrollTop=0;
   $("#sxClose").onclick=surfClose;
-  el.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{const v=+b.dataset.sv;if(b.dataset.sk==="before"){SRF.before=v;surfShow("start")}else{SRF.after=v;const last=(state.surfs||[])[state.surfs.length-1];if(last&&last.id===SRF.id){last.after=v;save()}surfShow("done")}});
-  if(step==="intro")$("#sxNext").onclick=()=>{state.surfIntro=true;save();surfShow("start")};
+  el.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{const v=+b.dataset.sv;if(b.dataset.sk==="before"){SRF.before=v;surfShow("start")}else{SRF.after=v;const last=(state.surfs||[])[state.surfs.length-1];if(last&&last.id===SRF.id){last.after=v;const c=(state.cravings||[]).find(x=>x.id===last.cravingId);if(c)c.after=v;save()}surfShow("done")}});
+  if(step==="intro")$("#sxNext").onclick=()=>{state.surfIntro=true;save();surfShow(SRF.before?"wave":"start")};
   if(step==="start"){$("#sxHow").onclick=()=>surfShow("intro");$("#sxNext").onclick=()=>{if(SRF.before)surfShow("wave")}}
   if(step==="wave")surfRun();
   if(step==="done"){
@@ -1466,7 +1522,10 @@ function surfShow(step){
 }
 function surfFinish(){
   cancelAnimationFrame(SRF.raf);
-  SRF.id=Date.now();state.surfs=[...(state.surfs||[]),{id:SRF.id,date:todayIso(),before:SRF.before,after:null}];save();
+  SRF.id=Date.now();
+  if(!SRF.cravingId){SRF.cravingId=SRF.id;state.cravings=[...(state.cravings||[]),{id:SRF.id,ts:new Date().toISOString(),date:todayIso(),str:SRF.before,trig:[],where:null,surfed:true}]}
+  else{const c=(state.cravings||[]).find(x=>x.id===SRF.cravingId);if(c)c.surfed=true}
+  state.surfs=[...(state.surfs||[]),{id:SRF.id,date:todayIso(),before:SRF.before,after:null,cravingId:SRF.cravingId}];save();
   surfShow("done");
 }
 function surfRun(){
@@ -1684,6 +1743,129 @@ function bgDayHTML(date){
   return `<div class="bgday"><div class="eyebrow muted">Break-glass day</div><b>${esc(b.n.split(",")[0])}, about ${b.mg} mg. Logged.</b>
    <p>Your plan carries on tomorrow, nothing resets. A slip is a fork in the road, not a dead end: how you read it matters more than the slip.</p>
    <div class="cite">${srcLinks(["marlatt1999"])}</div></div>`;
+}
+
+
+/* ---------- Craving log (self-monitoring paired with action: Michie 2009; EMA trials) ---------- */
+const TRIGS=["Tired","Stress","Smell or sight","Time of day","Bored","With others","Low mood","Not sure"];
+const WHERES=["Home","Work","Out","Traveling"];
+const TRIG_IF={"Tired":"I slept badly","Stress":"I feel stressed or anxious","Smell or sight":"I smell coffee or pass a café","Time of day":"it's mid-afternoon and I'm dragging","Bored":"I'm bored","With others":"I'm with people having coffee","Low mood":"I feel low"};
+let CR={str:null,trig:[],where:null};
+function openCraving(){
+  if($("#sheet").classList.contains("open"))closeSheet();
+  CR={str:null,trig:[],where:null};
+  SRF={origin:null,before:null,after:null,raf:0,idx:-1,lastFocus:document.activeElement,cravingId:null};
+  surfEl().classList.add("open");document.body.classList.add("surfing");
+  crDraw();
+}
+function crDraw(){
+  const el=surfEl(),now=new Date(),tm=now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).toLowerCase();
+  const chip=(v,on,k)=>`<button class="crchip" aria-pressed="${on}" data-${k}="${esc(v)}">${esc(v)}</button>`;
+  el.innerHTML=`<div class="sxin">
+   <div class="sxtop"><span class="eyebrow muted">Craving · ${tm}</span><button class="sxx" id="sxClose" aria-label="Close">×</button></div>
+   <h1 id="surfTitle" class="sxh" tabindex="-1">Log it. Then ride it.</h1>
+   <p class="sxq" style="margin-top:16px">How strong?</p>
+   <div class="sxscale cr10" role="radiogroup" aria-label="Craving strength, 1 to 10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button role="radio" aria-checked="${CR.str===n}" data-cs="${n}">${n}</button>`).join("")}</div>
+   <div class="sxends"><span>Barely there</span><span>Overwhelming</span></div>
+   <p class="sxq" style="margin-top:18px">What set it off? <span class="crhint">pick any</span></p>
+   <div class="crchips">${TRIGS.map(t=>chip(t,CR.trig.includes(t),"ct")).join("")}</div>
+   <p class="sxq" style="margin-top:18px">Where?</p>
+   <div class="crchips">${WHERES.map(w=>chip(w,CR.where===w,"cw")).join("")}</div>
+   <button class="primary sxgo" id="crSurf" ${CR.str?"":"disabled"}>${CR.str?"Log and surf it, 60 seconds":"Rate it to log"}</button>
+   <button class="secondary" id="crJust" style="margin-top:10px;width:100%" ${CR.str?"":"disabled"}>Just log it</button>
+   <p class="sxsmall">Logging is information, not a score.</p></div>`;
+  $("#sxClose").onclick=surfClose;
+  el.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{CR.str=+b.dataset.cs;const y=el.scrollTop;crDraw();el.scrollTop=y});
+  el.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>{const t=b.dataset.ct,i=CR.trig.indexOf(t);if(i>=0)CR.trig.splice(i,1);else CR.trig.push(t);const y=el.scrollTop;crDraw();el.scrollTop=y});
+  el.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>{const w=b.dataset.cw;CR.where=CR.where===w?null:w;const y=el.scrollTop;crDraw();el.scrollTop=y});
+  const saveCr=()=>{const id=Date.now();state.cravings=[...(state.cravings||[]),{id,ts:new Date().toISOString(),date:todayIso(),str:CR.str,trig:[...CR.trig],where:CR.where,surfed:false}];save();return id};
+  $("#crSurf").onclick=()=>{if(!CR.str)return;SRF.cravingId=saveCr();SRF.before=CR.str;surfShow(state.surfIntro?"wave":"intro")};
+  $("#crJust").onclick=()=>{if(!CR.str)return;saveCr();surfClose();if(tab==="progress")render();openCravings()};
+}
+function crRecent(days){const t=todayIso();return (state.cravings||[]).filter(c=>diff(c.date,t)<days)}
+function cravingStatHTML(){
+  const w=crRecent(7);
+  if(!w.length)return `<div class="surfstat"><div class="big num">0</div><div><b>cravings logged this week</b><small>When one hits, tap Craving in the bar below: log it, then surf it.</small></div></div>`;
+  const sf=w.filter(c=>c.surfed).length,rated=w.filter(c=>c.after);
+  const drop=rated.length?` Surfed ones dropped ${Math.round(rated.reduce((a,c)=>a+c.str,0)/rated.length*10)/10} → ${Math.round(rated.reduce((a,c)=>a+c.after,0)/rated.length*10)/10} on average.`:"";
+  return `<div class="surfstat"><div class="big num">${w.length}</div><div><b>${w.length===1?"craving":"cravings"} logged this week · ${sf} surfed</b><small>${drop||" Each one you ride out builds the confidence to ride the next."}</small><button class="linkbtn u" id="crBtn" style="margin-top:4px">Your cravings ›</button></div></div>`;
+}
+function openCravings(){
+  const all=state.cravings||[],wk=crRecent(7),mo=crRecent(30);
+  let body;
+  if(!all.length){
+    body=`<p class="why">Nothing logged yet. When a craving hits, tap <b>Craving</b> in the bar below. It takes about 10 seconds, and you can surf it right away.</p>`;
+  }else{
+    const avg=wk.length?Math.round(wk.reduce((a,c)=>a+c.str,0)/wk.length*10)/10:"–";
+    const tc={};mo.forEach(c=>(c.trig||[]).forEach(t=>{if(t!=="Not sure")tc[t]=(tc[t]||0)+1}));
+    const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]),mx=top.length?top[0][1]:1;
+    const bars=top.slice(0,6).map(([t,n])=>`<div class="crbar"><span>${esc(t)}</span><span class="trk"><i style="width:${n/mx*100}%"></i></span><b class="num">${n}</b></div>`).join("");
+    const dots=mo.map(c=>{const d=new Date(c.ts),h=d.getHours()+d.getMinutes()/60;if(h<6||h>22)return "";return `<circle cx="${((h-6)/16*362).toFixed(1)}" cy="22" r="6" fill="var(--ink)" fill-opacity=".7"/>`}).join("");
+    const rec=[...all].sort((a,b)=>b.id-a.id).slice(0,8).map(c=>{const d=new Date(c.ts),day=c.date===todayIso()?"Today":fmt(c.date,{weekday:"short"});return `<li><span><b>${day} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).toLowerCase()}</b>${(c.trig||[]).length?" · "+esc(c.trig.join(", ").toLowerCase()):""}${c.where?" · "+esc(c.where):""}</span><b class="num">${c.str}${c.after?" → "+c.after:""}</b><button class="x" data-crdel="${c.id}" aria-label="Remove this entry">×</button></li>`}).join("");
+    body=`<div class="stats" style="margin-top:6px"><div><small>This week</small><b class="num">${wk.length}</b></div><div><small>Avg strength</small><b class="num">${avg}</b></div><div><small>Surfed</small><b class="num">${wk.filter(c=>c.surfed).length} of ${wk.length}</b></div></div>
+     ${top.length?`<div class="eyebrow muted" style="margin-top:16px">What sets them off · last 30 days</div>${bars}
+       ${TRIG_IF[top[0][0]]?`<button class="crcta" id="crPlan">${esc(top[0][0])} is your top trigger. Make an if-then plan for it ›</button>`:""}`:`<p class="note">Tap what set it off when you log, and your patterns show up here.</p>`}
+     <div class="eyebrow muted" style="margin-top:18px">When they hit · last 30 days</div>
+     <svg viewBox="0 0 362 50" class="crtime" role="img" aria-label="Times of day your cravings were logged"><line x1="0" y1="22" x2="362" y2="22" stroke="var(--rule)"/>${dots}
+      <text x="0" y="46" font-size="10" fill="var(--ink-2)">6 am</text><text x="90" y="46" font-size="10" fill="var(--ink-2)">10</text><text x="181" y="46" font-size="10" fill="var(--ink-2)" text-anchor="middle">2 pm</text><text x="271" y="46" font-size="10" fill="var(--ink-2)">6 pm</text><text x="362" y="46" font-size="10" fill="var(--ink-2)" text-anchor="end">10 pm</text></svg>
+     <div class="eyebrow muted" style="margin-top:16px">Recent</div><ul class="plans crlist">${rec}</ul>`;
+  }
+  sheetOpen(`<div class="eyebrow muted">Progress</div><h2 id="sheetTitle">Your cravings</h2>${body}
+    <p class="note" style="margin-top:14px">Why log: in smokers trying to quit, checking in more often went with lower craving, and self-monitoring works best paired with an action, like surfing or a plan. For some people a diary brings guilt; if it does, log less. <span class="cite">(${srcLinks(["ema2015","michie2009","emaguilt"])})</span></p>
+    <button class="primary" id="crNew" style="margin-top:10px">Log a craving</button>`);
+  if($("#crPlan"))$("#crPlan").onclick=()=>{const tc={};crRecent(30).forEach(c=>(c.trig||[]).forEach(t=>{if(t!=="Not sure")tc[t]=(tc[t]||0)+1}));const t=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0][0];openPlans(TRIG_IF[t])};
+  document.querySelectorAll("[data-crdel]").forEach(b=>b.onclick=()=>{const id=+b.dataset.crdel;state.cravings=state.cravings.filter(c=>c.id!==id);save();openCravings();if(tab==="progress")render()});
+  $("#crNew").onclick=openCraving;
+  $("#closeSheet").focus();
+}
+
+/* ---------- Research page: intro + topics ---------- */
+const SRC_GROUPS=[
+ ["Withdrawal and tapering","Why gradual beats cold turkey, and how long symptoms last.",{evans1999:"Trial",juliano2004:"Review",sigmon2009:"Trial",evatt2016:"Trial",evattNews:"News release",sweeney2019:"Survey",juliano2012:"Observational",cwsq2012:"Questionnaire study",webmd:"Guidance",jhu2004:"Guidance"}],
+ ["Performance, focus and sleep","Whether coffee really sharpens you, and what it costs at night.",{rogers2010:"Trial",james2005:"Review",rogers2013:"Trial",rogers2005:"Trial",roehrs2008:"Review",sleepdiary:"Observational",haskell2005:"Trial",kaplan1997:"Trial",topup2005:"Trial",light2006:"Trial",smit2000:"Trial",brice2002:"Trial",drake2013:"Trial",abernethy1985:"Trial"}],
+ ["Anxiety and sensitivity","Who reacts more, and what too much looks like.",{klevebrant2022:"Review",hoppe2025:"Trial",liu2024:"Review",okla2004:"Review",dsm5:"Guidance",greden1974:"Case report",stein1989:"Case report",genetics2023:"Review",rogers2010gene:"Trial",cyp1a2meds:"Review",hpsens:"Guidance"}],
+ ["Why we drink it","Beliefs, motives and the cues that keep the habit going.",{caffeq2012:"Questionnaire study",mccq2018:"Questionnaire study",juliano2008exp:"Trial",context2009:"Trial",cues:"Trial"}],
+ ["Cravings and hard days","Logging, if-then plans, urge surfing, naps, light and movement.",{michie2009:"Review",ema2015:"Trial",smartquit:"Observational",emaguilt:"Qualitative",gollwitzer2006:"Review",iidiet:"Review",bowen2009:"Trial",marlatt1999:"Review",reyner1997:"Trial",hayashi2003:"Trial",nap2003:"Trial",brooks2006:"Trial",light2021:"Trial",puetz2008:"Trial",goyal2014:"Review",water2014:"Trial"}],
+ ["Health in context","Coffee's benefits, what drives them, and other ways to get them.",{poole2017:"Review",diab2014:"Review",grosso2017:"Review",nonutrient:"Guidance",dga2020:"Guidance",dpp2002:"Trial",lara2010:"Review"}],
+ ["How much caffeine","Measured amounts in coffee, decaf, tea, cola and chocolate.",{fdacaf:"Guidance",hccaf:"Guidance",webmdchoc:"Guidance",mccusker2006:"Lab measurement",mccusker2003:"Lab measurement"}]
+];
+const SRC_KEY={
+ rogers2010:"In 379 people, regular drinkers on caffeine were no more alert than non-users who had none.",
+ michie2009:"Self-monitoring explained more of the difference between behavior change programs than any other technique, especially when paired with another one.",
+ ema2015:"Smokers trying to quit who checked in more often reported lower craving. It's not yet clear whether that raised quit rates.",
+ smartquit:"Using a coping strategy during a craving went with a lower risk of a lapse.",
+ emaguilt:"A smoking diary raised awareness for some people but brought guilt for others.",
+ smit2000:"Doses from 12.5 to 100 mg improved performance about equally.",
+ evans1999:"Even 100 mg a day produced withdrawal when caffeine stopped.",
+ marlatt1999:"How people explain a slip to themselves shapes whether it turns into a full relapse.",
+ fdacaf:"A 12 oz green tea has about 37 mg of caffeine; black tea about 71 mg.",
+ hccaf:"A can of cola has about 36 to 46 mg of caffeine.",
+ webmdchoc:"Dark chocolate has about 23 mg of caffeine per ounce.",
+ mccq2018:"People drink caffeine for six main reasons: alertness, habit, mood, social, taste and symptom management.",
+ cwsq2012:"A validated questionnaire for measuring caffeine withdrawal symptoms.",
+ webmd:"Expert guidance: cut by about 25% a week to limit withdrawal headaches.",
+ brice2002:"Spreading caffeine over a few hours worked as well as taking it in one dose.",
+ cues:"The sight and smell of coffee raised craving and heart rate, even on placebo."
+};
+function srcFinding(k){
+  if(SRC_KEY[k])return SRC_KEY[k];
+  const first=t=>{const ss=String(t).match(/[^.!?]+[.!?]+(\s|$)/g)||[t];let out=ss[0].trim();if(out.length<45&&ss[1])out+=" "+ss[1].trim();return out};
+  const f=FACTS.find(x=>(x.s||[]).includes(k));if(f)return first(f.p);
+  for(const sy of SYMPTOMS)for(const rr of sy.r)if(rr.s&&[].concat(rr.s).includes(k))return first(rr.p);
+  for(const h of HARD)for(const st of h.steps)if(st[2].includes(k))return first(st[1]);
+  for(const m of MOTIVES)if(m.s.includes(k))return first(m.p);
+  return "";
+}
+function openResearch(){
+  const n=Object.keys(SRC).length;
+  sheetOpen(`<div class="eyebrow muted">About</div><h2 id="sheetTitle">The research behind Last Cup</h2>
+   <p class="why">Every finding, tip and plan rule in the app links to its source. Last Cup favors randomized trials and reviews, and says so when a finding comes from observational studies, a single case, or research on smoking rather than coffee.</p>
+   <div class="srckey"><b>Trial</b><span>People randomly assigned. Shows cause.</span><b>Review</b><span>Pools many studies. Strongest overall.</span><b>Observational</b><span>Tracks habits. Shows links, not cause.</span></div>
+   <div class="eyebrow muted" style="margin-top:18px">${n} sources, by topic</div>
+   <div class="srcgroups">${SRC_GROUPS.map(([t,d,m])=>{const ks=Object.keys(m).filter(k=>SRC[k]);return `<details class="srcg"><summary><span><b>${t}</b><small>${d}</small></span><span class="num">${ks.length}</span></summary>
+     <ul>${ks.map(k=>{const f=srcFinding(k);return `<li><a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].c)}</a> <span class="srct">· ${m[k]}</span>${f?`<p>${esc(f)}</p>`:""}</li>`}).join("")}</ul></details>`}).join("")}</div>
+   <p class="note">Not medical advice. If something here doesn't match what your doctor has told you, go with your doctor.</p>`);
+  $("#closeSheet").focus();
 }
 
 /* ---------- First-run onboarding ---------- */
