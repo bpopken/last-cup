@@ -355,6 +355,28 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .sheet h2{font-size:30px;font-weight:900;font-stretch:75%;line-height:1}
 .sheet .why{font-family:var(--body);font-size:15px;margin:8px 0 12px;color:var(--ink-2)}
 .remedy{padding:12px 0;border-top:1px solid var(--rule)}
+.hklist{border-top:1.5px solid var(--ink);margin-top:8px}
+.hkrow{display:flex;gap:14px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;color:var(--ink);min-height:64px;font:inherit}
+.hkrow svg{flex:none}
+.hkrow b{display:block;font-size:17px;font-weight:800}
+.hkrow small{display:block;font-family:var(--body);font-size:14px;line-height:1.35;color:var(--ink-2);margin-top:2px}
+.hkrow .go{font-size:20px;font-weight:800}
+.hktitle{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.hkrun{width:100%;margin-top:8px;color:var(--ink)}
+.hkfoot{border-top:1px solid var(--rule);margin-top:18px;padding-top:12px}
+.hkfoot b{font-size:13px;font-weight:800}.hkfoot p{font-size:13px;line-height:1.4;color:var(--ink-2);margin:3px 0 0}
+.hkact{border-top:1.5px solid var(--ink);margin-top:14px;padding-top:12px}
+.hkact b{display:block;font-size:15px;font-weight:800}
+.hkact .hint{font-size:12px;color:var(--ink-2);margin:6px 0 0}
+.hkchips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px 104px;background:var(--tint);padding:8px}
+.hkchips .eyebrow{grid-column:1/-1;font-size:10px}
+.hkchips button{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:6px 2px;font-size:11.5px;font-weight:700;border-radius:2px}
+.hkchips button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.hkstat{padding:14px 0;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.hkstat h2{margin:0}
+.hkstat .lede{font-family:var(--body);font-size:15px;line-height:1.4;margin:4px 0 0}
+.hkstat svg.hkch{width:100%;margin-top:8px;color:var(--ink)}
+.hkstat .crbar{grid-template-columns:18px 110px 1fr 24px}
 .remedy h3{font-size:16px;font-weight:800;display:flex;gap:8px;align-items:baseline}
 .remedy h3 span{color:var(--accent);font-stretch:62%;font-size:18px}
 .remedy p{font-family:var(--body);margin:4px 0;font-size:15px;line-height:1.4}
@@ -572,6 +594,9 @@ const SRC={
   rogers2013:{c:"Rogers et al., Psychopharmacology, 2013",u:"https://research-information.bris.ac.uk/en/publications/faster-but-not-smarter-effects-of-caffeine-and-caffeine-withdrawa/"},
   rogers2005:{c:"Rogers et al., Psychopharmacology, 2005",u:"https://research.universityofgalway.ie/en/publications/effects-of-caffeine-and-caffeine-withdrawal-on-mood-and-cognitive/"},
   sigmon2009:{c:"Sigmon et al., Psychopharmacology, 2009",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC2738587"},
+  ichd3:{c:"International Classification of Headache Disorders, 3rd ed., 8.3.1",u:"https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-3-headache-attributed-to-substance-withdrawal/8-3-1-caffeine-withdrawal-headache"},
+  couturier1997:{c:"Couturier et al., Cephalalgia, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9170342/"},
+  alstadhaug2020:{c:"Alstadhaug et al., Front Neurol, 2020",u:"https://pubmed.ncbi.nlm.nih.gov/33013662/"},
   juliano2004:{c:"Juliano & Griffiths, Psychopharmacology, 2004",u:"https://pure.johnshopkins.edu/en/publications/a-critical-review-of-caffeine-withdrawal-empirical-validation-of--5/"},
   jhu2004:{c:"Johns Hopkins Medicine, 2004",u:"https://www.news-medical.net/news/2004/09/29/5173.aspx"},
   drake2013:{c:"Drake et al., J Clin Sleep Med, 2013",u:"https://aasm.org/late-afternoon-and-early-evening-caffeine-can-disrupt-sleep-at-night/"},
@@ -1029,6 +1054,7 @@ function render(){
     <div><small>vs. start</small><b class="num">${todayMg!=null&&base?"−"+Math.max(0,Math.round((1-todayMg/base)*100))+"%":"−"+downPct+"%"}</b></div>
   </div>
   ${cravingStatHTML()}
+  ${headacheStatHTML()}
   ${dueW!=null?`<div class="due"><div><div class="eyebrow">Week ${dueW+1} complete</div><b>Check in to tune next week.</b><p>Uses your logged caffeine and symptoms to hold, slow down or keep going.</p></div><button id="ciBtn">Check in</button></div>`:""}
   <section aria-labelledby="chartH">
     <div class="sec-head"><h2 class="eyebrow" id="chartH">Caffeine per day</h2><span class="muted" style="font-size:12px">mg</span></div>
@@ -1077,6 +1103,9 @@ function render(){
   on("#ciBtn",()=>openCheckin(dueW));
   on("#ftBtn",()=>openFocusTest());
   on("#crBtn",()=>openCravings());
+  on("#hkHelpBtn",()=>openHeadache(null,false));
+  on("#hkNo",()=>{state.headAskUntil=addDays(todayIso(),7);save();render()});
+  on("#hkYes",()=>{const N=planNow(),pv=N&&slowerPreview(N);if(pv){applySlower(N,pv);toast("Smaller steps from today")}render()});
   on("#fridgeBtn",openFridge);
   wireForYou();
   if(tab==="today"){
@@ -1109,14 +1138,19 @@ const TAB_IC={
 };
 function openFeel(day){
   const L=state.logs[day];if(!L)return;
-  const sx={...(L.sx||{})};
+  const sx={...(L.sx||{})};let hk=L.hk||null;
   const draw=()=>{sheetOpen(`<div class="eyebrow muted">Logged</div><h2 id="sheetTitle">How do you feel today?</h2>
     <p class="why">Optional. Your answers tune the weekly check-in and your focus test.</p>
-    <div class="sx" role="group" aria-label="Symptoms">${SX.map(q=>`<div class="sx-row"><span class="sx-l">${q.n}</span><div class="seg" role="radiogroup" aria-label="${q.n}">${SXL.map((l,v)=>`<button role="radio" data-sx="${q.k}" data-v="${v}" aria-checked="${sx[q.k]===v}">${l}</button>`).join("")}</div></div>`).join("")}</div>
+    <div class="sx" role="group" aria-label="Symptoms">${SX.map(q=>`<div class="sx-row"><span class="sx-l">${q.n}</span><div class="seg" role="radiogroup" aria-label="${q.n}">${SXL.map((l,v)=>`<button role="radio" data-sx="${q.k}" data-v="${v}" aria-checked="${sx[q.k]===v}">${l}</button>`).join("")}</div></div>${q.k==="head"&&sx.head>=1?`<div class="hkchips" role="radiogroup" aria-label="What kind of headache?"><span class="eyebrow muted">What kind?</span>${HEAD_KINDS.map(x=>`<button role="radio" data-hkc="${x.k}" aria-checked="${hk===x.k}">${headIc(x.k,24)}${x.short}</button>`).join("")}</div>`:""}`).join("")}</div>
+    ${sx.head>=1&&hk?`<p style="margin:6px 0 0"><button class="linkbtn u" id="feelHk">What helps ${HK(hk).n.toLowerCase()} ›</button></p>`:""}
     <button class="primary" id="feelSave" style="margin-top:14px">Save</button>
     <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="feelSkip">Skip for today</button></p>`);
-    document.querySelectorAll("#sheet [data-sx]").forEach(b=>b.onclick=()=>{const k=b.dataset.sx,v=+b.dataset.v;sx[k]=sx[k]===v?undefined:v;draw()});
-    $("#feelSave").onclick=()=>{state.logs[day].sx=sx;save();if(draft&&draft.date===day)draft.sx={...sx};closeSheet();render()};
+    const keep=f=>()=>{const y=$("#sheet").scrollTop;f();draw();$("#sheet").scrollTop=y};
+    document.querySelectorAll("#sheet [data-sx]").forEach(b=>b.onclick=keep(()=>{const k=b.dataset.sx,v=+b.dataset.v;sx[k]=sx[k]===v?undefined:v}));
+    document.querySelectorAll("#sheet [data-hkc]").forEach(b=>b.onclick=keep(()=>{hk=hk===b.dataset.hkc?null:b.dataset.hkc}));
+    const saveFeel=()=>{state.logs[day].sx=sx;if(sx.head>=1&&hk)state.logs[day].hk=hk;else delete state.logs[day].hk;save();if(draft&&draft.date===day)draft.sx={...sx}};
+    if($("#feelHk"))$("#feelHk").onclick=()=>{saveFeel();openHeadache(hk,false)};
+    $("#feelSave").onclick=()=>{saveFeel();closeSheet();render()};
     $("#feelSkip").onclick=closeSheet;};
   draw();$("#closeSheet").focus();
 }
@@ -1793,7 +1827,7 @@ function openBreakGlass(from){
   const draw=()=>{
     const ago=last?diff(last,t):null;
     const block=usedToday?"Already used today. One serving only.":yest?"Used yesterday. Never two days in a row, so not today.":pastCutoff()?`It's past your ${sensCutoff()} cutoff. Caffeine now would cost you tonight's sleep.`:"";
-    sheetOpen(`<div class="bgband"><button class="backlink" id="bgBack" style="color:#111">‹ ${HARD[from]?HARD[from].n:"Hard day"}</button>
+    sheetOpen(`<div class="bgband"><button class="backlink" id="bgBack" style="color:#111">‹ ${from&&from.back?from.n:HARD[from]?HARD[from].n:"Hard day"}</button>
       <div class="eyebrow">Break glass${ago!=null?` · last used ${ago===0?"today":ago===1?"yesterday":ago+" days ago"}`:""}</div>
       <h2 id="sheetTitle">One small dose. Not coffee.</h2>
       <p>Small works: 12.5 to 100 mg improved performance about equally. Skipping coffee keeps the old habit from resurfacing. <span class="cite">(${srcLinks(["smit2000"])})</span></p></div>
@@ -1806,7 +1840,7 @@ function openBreakGlass(from){
       <button class="primary" id="bgLog" ${block?"disabled":""}>Log ${BG_OPTS[sel].n.split(",")[0].toLowerCase()}</button>
       <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="bgNot">Not today</button></p>`);
     $("#closeSheet").style.background="transparent";
-    $("#bgBack").onclick=()=>HARD[from]?openHard(from):openHelp();
+    $("#bgBack").onclick=()=>from&&from.back?from.back():HARD[from]?openHard(from):openHelp();
     document.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{sel=+b.dataset.bg;const y=$("#sheet").scrollTop;draw();$("#sheet").scrollTop=y});
     $("#bgNot").onclick=closeSheet;
     $("#bgLog").onclick=()=>{const o=BG_OPTS[sel];state.bg={...(state.bg||{}),[t]:{n:o.n,mg:o.mg}};save();closeSheet();tab="today";viewDate=t;draft=null;render();window.scrollTo(0,0)};
@@ -1821,6 +1855,119 @@ function bgDayHTML(date){
    <div class="cite">${srcLinks(["marlatt1999"])}</div></div>`;
 }
 
+
+/* ---------- Headache kinds (ICHD-3 8.3.1; Couturier 1997; Alstadhaug 2020) ---------- */
+function headIc(k,s){
+  const e=c=>`<path d="M12.5 24h5M22.5 24h5" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`;
+  const z=k==="fuzzy"?`<circle cx="7" cy="19" r="5" fill="currentColor" fill-opacity=".22"/><circle cx="33" cy="19" r="5" fill="currentColor" fill-opacity=".22"/>${e("currentColor")}`
+   :k==="throb"?`<path d="M8.5 13.5Q20 1 31.5 13.5" fill="none" stroke="currentColor" stroke-width="5" stroke-opacity=".8"/><path d="M20 1.5V-2M9 5L7 3M31 5l2-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>${e("currentColor")}`
+   :`<circle cx="15" cy="24" r="4.6" fill="currentColor"/><circle cx="25" cy="24" r="4.6" fill="currentColor"/>${e("var(--paper)")}`;
+  return `<svg viewBox="0 -3 40 47" width="${s}" height="${s}" aria-hidden="true"><ellipse cx="20" cy="23" rx="14" ry="18" fill="none" stroke="currentColor" stroke-width="1.6"/>${z}</svg>`;
+}
+const HEAD_KINDS=[
+ {k:"fuzzy",n:"Dull, fuzzy pressure",short:"Fuzzy",sub:"Tight or foggy, often at the temples. Usually mild.",
+  intro:"The mildest kind, and often how withdrawal starts, 12 to 24 hours after a cut. It usually doesn't need medicine.",ws:["juliano2004"],r:[
+  {h:"Water first",p:"A big glass now, and keep a bottle nearby. Fluids are the usual first step for a mild headache."},
+  {h:"Walk outside",p:"Ten minutes of easy movement in daylight helps the low energy that often comes with it.",s:"puetz2008"},
+  {h:"Give it a day",p:"Withdrawal tends to peak 20 to 51 hours after a cut, then fade.",s:"juliano2004"}]},
+ {k:"throb",n:"Throbbing pain",short:"Throbbing",sub:"Both sides, often pulsing. Worst 1 to 2 days after a cut.",
+  intro:"The classic withdrawal headache: both sides of the head, often pulsing. In a lab study, half of 20 volunteers got a moderate to severe one after a day without caffeine.",ws:["ichd3","couturier1997"],r:[
+  {h:"Tylenol or ibuprofen",p:"Standard relief for a withdrawal headache. Follow the label. Skip Excedrin and similar combination pills: they contain caffeine."},
+  {h:"Water and a dark room",p:"Hydrate and lie down somewhere dark for a while."}]},
+ {k:"eyes",n:"Behind the eyes",short:"Behind eyes",sub:"A deep ache after a big cut.",
+  intro:"Studies don't sort withdrawal headaches by where they hurt. They do show that big, sudden cuts bring the worst withdrawal, and smaller steps ease it.",ws:["jhu2004"],r:[
+  {h:"Fastest relief: a small dose",p:"Withdrawal headaches cleared within an hour of caffeine in a lab study. Break glass gives you a measured small amount, not a full mug.",s:"couturier1997",act:"bg"},
+  {h:"Make your steps smaller",p:"Halves the size of your next steps so the drop is gentler.",act:"slow"},
+  {h:"If you get migraines",p:"In a small trial, stopping caffeine suddenly set off severe migraine attacks in 7 of 9 people with migraine. Go slowly, and tell your doctor you're cutting back.",s:"alstadhaug2020"}]}
+];
+const HK=k=>HEAD_KINDS.find(x=>x.k===k);
+/* plan state for today: can we adjust, are we holding, current rate */
+function planNow(){
+  const su=state.setup;if(!su)return null;
+  const P=phases(su),ti=diff(su.start,todayIso());if(ti<0||ti>=P.total)return null;
+  const S=segs(su);let g=S[0];for(const x of S)if(x.day<=ti)g=x;
+  return {su,P,ti,holding:g.rate===0,rate:rateAt(su,ti)};
+}
+function slowerPreview(N){
+  const nr=N.rate/2;if(N.holding||N.rate<=maxRate(N.su)/8+1e-9)return null;
+  const sv=state.adj;state.adj=(state.adj||[]).slice();applyAdj({start:rawFill(N.su,N.ti),hold:0,rate:nr},N.ti);_pc={k:null};
+  const t2=phases(N.su).total;state.adj=sv;_pc={k:null};
+  const d=t2-N.P.total;return {nr,d,label:d>=14?`+${Math.round(d/7)} weeks`:`+${d} day${d===1?"":"s"}`};
+}
+function applySlower(N,pv){applyAdj({start:rawFill(N.su,N.ti),hold:0,rate:pv.nr},N.ti);_pc={k:null};save()}
+function headDays(n){const t=todayIso();let c=0;for(let i=0;i<n;i++){const L=state.logs[addDays(t,-i)];if(L&&L.sx&&L.sx.head>=1)c++}return c}
+function openHeadache(kind,fromHelp){
+  const back=fromHelp?`<button class="backlink" id="hkHelp">‹ All symptoms</button>`:"";
+  if(!kind){
+    sheetOpen(`${back}<div class="eyebrow muted">Withdrawal toolkit</div><h2 id="sheetTitle">Headache</h2>
+     <p class="why">The most common withdrawal symptom: about half of people who quit abruptly get one. Which kind is yours? <span class="cite">${srcLinks(["juliano2004"])}</span></p>
+     <div class="hklist">${HEAD_KINDS.map(x=>`<button class="hkrow" data-hk="${x.k}">${headIc(x.k,44)}<span style="flex:1"><b>${x.n}</b><small>${x.sub}</small></span><span class="go" aria-hidden="true">›</span></button>`).join("")}</div>
+     <div class="eyebrow muted" style="margin-top:20px">How a withdrawal headache runs</div>
+     <svg class="hkrun" viewBox="0 0 362 70" role="img" aria-label="Starts 12 to 24 hours after a cut, peaks at 20 to 51 hours, gone in 2 to 9 days">
+      <line x1="0" y1="30" x2="362" y2="30" stroke="var(--rule)" stroke-width="2"/>
+      <path d="M18 30 C60 30 70 6 110 6 C150 6 170 30 300 30" fill="none" stroke="currentColor" stroke-width="2"/>
+      <line x1="18" y1="24" x2="18" y2="36" stroke="currentColor" stroke-width="1.5"/><line x1="110" y1="0" x2="110" y2="36" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3"/><line x1="300" y1="24" x2="300" y2="36" stroke="currentColor" stroke-width="1.5"/>
+      <g font-family="var(--display)" fill="currentColor"><text x="18" y="52" font-size="13" font-weight="800">Starts</text><text x="110" y="52" font-size="13" font-weight="800" text-anchor="middle">Peaks</text><text x="300" y="52" font-size="13" font-weight="800" text-anchor="end">Gone</text></g>
+      <g font-family="var(--display)" fill="var(--ink-2)" font-size="12"><text x="18" y="66">12 to 24 h</text><text x="110" y="66" text-anchor="middle">20 to 51 h</text><text x="300" y="66" text-anchor="end">2 to 9 days</text></g>
+     </svg>
+     <div class="cite">${srcLinks(["juliano2004"])}</div>
+     <div class="hkfoot"><b>Doesn't fit the pattern?</b><p>A withdrawal headache builds slowly and eases with a little caffeine. If one hits suddenly and hard, or comes with fever, vision changes or weakness, see a doctor.</p></div>`);
+    if($("#hkHelp"))$("#hkHelp").onclick=openHelp;
+    document.querySelectorAll("#sheet [data-hk]").forEach(b=>b.onclick=()=>openHeadache(b.dataset.hk,fromHelp));
+    $("#sheet").scrollTop=0;return;
+  }
+  const x=HK(kind),N=planNow(),pv=N?slowerPreview(N):null;
+  let extra="";
+  if(kind==="throb"){
+    if(N&&N.holding)extra=`<div class="hkact"><b>You're holding your level right now.</b><p class="note" style="margin-top:3px">Give it the couple of days. Slower is fine. What matters is not going back up.</p></div>`;
+    else if(N&&headDays(4)>=2)extra=`<div class="hkact"><b>Headaches since your last step down?</b><p class="note" style="margin-top:3px">Stay at today's fill a little longer. Slower is fine. What matters is not going back up.</p><button class="primary" id="hkHold">Hold this level 2 more days</button><p class="hint">Moves your finish date out about 2 days.</p></div>`;
+    else if(N)extra=`<div class="hkact"><b>Keeps coming back?</b><p class="note" style="margin-top:3px">Log it in How do you feel. After a second headache in a few days, you can hold your level here.</p></div>`;
+  }
+  const actBtn=a=>a==="bg"?`<button class="secondary act" data-hka="bg" style="background:var(--accent);border-color:var(--accent);color:#111">Break glass ›</button>`
+    :a==="slow"?(pv?`<button class="secondary act" data-hka="slow">Make my steps smaller · ${pv.label}</button>`:N&&N.holding?`<p class="note">You're holding your level right now, so there's nothing to slow yet.</p>`:N?`<p class="note">Your steps are already small.</p>`:""):"";
+  sheetOpen(`<button class="backlink" id="hkBack">‹ Headache</button><div class="eyebrow muted">Headache</div>
+   <div class="hktitle"><h2 id="sheetTitle">${x.n}</h2>${headIc(kind,40)}</div>
+   <p class="why">${x.intro} <span class="cite">${srcLinks(x.ws)}</span></p>
+   ${x.r.map((r,j)=>`<div class="remedy"><h3><span class="num">${j+1}</span>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.s?`<div class="cite">${srcLinks([].concat(r.s))}</div>`:""}${r.act?actBtn(r.act):""}</div>`).join("")}
+   ${extra}
+   ${kind==="fuzzy"?`<p style="margin-top:14px"><button class="linkbtn u" id="hkWorse">Starting to pound? See throbbing pain ›</button></p>`:""}`);
+  $("#hkBack").onclick=()=>openHeadache(null,fromHelp);
+  if($("#hkWorse"))$("#hkWorse").onclick=()=>openHeadache("throb",fromHelp);
+  if($("#hkHold"))$("#hkHold").onclick=()=>{applyAdj({start:rawFill(N.su,N.ti),hold:2,rate:N.rate},N.ti);_pc={k:null};save();closeSheet();draft=null;render();toast("Holding your level 2 more days")};
+  document.querySelectorAll("#sheet [data-hka]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.hka==="bg")openBreakGlass({n:"Headache",back:()=>openHeadache(kind,fromHelp)});
+    else{applySlower(N,pv);closeSheet();draft=null;render();toast("Smaller steps from today")}});
+  $("#sheet").scrollTop=0;
+}
+/* Progress: headaches over 2 weeks, caffeine strip above on the same days (no dual axis) */
+function headacheStatHTML(){
+  const su=state.setup,t=todayIso(),days=[...Array(14)].map((_,i)=>addDays(t,i-13));
+  const rows=days.map(d=>{const L=state.logs[d];return{d,mg:L?mgOf(su,logFill(L),L.mugs)+bgMg(d):(bgMg(d)||null),h:L&&L.sx&&L.sx.head!=null?L.sx.head:null,k:L&&L.hk}});
+  const hd=rows.filter(r=>r.h>=1);if(!hd.length)return "";
+  const drop=i=>i>0&&rows[i].mg!=null&&rows[i-1].mg!=null&&rows[i].mg<rows[i-1].mg-2;
+  const near=rows.map((r,i)=>r.h>=1&&[i,i-1,i-2].some(j=>j>0&&drop(j)));
+  const nNear=near.filter(Boolean).length;
+  const lede=hd.length>=3&&nNear?`<b>${nNear} of your ${hd.length} headache days</b> came within 2 days of a drop in your caffeine.`:`${hd.length} headache day${hd.length===1?"":"s"} in the last 2 weeks.`;
+  const W=362,dx=W/14,mx=Math.max(1,...rows.map(r=>r.mg||0)),Y0=50,H0=150,hp=24;
+  let svg=`<svg class="hkch" viewBox="0 0 ${W} 196" role="img" aria-label="Caffeine and headache strength by day for the last 2 weeks">
+   <text x="0" y="10" font-size="11" font-weight="800" fill="var(--ink-2)" font-family="var(--display)">CAFFEINE</text>
+   <text x="0" y="74" font-size="11" font-weight="800" fill="var(--ink-2)" font-family="var(--display)">HEADACHE</text>
+   <line x1="0" y1="${H0}" x2="${W}" y2="${H0}" stroke="currentColor"/><line x1="0" y1="${H0-3*hp}" x2="${W}" y2="${H0-3*hp}" stroke="var(--rule)" stroke-dasharray="2 3"/><text x="${W}" y="${H0-3*hp-4}" font-size="10" fill="var(--ink-2)" text-anchor="end" font-family="var(--display)">Severe</text>`;
+  let pts=[];rows.forEach((r,i)=>{if(r.mg!=null)pts.push([i*dx+dx/2,Y0-(r.mg/mx)*34])});
+  if(pts.length>1)svg+=`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
+  pts.forEach(p=>svg+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="currentColor"/>`);
+  const fi=rows.findIndex(r=>r.mg!=null),li=rows.map(r=>r.mg!=null).lastIndexOf(true);
+  if(fi>=0){svg+=`<text x="${Math.max(0,fi*dx+dx/2-4).toFixed(1)}" y="${(pts[0][1]-7).toFixed(1)}" font-size="11" font-weight="700" fill="currentColor" font-family="var(--display)" text-anchor="${fi<2?"start":"middle"}">${Math.round(rows[fi].mg)} mg</text>`;
+   if(li>fi)svg+=`<text x="${W}" y="${(pts[pts.length-1][1]-7).toFixed(1)}" font-size="11" font-weight="700" fill="currentColor" font-family="var(--display)" text-anchor="end">${Math.round(rows[li].mg)} mg</text>`}
+  rows.forEach((r,i)=>{if(r.h>=1){const x=i*dx+3;svg+=`<rect x="${x.toFixed(1)}" y="${H0-r.h*hp}" width="${(dx-6).toFixed(1)}" height="${r.h*hp}" rx="2" fill="${r.h===3?"var(--accent)":"currentColor"}"/>`;
+    if(r.k)svg+=`<g transform="translate(${(i*dx+dx/2-7).toFixed(1)},${H0+4})">${headIc(r.k,14)}</g>`}});
+  svg+=`<text x="0" y="192" font-size="10" fill="var(--ink-2)" font-family="var(--display)">2 weeks ago</text><text x="${W}" y="192" font-size="10" fill="var(--ink-2)" text-anchor="end" font-family="var(--display)">Today</text></svg>`;
+  const kc=HEAD_KINDS.map(x=>[x,hd.filter(r=>r.k===x.k).length]),km=Math.max(1,...kc.map(z=>z[1]));
+  const kinds=kc.some(z=>z[1])?`<div class="eyebrow muted" style="margin-top:10px">By kind</div>${kc.map(([x,c])=>`<div class="crbar"><span style="display:flex">${headIc(x.k,18)}</span><span>${x.short}</span><span class="trk"><i style="width:${c/km*100}%"></i></span><b>${c}</b></div>`).join("")}`:"";
+  const N=planNow(),pv=N?slowerPreview(N):null,wk=rows.slice(7),hard=wk.filter(r=>r.h>=2).length,eyes=wk.some(r=>r.k==="eyes");
+  const ask=pv&&(eyes||hard>=3)&&!(state.headAskUntil&&state.headAskUntil>t)?`<div class="foryou"><div class="eyebrow muted">Suggestion</div><b>Headaches are following your cuts. Make your steps smaller?</b><p>Halves your next steps. Your finish date moves ${pv.label.slice(1)}.</p><div class="row"><button class="linkbtn u" id="hkYes">Yes, smaller</button><button class="linkbtn u" id="hkNo">Not now</button></div></div>`:"";
+  return `<section class="hkstat" aria-labelledby="hkH"><div class="sec-head"><h2 class="eyebrow" id="hkH">Headaches</h2><button class="linkbtn u" id="hkHelpBtn" style="font-size:12px">What helps ›</button></div><p class="lede">${lede}</p>${svg}${kinds}${ask}</section>`;
+}
 
 /* ---------- Craving log (self-monitoring paired with action: Michie 2009; EMA trials) ---------- */
 const TRIGS=["Tired","Stress","Smell or sight","Time of day","Bored","With others","Low mood","Not sure"];
@@ -1867,7 +2014,7 @@ function openCravings(){
 
 /* ---------- Research page: intro + topics ---------- */
 const SRC_GROUPS=[
- ["Withdrawal and tapering","Why gradual beats cold turkey, and how long symptoms last.",{evans1999:"Trial",juliano2004:"Review",sigmon2009:"Trial",evatt2016:"Trial",evattNews:"News release",sweeney2019:"Survey",juliano2012:"Observational",cwsq2012:"Questionnaire study",webmd:"Guidance",jhu2004:"Guidance"}],
+ ["Withdrawal and tapering","Why gradual beats cold turkey, and how long symptoms last.",{ichd3:"Guidance",couturier1997:"Lab study",alstadhaug2020:"Trial",evans1999:"Trial",juliano2004:"Review",sigmon2009:"Trial",evatt2016:"Trial",evattNews:"News release",sweeney2019:"Survey",juliano2012:"Observational",cwsq2012:"Questionnaire study",webmd:"Guidance",jhu2004:"Guidance"}],
  ["Performance, focus and sleep","Whether coffee really sharpens you, and what it costs at night.",{rogers2010:"Trial",james2005:"Review",rogers2013:"Trial",rogers2005:"Trial",roehrs2008:"Review",sleepdiary:"Observational",haskell2005:"Trial",kaplan1997:"Trial",topup2005:"Trial",light2006:"Trial",smit2000:"Trial",brice2002:"Trial",drake2013:"Trial",abernethy1985:"Trial"}],
  ["Anxiety and sensitivity","Who reacts more, and what too much looks like.",{klevebrant2022:"Review",hoppe2025:"Trial",liu2024:"Review",okla2004:"Review",dsm5:"Guidance",greden1974:"Case report",stein1989:"Case report",genetics2023:"Review",rogers2010gene:"Trial",cyp1a2meds:"Review",hpsens:"Guidance"}],
  ["Why we drink it","Beliefs, motives and the cues that keep the habit going.",{caffeq2012:"Questionnaire study",mccq2018:"Questionnaire study",juliano2008exp:"Trial",context2009:"Trial",cues:"Trial"}],
@@ -1876,6 +2023,9 @@ const SRC_GROUPS=[
  ["How much caffeine","Measured amounts in coffee, decaf, tea, cola and chocolate.",{fdacaf:"Guidance",hccaf:"Guidance",webmdchoc:"Guidance",mccusker2006:"Lab measurement",mccusker2003:"Lab measurement"}]
 ];
 const SRC_KEY={
+ ichd3:"Defines a caffeine-withdrawal headache: it starts within 24 hours of the last caffeine, eases within an hour of 100 mg, and is gone within 7 days.",
+ couturier1997:"After 24 hours without caffeine, 10 of 20 healthy volunteers had a moderate to severe headache, and all recovered within an hour of caffeine.",
+ alstadhaug2020:"In people with migraine, stopping caffeine suddenly set off severe migraine attacks in 7 of 9.",
  rogers2010:"In 379 people, regular drinkers on caffeine were no more alert than non-users who had none.",
  michie2009:"Self-monitoring explained more of the difference between behavior change programs than any other technique, especially when paired with another one.",
  ema2015:"Smokers trying to quit who checked in more often reported lower craving. It's not yet clear whether that raised quit rates.",
@@ -2421,7 +2571,7 @@ function openHelp(){
 }
 $("#fab").onclick=openHelp;
 function openSheet(i,fromHelp){
-  const s=SYMPTOMS[i];if(!$("#sheet").classList.contains("open"))lastFocus=document.activeElement;
+  const s=SYMPTOMS[i];if(s.k==="headache")return openHeadache(null,fromHelp);if(!$("#sheet").classList.contains("open"))lastFocus=document.activeElement;
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>
    ${fromHelp?`<button class="backlink" id="helpBack">‹ All symptoms</button>`:""}
    <div class="eyebrow muted">${s.k==="wired"?"Too much caffeine":"Withdrawal toolkit"}</div><h2 id="sheetTitle">${esc(s.n)}</h2>
