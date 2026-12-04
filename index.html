@@ -181,6 +181,10 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .notelist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);padding:12px 0;font-family:inherit}
 .notelist .h{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800}.notelist .h span:last-child{color:var(--ink-2);font-weight:700;text-align:right}
 .notelist p{margin:4px 0 0;font-family:var(--body);font-size:15px;line-height:1.4}
+.lkstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);margin-top:10px}
+.lkstats>div{padding:10px 0}.lkstats b{display:block;font-size:20px;font-weight:900;line-height:1.15;margin-top:2px}.lkstats small{display:block;font-size:12px;color:var(--ink-2)}
+.lockrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1.5px solid var(--ink);margin-top:14px;padding-top:12px}
+.lockrow b{display:block;font-size:16px;font-weight:800}.lockrow small{display:block;font-size:13px;color:var(--ink-2)}
 .donelinks{display:flex;justify-content:center;gap:22px;margin:0 0 6px}
 .donelinks .linkbtn{font-size:13px;color:var(--ink-2)}
 @media (max-height:720px){.donesec svg.donemug{width:72px;height:66px}.donesec .sum{font-size:16px}.tmline{margin-top:14px}.donenudge{margin-top:14px}}
@@ -1107,6 +1111,7 @@ function render(){
     <div class="legend"><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="#8a8a86" stroke-width="2"/></svg>Plan</span><span><svg width="22" height="10"><line x1="0" x2="22" y1="5" y2="5" stroke="#e8480c" stroke-width="2"/><circle cx="11" cy="5" r="4" fill="#e8480c" stroke="#fff" stroke-width="2"/></svg>Logged</span></div>
     <div class="chartbox" id="chartbox"><div class="tip" id="tip"></div></div>
     <details><summary>Show as table</summary><div id="tbl"></div></details>
+    ${lockRowHTML(su,P)}
   </section>
   ${bgDayHTML(t)}
   ${keepGoingHTML(su,todayIdx,P)}
@@ -1153,6 +1158,7 @@ function render(){
   on("#ftBtn",()=>openFocusTest());
   on("#crBtn",()=>openCravings());
   on("#hkHelpBtn",()=>openHeadache(null,false));
+  on("#lkBack",()=>openRevert());
   on("#hkNo",()=>{state.headAskUntil=addDays(todayIso(),7);save();render()});
   on("#hkYes",()=>{const N=planNow(),pv=N&&slowerPreview(N);if(pv){applySlower(N,pv);toast("Smaller steps from today")}render()});
   on("#fridgeBtn",openFridge);
@@ -1166,6 +1172,7 @@ function render(){
     on("#dnHead",()=>openHeadache(null,false));
     on("#dnRT",()=>openRT());
     on("#dnNote",()=>openNote(t));
+    on("#dnLock",()=>openLock());
   }else if(tab==="today"){
     $("#prev").onclick=()=>{viewDate=addDays(viewDate,-1);draft=null;render()};
     $("#next").onclick=()=>{viewDate=addDays(viewDate,1);draft=null;render()};
@@ -1214,7 +1221,7 @@ function openFeel(day){
 /* ---------- Chart ---------- */
 function drawChart(su,P,todayIdx){
   const box=$("#chartbox");const ml=32,mr=14,mt=26,mb=70,H=260;
-  const N=P.total+FREE_SHOW;
+  const N=Math.max(P.total,lockBase()?withAdj(revertAdj(),()=>phases(su).total):0)+FREE_SHOW;
   const cw=Math.max(300,box.clientWidth||366);const W=Math.max(cw,ml+mr+N*8.5);
   const pds=[...Array(N).keys()].map(d=>planFor(su,d)),fills=pds.map(p=>p.fill);
   const plan=[...Array(N).keys()].map(d=>planFor(su,d).mg);
@@ -1225,9 +1232,11 @@ function drawChart(su,P,todayIdx){
   const x=d=>ml+d/(N-1)*(W-ml-mr), y=v=>mt+(1-v/yMax)*(H-mt-mb);
   const ticks=[0,yMax/2,yMax];
   const grid=ticks.map(v=>`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#dcdcd8" stroke-width="1"/><text x="${ml-6}" y="${y(v)+3.5}" text-anchor="end" font-size="10" fill="#5a5a5a">${Math.round(v)}</text>`).join("");
-  const bounds=[...Array(Math.ceil(P.total/7)).keys()].map(w=>[w*7,Math.ceil(P.total/7)>7?String(w+1):"Wk "+(w+1)]).concat([[P.total,isCut(su)?"Level":"Free"]]);
+  const bounds=[...Array(Math.ceil(P.total/7)).keys()].map(w=>[w*7,Math.ceil(P.total/7)>7?String(w+1):"Wk "+(w+1)]).filter(([d])=>d===0||P.total-d>=4).concat([[P.total,isCut(su)?"Level":"Free"]]);
   const phaseMarks=bounds.map(([d,n],i)=>i?`<line x1="${x(d)-.5}" x2="${x(d)-.5}" y1="${mt-12}" y2="${H-mb}" stroke="#111" stroke-width="1"/>`:"").join("")+bounds.map(([d,n],i)=>`<text paint-order="stroke" stroke="#fff" stroke-width="4" x="${i?Math.min(x(d)+4,W-34):x(d)}" y="${mt-4}" font-size="10" font-weight="700" letter-spacing=".06em" fill="#111">${n.toUpperCase()}</text>`).join("");
   const planPath=plan.map((v,d)=>(d?"L":"M")+x(d).toFixed(1)+" "+y(v).toFixed(1)).join("");
+  let ghost="";{const B=lockBase();if(B){const gm=withAdj(revertAdj(),()=>[...Array(N).keys()].map(d=>planFor(su,d).mg));const g0=Math.max(0,B.day-1);
+    ghost=`<path d="${gm.slice(g0).map((v,i)=>(i?"L":"M")+x(i+g0).toFixed(1)+" "+y(v).toFixed(1)).join("")}" fill="none" stroke="#8a8a86" stroke-width="1.5" stroke-dasharray="4 4"/><text paint-order="stroke" stroke="#fff" stroke-width="4" x="${x(Math.min(N-1,P.total))+4}" y="${y(gm[Math.min(N-1,P.total)])-10}" font-size="10.5" fill="#5a5a5a">Before lock-in</text>`}}
   const logPath=logs.map((l,i)=>(i?"L":"M")+x(l.d).toFixed(1)+" "+y(l.mg).toFixed(1)).join("");
   const dots=logs.map(l=>`<circle cx="${x(l.d)}" cy="${y(l.mg)}" r="4" fill="#e8480c" stroke="#fff" stroke-width="2"/>`).join("");
   const last=logs[logs.length-1];
@@ -1239,8 +1248,8 @@ function drawChart(su,P,todayIdx){
   box.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${W} ${H}" style="width:${W>cw?W+"px":"100%"}" font-family="Archivo, sans-serif" role="img" aria-label="Line chart of daily caffeine, plan versus logged">
     ${grid}${phaseMarks}
     <line x1="${x(tIdx)}" x2="${x(tIdx)}" y1="${mt}" y2="${H-mb}" stroke="#111" stroke-width="1" stroke-dasharray="2 3"/>
-    <path d="${planPath}" fill="none" stroke="#8a8a86" stroke-width="2" stroke-linejoin="round"/>
-    <text paint-order="stroke" stroke="#fff" stroke-width="4" x="${x(Math.round(P.T*0.6))+6}" y="${y(plan[Math.round(P.T*0.6)])-8}" font-size="11" fill="#5a5a5a">Plan</text>
+    ${ghost}<path d="${planPath}" fill="none" stroke="#8a8a86" stroke-width="2" stroke-linejoin="round"/>
+    <text paint-order="stroke" stroke="#fff" stroke-width="4" x="${x(Math.round(P.T*0.6))+6}" y="${y(plan[Math.round(P.T*0.6)])+(lockBase()?18:-8)}" font-size="11" fill="#5a5a5a">Plan</text>
     ${logs.length>1?`<path d="${logPath}" fill="none" stroke="#e8480c" stroke-width="2" stroke-linejoin="round"/>`:""}
     ${dots}
     ${last?`<text x="${Math.min(x(last.d)+8,W-mr+26)}" y="${y(last.mg)+4}" font-size="11" font-weight="700" fill="#111" ${x(last.d)+30>W?'text-anchor="end"':""}>You</text>`:""}
@@ -2044,6 +2053,7 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
   const head=L.sx&&L.sx.head>=1,eve=new Date().getHours()>=17&&state.notePrompt!==false&&!(state.notes&&state.notes[t]);
   const nudge=kg?`<div class="donenudge">You reached your level.<br>Keep going to zero?<div class="row"><button class="linkbtn u" id="kgYes">Keep going</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`
     :head?`<button class="donenudge box" id="dnHead">${headIc(L.hk||"throb",26)}Headache today? What&nbsp;helps&nbsp;›</button>`
+    :lockCheck()?`<button class="donenudge box" id="dnLock"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6 4-4 6 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 16h5v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span style="text-align:left">3 days under target.<br>Lock in the lower&nbsp;level&nbsp;›</span></button>`
     :eve?`<button class="donenudge box" id="dnNote"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>How did today go? Add a&nbsp;note&nbsp;›</button>`
     :state.rtNudge!==false?`<p class="donenudge"><button class="linkbtn u" id="dnRT" style="font-size:15px;font-weight:800">Got 30 seconds? Check your reaction&nbsp;time&nbsp;›</button></p>`:"";
   const sxDone=L.sx&&Object.values(L.sx).some(v=>v!=null);
@@ -2209,6 +2219,87 @@ function openNotes(){
   document.querySelectorAll("[data-nd]").forEach(b=>b.onclick=()=>openNote(b.dataset.nd,openNotes));
 }
 
+/* ---------- Ahead of the taper: lock in a lower level, or go back (undoes lock-ins only) ---------- */
+const cloneAdj=()=>JSON.parse(JSON.stringify(state.adj||[]));
+function withAdj(adj,f){const sv=state.adj;state.adj=adj;_pc={k:null};try{return f()}finally{state.adj=sv;_pc={k:null}}}
+function lockApply(raw,ti){const su=state.setup;applyAdj({start:raw,hold:0,rate:rateAt(su,ti)},ti+1);state.adj[state.adj.length-1].lock=true;_pc={k:null}}
+function lockCheck(){
+  const su=state.setup;if(!su)return null;const t=todayIso(),ti=diff(su.start,t),P=phases(su);
+  if(ti<2||ti>=P.total-1)return null;
+  const days=[0,1,2].map(i=>addDays(t,-i));
+  if(state.lockAskAfter&&days[2]<=state.lockAskAfter)return null;
+  let v=0,mg=0;
+  for(const d of days){const L=state.logs[d];if(!L||(state.bg&&state.bg[d])||(L.sx&&L.sx.head>=2))return null;
+    const p=planFor(su,diff(su.start,d)),lm=mgOf(su,logFill(L),L.mugs);if(!(p.mg>0&&lm<p.mg*0.95))return null;
+    if(logFill(L)*L.mugs>=v){v=logFill(L)*L.mugs;mg=lm}}
+  const raw=v/su.mugs;if(raw>=rawFill(su,ti+1)-1e-6)return null;
+  const pv=withAdj(cloneAdj(),()=>{lockApply(raw,ti);return{total:phases(su).total,p1:planFor(su,ti+1),adj:state.adj}});
+  const p0=planFor(su,ti+1),tgt=planFor(su,ti);
+  return{raw,ti,mg,tgt,p0,P,...pv};
+}
+function lockBase(){return state.lockStack&&state.lockStack.length?state.lockStack[0]:null}
+function lockMini(su,ti,origAdj,newAdj){
+  const oT=withAdj(origAdj,()=>phases(su).total),nT=withAdj(newAdj,()=>phases(su).total),N=Math.max(oT,nT)+1;
+  const om=withAdj(origAdj,()=>[...Array(N).keys()].map(d=>planFor(su,d).mg)),nm=withAdj(newAdj,()=>[...Array(N).keys()].map(d=>planFor(su,d).mg));
+  const W=362,H=200,top=Math.max(baseMg(su),...om)*1.05,X=d=>d/(N-1)*(W-30),Y=v=>18+(1-v/top)*(H-62);
+  const path=(a,f,t)=>a.slice(f,t).map((v,i)=>(i?"L":"M")+X(i+f).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+  const logs=Object.entries(state.logs).map(([k,v])=>({d:diff(su.start,k),mg:mgOf(su,logFill(v),v.mugs)})).filter(o=>o.d>=0&&o.d<=ti);
+  const F="font-family=\"var(--display)\"",fin=(T,solid)=>`<circle cx="${X(T).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="5" fill="${solid?"currentColor":"var(--paper)"}" stroke="${solid?"currentColor":"var(--ink-2)"}" stroke-width="2"/><text x="${Math.min(W-2,X(T)).toFixed(1)}" y="${(Y(0)+18).toFixed(1)}" font-size="11" font-weight="${solid?800:700}" fill="${solid?"currentColor":"var(--ink-2)"}" text-anchor="${X(T)>W-30?"end":"middle"}" ${F}>${fmt(addDays(su.start,T),{month:"short",day:"numeric"})}</text>`;
+  const gi=Math.min(oT-1,ti+Math.round((oT-ti)*0.55)),ni=Math.min(nT-1,ti+Math.round((nT-ti)*0.3));
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your earlier line finishes ${fmt(addDays(su.start,oT))}; the lower line finishes ${fmt(addDays(su.start,nT))}" style="width:100%;margin-top:10px;color:var(--ink)">
+   <line x1="0" y1="${Y(0)}" x2="${W-10}" y2="${Y(0)}" stroke="currentColor"/>
+   <path d="${path(om,ti,oT+1)}" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-dasharray="5 4"/>
+   <path d="${path(nm,0,ti+1)}" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="${path(nm,ti+1,nT+1)}" fill="none" stroke="currentColor" stroke-width="2.5"/>
+   ${logs.map(l=>`<circle cx="${X(l.d).toFixed(1)}" cy="${Y(l.mg).toFixed(1)}" r="3.5" fill="var(--accent)"/>`).join("")}
+   <line x1="${X(ti).toFixed(1)}" y1="12" x2="${X(ti).toFixed(1)}" y2="${Y(0)}" stroke="currentColor" stroke-dasharray="2 3"/><text x="${X(ti).toFixed(1)}" y="10" font-size="10" font-weight="800" text-anchor="middle" fill="currentColor" ${F}>Today</text>
+   ${fin(oT,false)}${fin(nT,true)}
+   <text x="${X(gi).toFixed(1)}" y="${(Y(om[gi])-10).toFixed(1)}" font-size="12" font-weight="700" fill="var(--ink-2)" ${F}>Earlier line</text>
+   <text x="${(X(ni)-30).toFixed(1)}" y="${(Y(nm[ni])+22).toFixed(1)}" font-size="12" font-weight="800" fill="currentColor" ${F}>Lower line</text>
+   <text x="0" y="${H-2}" font-size="10" fill="var(--ink-2)" ${F}>Caffeine per day</text></svg>`;
+}
+function openLock(){
+  const C=lockCheck();if(!C){closeSheet();return}
+  const su=state.setup,soon=C.P.total-C.total,dt=n=>fmt(addDays(su.start,n),{month:"short",day:"numeric"});
+  const amt=(m,f)=>m&&f?cupLbl(m,f):"no coffee";
+  sheetOpen(`<div class="eyebrow muted">You're ahead</div><h2 id="sheetTitle">Lock in your lower level?</h2>
+   <p class="why" style="color:var(--ink)">For 3 days you've had about ${mgTxt(C.mg)} a day, under your target of ${mgTxt(C.tgt.mg)}. Locking in starts your plan from where you already are, at the same pace.</p>
+   ${lockMini(su,C.ti,cloneAdj(),C.adj)}
+   <div class="lkstats"><div><span class="eyebrow muted">Tomorrow</span><b>${amt(C.p1.mugs,C.p1.fill)}</b><small>was ${amt(C.p0.mugs,C.p0.fill)}</small></div><div><span class="eyebrow muted">${endLabel(su)}</span><b>${dt(C.total)}</b><small>${soon>=7?Math.round(soon/7)+(Math.round(soon/7)===1?" week":" weeks"):soon+(soon===1?" day":" days")} sooner</small></div></div>
+   <p class="note">Steps stay the same size, so this doesn't make the taper harder. You can go back to your earlier line anytime from Progress or the menu.</p>
+   <button class="primary" id="lkYes" style="margin-top:14px">Lock in · ${endLabel(su).toLowerCase()} ${dt(C.total)}</button>
+   <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="lkNo">Not now</button></p>
+   <p class="note" style="text-align:center;margin-top:2px">We'll ask again after your next 3 days under target.</p>`);
+  $("#lkYes").onclick=()=>{state.lockStack=[...(state.lockStack||[]),{adj:cloneAdj(),day:C.ti+1,date:todayIso()}];lockApply(C.raw,C.ti);state.lockAskAfter=todayIso();save();closeSheet();draft=null;render();toast("Locked in")};
+  $("#lkNo").onclick=()=>{state.lockAskAfter=todayIso();save();closeSheet();render()};
+}
+function revertAdj(){
+  /* back to the line before the first lock-in; carry over any change made since (current pace, a hold in progress) */
+  const su=state.setup,B=lockBase(),ti=diff(su.start,todayIso());
+  const S=segs(su);let g=S[0],nx=null;for(const x of S){if(x.day<=ti)g=x;else if(!nx)nx=x}
+  const post=(state.adj||[]).some(x=>!x.lock&&x.day>=B.day),curRate=rateAt(su,ti),holdLeft=g.rate===0&&nx?nx.day-ti:0;
+  return withAdj(JSON.parse(JSON.stringify(B.adj)),()=>{
+    if(post&&ti>=0){const st=rawFill(su,ti);if(holdLeft>0)applyAdj({start:st,hold:holdLeft,rate:curRate},ti);else if(Math.abs(rateAt(su,ti)-curRate)>1e-9)applyAdj({start:st,hold:0,rate:curRate},ti+1)}
+    return state.adj;});
+}
+function openRevert(back){
+  const B=lockBase();if(!B)return;const su=state.setup,ti=diff(su.start,todayIso()),P=phases(su);
+  const adj=revertAdj(),T=withAdj(adj,()=>phases(su).total),p1=withAdj(adj,()=>planFor(su,ti+1)),c1=planFor(su,ti+1),up=p1.mg>c1.mg+0.5,dt=n=>fmt(addDays(su.start,n),{month:"short",day:"numeric"});
+  sheetOpen(`${back?`<button class="backlink" id="rvBack">‹ Back</button>`:""}<div class="eyebrow muted">Your plan</div><h2 id="sheetTitle">Go back to your earlier taper line?</h2>
+   <p class="why" style="color:var(--ink)">${up?`Your target goes back up to ${cupLbl(p1.mugs,p1.fill)} tomorrow. You don't have to drink to it.`:`Tomorrow's target stays at ${p1.mugs&&p1.fill?cupLbl(p1.mugs,p1.fill):"no coffee"}. Later steps follow your earlier line.`}</p>
+   <div class="lkstats"><div><span class="eyebrow muted">${endLabel(su)}</span><b>${dt(T)}</b><small>${T===P.total?"same as now":"instead of "+dt(P.total)}</small></div><div><span class="eyebrow muted">What stays</span><b style="font-size:15px;line-height:1.25">Your holds and other changes</b></div></div>
+   <p class="note">This undoes your lock-ins only. Holds after headaches, smaller steps and check-in changes stay.</p>
+   <button class="primary" id="rvKeep" style="margin-top:14px">Keep my lower line</button>
+   <button class="secondary" id="rvGo" style="margin-top:8px">Go back · ${endLabel(su).toLowerCase()} ${dt(T)}</button>`);
+  if($("#rvBack"))$("#rvBack").onclick=back;
+  $("#rvKeep").onclick=()=>back?back():closeSheet();
+  $("#rvGo").onclick=()=>{state.adj=revertAdj();state.lockStack=[];state.lockAskAfter=todayIso();_pc={k:null};save();closeSheet();draft=null;render();toast("Back on your earlier line")};
+}
+function lockRowHTML(su,P){
+  const B=lockBase();if(!B)return "";
+  const oT=withAdj(revertAdj(),()=>phases(su).total),ah=oT-P.total;
+  return `<div class="lockrow"><div><b>${ah>0?ah+(ah===1?" day ahead":" days ahead"):"Locked in"}</b><small>Locked in on Day ${B.day}</small></div><button class="linkbtn u" id="lkBack">Go back ›</button></div>`;
+}
+
 /* ---------- Craving log (self-monitoring paired with action: Michie 2009; EMA trials) ---------- */
 const TRIGS=["Tired","Stress","Smell or sight","Time of day","Bored","With others","Low mood","Not sure"];
 const WHERES=["Home","Work","Out","Traveling"];
@@ -2350,7 +2441,8 @@ function switchToQuit(){
 function openGoalSheet(){
   const su=state.setup,g=su.goal?{...su.goal}:{type:"quit"},T=goalTargets(su),flag=state.sens&&state.sens.level!=="typical";
   if(g.type==="cut"&&!T.some(t=>t[0]===g.mg))g.mg=T.length?T[0][0]:0;
-  const draw=()=>{sheetOpen(`<div class="eyebrow muted">Your plan</div><h2 id="sheetTitle">Your goal</h2>${goalPickHTML(g,T,flag)}<button class="primary" id="goalSave" style="margin-top:12px">Save</button>`);
+  const draw=()=>{sheetOpen(`<div class="eyebrow muted">Your plan</div><h2 id="sheetTitle">Your goal</h2>${goalPickHTML(g,T,flag)}<button class="primary" id="goalSave" style="margin-top:12px">Save</button>${lockBase()?`<p style="margin:14px 0 0"><button class="linkbtn u" id="goalRevert">Go back to your earlier taper line ›</button></p>`:""}`);
+    if($("#goalRevert"))$("#goalRevert").onclick=()=>openRevert(openGoalSheet);
     wireGoal(g,()=>{if(g.type==="cut"&&!T.some(t=>t[0]===g.mg))g.mg=T.length?(flag&&T.some(t=>t[0]===100)?100:T[0][0]):0;draw()});
     $("#goalSave").onclick=()=>{if(g.type==="quit")switchToQuit();else{su.goal={type:"cut",mg:g.mg};_pc={k:null};save()}closeSheet();draft=null;render()};};
   draw();$("#closeSheet").focus();
