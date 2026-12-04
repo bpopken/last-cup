@@ -266,6 +266,9 @@ body.surfing{overflow:hidden}
 .msec+.menu li:first-child{border-top:0}
 .msec+.menu li:last-child{border-bottom:1.5px solid var(--ink)}
 .menu button small{text-align:right}
+.crwhy{margin:10px 0 0;font-family:var(--body);font-size:15px;line-height:1.4;color:var(--ink)}
+.crwhy .cite{font-family:var(--display)}
+.secondary:disabled{opacity:.45}
 .crhint{font-weight:400;font-size:13px;color:var(--ink-2)}
 .cr10{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 .cr10 button{height:44px;font-size:15px}
@@ -1764,7 +1767,8 @@ function crDraw(){
   el.innerHTML=`<div class="sxin">
    <div class="sxtop"><span class="eyebrow muted">Craving · ${tm}</span><button class="sxx" id="sxClose" aria-label="Close">×</button></div>
    <h1 id="surfTitle" class="sxh" tabindex="-1">Log it. Then ride it.</h1>
-   <p class="sxq" style="margin-top:16px">How strong?</p>
+   <p class="crwhy">Noting what set it off shows you your patterns, so you can plan for them. Logging works best paired with an action, like riding the urge out. <span class="cite">(<a href="${SRC.michie2009.u}" target="_blank" rel="noopener">Michie 2009</a>; <a href="${SRC.ema2015.u}" target="_blank" rel="noopener">smoking trial 2015</a>)</span></p>
+   <p class="sxq" style="margin-top:14px">How strong?</p>
    <div class="sxscale cr10" role="radiogroup" aria-label="Craving strength, 1 to 10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button role="radio" aria-checked="${CR.str===n}" data-cs="${n}">${n}</button>`).join("")}</div>
    <div class="sxends"><span>Barely there</span><span>Overwhelming</span></div>
    <p class="sxq" style="margin-top:18px">What set it off? <span class="crhint">pick any</span></p>
