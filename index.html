@@ -165,13 +165,22 @@ body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
 .donebar{display:flex;justify-content:space-between;gap:10px;border-top:1.5px solid var(--ink);margin-top:12px;padding-top:8px;font-size:12px;font-weight:700;color:var(--ink-2)}
 body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 0}
 .donesec svg.donemug{width:96px;height:88px;color:var(--ink)}
-.donesec h1{font-size:clamp(32px,10vw,40px);font-weight:900;font-stretch:85%;line-height:1;margin:16px 0 0}
+.donesec h1{text-wrap:balance;font-size:clamp(32px,10vw,40px);font-weight:900;font-stretch:85%;line-height:1;margin:16px 0 0}
 .donesec .sum{font-family:var(--body);font-size:18px;line-height:1.4;color:var(--ink-2);margin:10px 0 0;max-width:300px}
 .tmline{margin-top:22px;border:0;border-top:1px solid var(--rule);background:none;padding:12px 0 0;width:260px;font-size:14px;color:var(--ink-2);font-family:inherit}
 .tmline b{color:var(--ink)}
 .donenudge{margin-top:20px;font-size:15px;font-weight:800;max-width:320px}
 .donenudge .row{display:flex;justify-content:center;gap:18px;margin-top:6px}
 .donenudge.box{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);padding:10px 14px;border-radius:2px;background:none;color:var(--ink);font-family:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.notebox{width:100%;box-sizing:border-box;min-height:140px;margin-top:12px;border:1.5px solid var(--ink);border-radius:2px;padding:12px;font-family:var(--body);font-size:17px;line-height:1.4;background:var(--paper);color:var(--ink);resize:vertical}
+.notemeta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-top:6px}
+.notechips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.notechips button{border:1.5px solid var(--ink);border-radius:2px;padding:8px 10px;font-size:13px;font-weight:700;background:var(--paper);color:var(--ink);font-family:inherit;min-height:40px}
+.notelist{border-top:1.5px solid var(--ink);margin-top:12px}
+.notelist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);padding:12px 0;font-family:inherit}
+.notelist .h{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800}.notelist .h span:last-child{color:var(--ink-2);font-weight:700;text-align:right}
+.notelist p{margin:4px 0 0;font-family:var(--body);font-size:15px;line-height:1.4}
 .donelinks{display:flex;justify-content:center;gap:22px;margin:0 0 6px}
 .donelinks .linkbtn{font-size:13px;color:var(--ink-2)}
 @media (max-height:720px){.donesec svg.donemug{width:72px;height:66px}.donesec .sum{font-size:16px}.tmline{margin-top:14px}.donenudge{margin-top:14px}}
@@ -1156,6 +1165,7 @@ function render(){
     on("#tmBtn",()=>sheetOpen(`<div class="eyebrow muted">What to expect</div><h2 id="sheetTitle">Tomorrow</h2>${tomorrowHTML(su,P,todayIdx,L0)}`));
     on("#dnHead",()=>openHeadache(null,false));
     on("#dnRT",()=>openRT());
+    on("#dnNote",()=>openNote(t));
   }else if(tab==="today"){
     $("#prev").onclick=()=>{viewDate=addDays(viewDate,-1);draft=null;render()};
     $("#next").onclick=()=>{viewDate=addDays(viewDate,1);draft=null;render()};
@@ -1357,6 +1367,7 @@ function openMenu(){
     <li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"Likely",some:"Some signs",typical:"Typical"}[state.sens.level]:"Take the screener"}</small></button></li>
     <li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?state.plans.length+" saved":"None yet"}</small></button></li>
     <li><button data-m="asktrig">Questions after surfing <small>${state.askTriggers===false?"Off · just surf":"On"}</small></button></li>
+    <li><button data-m="notes">Your notes <small>${Object.keys(state.notes||{}).length?Object.keys(state.notes).length+" saved":"After 5 pm"}</small></button></li>
     <li><button data-m="cravings">Your craving log <small>${(state.cravings||[]).length?(state.cravings.length)+" logged":"Nothing yet"}</small></button></li>
    </ul>
    <div class="msec">Your plan</div><ul class="menu">
@@ -1387,6 +1398,7 @@ function openMenu(){
     else if(m==="sens")openSensSheet();
     else if(m==="why")openWhySheet();
     else if(m==="cravings")openCravings();
+    else if(m==="notes")openNotes();
     else if(m==="asktrig"){state.askTriggers=state.askTriggers===false;save();b.querySelector("small").textContent=state.askTriggers===false?"Off · just surf":"On";return}
     else if(m==="goal")openGoalSheet();
     else if(m==="rt")openRT(openMenu);
@@ -2029,9 +2041,10 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
   const p0=planFor(su,ti),p1=planFor(su,ti+1);
   const tm=ti>=P.total?(isCut(su)?"same, at your level":"coffee free"):ti+1>=P.total?(isCut(su)?"you reach your level":"no coffee"):(p1.fill===p0.fill&&p1.mugs===p0.mugs?"same as today":cupLbl(p1.mugs,p1.fill));
   const kg=keepGoingHTML(su,ti,P)!=="";
-  const head=L.sx&&L.sx.head>=1;
+  const head=L.sx&&L.sx.head>=1,eve=new Date().getHours()>=17&&state.notePrompt!==false&&!(state.notes&&state.notes[t]);
   const nudge=kg?`<div class="donenudge">You reached your level.<br>Keep going to zero?<div class="row"><button class="linkbtn u" id="kgYes">Keep going</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`
     :head?`<button class="donenudge box" id="dnHead">${headIc(L.hk||"throb",26)}Headache today? What&nbsp;helps&nbsp;›</button>`
+    :eve?`<button class="donenudge box" id="dnNote"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>How did today go? Add a&nbsp;note&nbsp;›</button>`
     :state.rtNudge!==false?`<p class="donenudge"><button class="linkbtn u" id="dnRT" style="font-size:15px;font-weight:800">Got 30 seconds? Check your reaction&nbsp;time&nbsp;›</button></p>`:"";
   const sxDone=L.sx&&Object.values(L.sx).some(v=>v!=null);
   return `<div class="donebar"><span>${ti>=P.total?(isCut(su)?"At your level":"Coffee free"):"Day "+(ti+1)+" of "+P.total}</span><span>${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</span></div>
@@ -2158,6 +2171,44 @@ function rtExpHTML(){
    <button class="secondary" id="ftRT">Run a check now</button></div>`;
 }
 
+/* ---------- Evening note: a line or two about the day, kept on this phone ---------- */
+const NOTE_START=["Easier than I thought","Rough afternoon","Proud of today","Slept badly"];
+function noteDayLabel(date){const t=todayIso(),su=state.setup,dn=su?diff(su.start,date)+1:null;const w=date===t?"Today":diff(date,t)===1?"Yesterday":fmt(date,{weekday:"short"});return w+(dn>0?" · Day "+dn:"")}
+function noteSub(date){const L=state.logs[date],su=state.setup;if(!L||!su)return "";let x=logFill(L)===0||!L.mugs?"No coffee":cupLbl(L.mugs,logFill(L));
+  if(L.sx&&L.sx.head>=1)x+=" · headache, "+(L.hk?HK(L.hk).short.toLowerCase():SXL[L.sx.head].toLowerCase());return x}
+function openNote(date,back){
+  const cur=(state.notes&&state.notes[date]&&state.notes[date].text)||"";let txt=cur;
+  sheetOpen(`${back?`<button class="backlink" id="ntBack">‹ Your notes</button>`:""}<div class="eyebrow muted">${noteDayLabel(date)} · ${fmt(date)}</div><h2 id="sheetTitle">How did today go?</h2>
+   <p class="why">A line or two is plenty. Only you see it, and it stays on this phone.</p>
+   <label for="ntText" class="sr">Your note</label><textarea id="ntText" class="notebox" maxlength="280" placeholder="What helped, what was hard, how you feel."></textarea>
+   <div class="notemeta"><span>Optional</span><span id="ntCount">0 of 280</span></div>
+   <div class="eyebrow muted" style="margin-top:14px">Or start with</div>
+   <div class="notechips">${NOTE_START.map((c,i)=>`<button data-ns="${i}">${c}</button>`).join("")}</div>
+   <button class="primary" id="ntSave" style="margin-top:16px">Save note</button>
+   <p style="text-align:center;margin:8px 0 0">${cur?`<button class="linkbtn u" id="ntDel">Delete note</button>`:`<button class="linkbtn u" id="ntSkip">Not tonight</button>`}</p>`);
+  const ta=$("#ntText");ta.value=txt;const cnt=()=>{$("#ntCount").textContent=ta.value.length+" of 280"};cnt();ta.oninput=cnt;
+  document.querySelectorAll("[data-ns]").forEach(b=>b.onclick=()=>{const c=NOTE_START[+b.dataset.ns];const v=ta.value.trim();ta.value=(v?v.replace(/[.!?]?$/,". "):"")+c+". ";ta.value=ta.value.slice(0,280);cnt();ta.focus()});
+  const done=()=>{if(back)back();else{closeSheet();render()}};
+  if($("#ntBack"))$("#ntBack").onclick=back;
+  $("#ntSave").onclick=()=>{const v=ta.value.trim();state.notes={...(state.notes||{})};if(v)state.notes[date]={text:v,ts:Date.now()};else delete state.notes[date];save();if(v)toast("Note saved");done()};
+  if($("#ntSkip"))$("#ntSkip").onclick=()=>{closeSheet()};
+  if($("#ntDel"))$("#ntDel").onclick=()=>{state.notes={...(state.notes||{})};delete state.notes[date];save();toast("Note deleted");done()};
+}
+function openNotes(){
+  const N=state.notes||{},ks=Object.keys(N).sort().reverse(),t=todayIso(),su=state.setup;
+  const span=su?Math.max(1,diff(su.start,t)+1):ks.length;
+  sheetOpen(`<button class="backlink" id="nlBack">‹ Menu</button><div class="eyebrow muted">You</div><h2 id="sheetTitle">Your notes</h2>
+   <p class="why">${ks.length?`${ks.length} ${ks.length===1?"note":"notes"} across ${span} ${span===1?"day":"days"}. Reading back a rough week can remind you it passed.`:"No notes yet. After 5 pm, the done screen asks how your day went. A line or two is plenty."}</p>
+   ${ks.length?`<div class="notelist">${ks.map(k=>`<button data-nd="${k}"><span class="h"><span>${noteDayLabel(k)}</span><span>${esc(noteSub(k))}</span></span><p>${esc(N[k].text)}</p></button>`).join("")}</div>`:""}
+   <ul class="menu" style="margin-top:16px"><li><button id="nlPrompt">Evening note prompt <small>${state.notePrompt===false?"Off":"On · after 5 pm"}</small></button></li></ul>
+   <p class="note">Off hides the prompt on the done screen. You can still add a note from this page.</p>
+   <button class="secondary" id="nlAdd" style="margin-top:10px">${N[t]?"Edit today's note":"Add a note for today"}</button>`);
+  $("#nlBack").onclick=openMenu;
+  $("#nlPrompt").onclick=()=>{state.notePrompt=state.notePrompt===false;save();render();openNotes()};
+  $("#nlAdd").onclick=()=>openNote(t,openNotes);
+  document.querySelectorAll("[data-nd]").forEach(b=>b.onclick=()=>openNote(b.dataset.nd,openNotes));
+}
+
 /* ---------- Craving log (self-monitoring paired with action: Michie 2009; EMA trials) ---------- */
 const TRIGS=["Tired","Stress","Smell or sight","Time of day","Bored","With others","Low mood","Not sure"];
 const WHERES=["Home","Work","Out","Traveling"];
@@ -2247,7 +2298,7 @@ function srcFinding(k){
 function noOrphans(root){
   /* never leave 1 or 2 short words alone on the last line: glue them to the word before */
   if(!root)return;
-  root.querySelectorAll("p,li,small,h1,h2,h3,.lede,.why,.note,.donenudge,figcaption").forEach(el=>{
+  root.querySelectorAll("p,li,small,.lede,.why,.note,.donenudge,figcaption").forEach(el=>{
     if(el.dataset.no)return;el.dataset.no=1;
     const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let last=null,n;while(n=w.nextNode())if(n.nodeValue.trim())last=n;
     if(!last)return;let v=last.nodeValue.replace(/\s+$/,"");
