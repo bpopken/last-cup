@@ -298,6 +298,8 @@ body.surfing{overflow:hidden}
 .srcg li a{font-weight:800;color:var(--ink)}
 .srcg li p{margin:3px 0 0;font-family:var(--body);font-size:14px}
 .srct{color:var(--ink-2)}
+.sheet p,.sheet li,.why,.note,.sxlede,.sxsteps p,.crwhy,.foryou p,.tip2 p,.fact p{text-wrap:pretty}
+h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow small{text-wrap:balance}
 .foryou{border:1.5px solid var(--ink);padding:12px 14px;margin-top:14px}
 .foryou b{display:block;font-size:16px;font-weight:800;margin-top:2px}
 .foryou p{font-family:var(--body);font-size:14px;line-height:1.4;margin:4px 0 0}
@@ -1374,6 +1376,7 @@ function forYouHTML(d){
 }
 function wireForYou(){document.querySelectorAll("[data-fy]").forEach(b=>b.onclick=()=>{const a=b.dataset.fy;a==="why"?openWhySheet():a==="focus"?openFocusTest():openPlans()})}
 function sheetOpen(html){
+  setTimeout(()=>noOrphans($("#sheet")),0);
   if(!$("#sheet").classList.contains("open"))lastFocus=document.activeElement;
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>`+html;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;
@@ -1860,6 +1863,13 @@ function srcFinding(k){
   for(const m of MOTIVES)if(m.s.includes(k))return first(m.p);
   return "";
 }
+function noOrphans(root){
+  if(!root||(window.CSS&&CSS.supports&&CSS.supports("text-wrap","pretty")))return;
+  root.querySelectorAll("p,li,small").forEach(el=>{
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let last=null,n;while(n=w.nextNode())if(n.nodeValue.trim())last=n;
+    if(last)last.nodeValue=last.nodeValue.replace(/\s+(\S{1,12})\s*$/," $1");
+  });
+}
 function openResearch(){
   const n=Object.keys(SRC).length;
   sheetOpen(`<div class="eyebrow muted">About</div><h2 id="sheetTitle">The research behind Last Cup</h2>
@@ -1869,6 +1879,8 @@ function openResearch(){
    <div class="srcgroups">${SRC_GROUPS.map(([t,d,m])=>{const ks=Object.keys(m).filter(k=>SRC[k]);return `<details class="srcg"><summary><span><b>${t}</b><small>${d}</small></span><span class="num">${ks.length}</span></summary>
      <ul>${ks.map(k=>{const f=srcFinding(k);return `<li><a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].c)}</a> <span class="srct">· ${m[k]}</span>${f?`<p>${esc(f)}</p>`:""}</li>`}).join("")}</ul></details>`}).join("")}</div>
    <p class="note">Not medical advice. If something here doesn't match what your doctor has told you, go with your doctor.</p>`);
+  document.querySelectorAll("#sheet .srcg").forEach(d=>{d.open=false;d.addEventListener("toggle",()=>{if(d.open)document.querySelectorAll("#sheet .srcg").forEach(o=>{if(o!==d)o.open=false})})});
+  noOrphans($("#sheet"));
   $("#closeSheet").focus();
 }
 
