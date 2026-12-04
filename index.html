@@ -436,7 +436,28 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 #launch .ld{text-align:center;margin-top:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink-2)}
 #launch svg{width:120px;height:auto;display:block;margin:0 auto 14px}
 /* onboarding */
-.ob{min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 44px);display:flex;flex-direction:column}
+.sensmini{background:var(--tint);padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.4}
+.sensmini .tri{color:var(--accent)}
+.pick2 .pick{grid-template-columns:1fr 1fr}
+.pick2 .pick button{font-size:13.5px;padding:9px 10px;min-height:52px}
+.ob .sensc{margin-top:8px;padding:10px 12px}
+.ob .sensc p{font-size:14px!important}
+.ozgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ozgrid button{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:2px;padding:10px 0;min-height:56px;display:grid;justify-items:center;gap:2px}
+.ozgrid b{font-size:17px;font-weight:900}.ozgrid small{font-size:11px;font-weight:700;color:inherit;opacity:.75}
+.ozgrid button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.ob .minichart svg{max-height:13vh;width:100%}
+@media (max-height:700px){.ob .pick2 .pick button{min-height:44px;padding:7px 10px}.ob .sensc .eyebrow{display:none}.ob .ob-foot .note{font-size:10.5px;margin-top:6px}.ob .pre{padding:10px 12px}.ob .sensq small{display:none}}
+/* onboarding: exactly one screen tall, Next pinned at the bottom, content sized to the screen */
+.ob{position:fixed;inset:0;z-index:5;max-width:430px;margin:0 auto;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 16px);background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+.ob .ob-body{min-height:0;overflow-y:auto;padding:min(18px,2vh) 0}
+.ob .ob-foot{flex:none}
+.ob .ob-body h1{font-size:clamp(32px,6vh,58px)}
+.ob.welcome .ob-body h1{font-size:clamp(44px,8.4vh,76px)}
+.ob .ob-body .lede{font-size:clamp(15px,2.05vh,18px)}
+.ob .ob-art svg{max-height:15.5vh}
+.ob .choice button{padding:min(14px,1.5vh) 14px}
+@media (max-height:780px){.ob .ob-body h1{margin:4px 0 8px}.ob .ob-art{margin:0 0 6px}.ob .cite{font-size:11px}}
 .ob-top{display:flex;align-items:center;gap:12px;height:40px}
 .bkta{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
 .bkta[hidden]{display:none}
@@ -471,7 +492,7 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .choice button small{font-weight:400;font-size:13px;color:var(--ink-2)}
 .choice button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .choice button[aria-pressed=true] small{color:#cfcfcb}
-.reveal-date{font-weight:900;font-stretch:62%;font-size:64px;line-height:.9;margin:4px 0 6px}
+.reveal-date{font-weight:900;font-stretch:62%;font-size:clamp(40px,7.2vh,64px);line-height:.9;margin:4px 0 6px}
 .reveal-date span{color:var(--accent)}
 .minichart svg{width:100%;height:auto;display:block}
 .seg2{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;margin:6px 0 4px}
@@ -1297,6 +1318,11 @@ function sensScore(a){
   return{level,slow:a.meds==="yes"||a.meds==="unsure",anx:a.anx==="yes"};
 }
 function sensCutoff(){const v=state.sens&&state.sens.level;return v==="high"?"10 am":"noon"}
+function sensResultMini(r){
+  if(!r)return `<p class="note">Answer both to see your result.</p>`;
+  const lbl={high:"Likely caffeine-sensitive",some:"Some signs of sensitivity",typical:"Typical sensitivity"}[r.level];
+  return `<div class="sensmini">${r.level!=="typical"?'<span class="tri" aria-hidden="true">▲</span> ':""}<b>${lbl}.</b> ${r.level==="typical"?"Finish coffee by noon.":`Finish coffee by ${r.level==="high"?"10 am":"noon"}, and your tips will lead with sleep and anxiety research.`} Details are in the menu any time.</div>`;
+}
 function sensResultHTML(r){
   if(!r)return `<p class="note">Answer all four to see your result.</p>`;
   const lbl={high:"Likely caffeine-sensitive",some:"Some signs of sensitivity",typical:"Typical sensitivity"}[r.level];
@@ -1326,8 +1352,8 @@ function sensCardHTML(){
     <details><summary>${more.length} more findings</summary><ul>${more.map(x=>`<li>${x}</li>`).join("")}</ul></details>
     <p class="note" style="margin:6px 0 0">Your taper speed stays the same: a gradual cut still means fewer withdrawal symptoms. Based on your screener answers, not a diagnosis.</p></div>`;
 }
-function sensQuestionsHTML(a){
-  return SENS_Q.map(q=>`<div class="sensq"><div class="q">${q.q}<small>${q.h}</small></div><div class="seg3" role="group" aria-label="${esc(q.q)}">${q.o.map(([v,l])=>`<button data-sq="${q.k}" data-sv="${v}" aria-pressed="${a[q.k]===v}">${l}</button>`).join("")}</div></div>`).join("");
+function sensQuestionsHTML(a,qs){
+  return (qs||SENS_Q).map(q=>`<div class="sensq"><div class="q">${q.q}<small>${q.h}</small></div><div class="seg3" role="group" aria-label="${esc(q.q)}">${q.o.map(([v,l])=>`<button data-sq="${q.k}" data-sv="${v}" aria-pressed="${a[q.k]===v}">${l}</button>`).join("")}</div></div>`).join("");
 }
 function wireSens(a,onChange){
   document.querySelectorAll("[data-sq]").forEach(b=>b.onclick=()=>{a[b.dataset.sq]=b.dataset.sv;onChange()});
@@ -1890,6 +1916,7 @@ const OB_INTRO=[
  {eye:"The science",h:"That morning boost? Mostly <em>withdrawal relief.</em>",p:"In a study of 379 people, regular coffee drinkers who had caffeine were no more alert than people who rarely drink it. Your first cup mostly undoes the overnight withdrawal from yesterday's.",s:["rogers2010"],art:"boost"},
  {eye:"Why gradual",h:"Cold turkey hurts. <em>Gradual doesn't have to.</em>",p:"About half of people who stop abruptly get headaches, and 13% have symptoms that disrupt their day. Avoiding those symptoms is a big reason people go back, and 88% of people seeking help had already made serious attempts to cut back, 2.7 on average. After a 5 week gradual taper, a Johns Hopkins trial found no significant rebound for up to a year.",s:["juliano2004","juliano2012","evatt2016"],art:"taper"},
  {eye:"How it works",h:"Just fill to <em>the line.</em>",p:"Each day you get a fill line for your own mug. It drops a little at a time. Once two cups would be half full, you switch to one full cup. Same coffee, fewer pours.",s:[],art:"line"},
+ {eye:"When cravings hit",h:"Log it. Then <em>ride it out.</em>",p:"When an urge hits, tap Craving in the bottom bar. Note what set it off in about 10 seconds, then surf it: 60 seconds of watching the urge rise and fall without acting on it. Your log shows your patterns, and every urge you ride out builds confidence for the next one.",s:["michie2009","bowen2009","marlatt1999"],art:"crave"},
  {eye:"It adapts",h:"Tell it how you feel. <em>It adjusts.</em>",p:"Rate headache, focus, mood and fatigue each day. Every week, a check-in holds, slows or keeps your plan going based on what you logged.",s:["cwsq2012"],art:"check"}
 ];
 const OB_STEPS=1+OB_INTRO.length+6+1; // welcome, intro, 4 plan questions, sensitivity, reasons, reveal
@@ -1947,6 +1974,16 @@ function obPv(){return ob.preview?`<div class="obpv"><span>Intro preview. Your p
 function wirePv(){const b=$("#obExit");if(b)b.onclick=endObPreview}
 function endObPreview(){ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};render();window.scrollTo(0,0)}
 function obArt(k){
+  if(k==="crave"){
+    return `<svg viewBox="0 0 300 150" aria-hidden="true" font-family="Archivo, sans-serif">
+      <line x1="20" x2="280" y1="118" y2="118" stroke="#dcdcd8"/>
+      <path d="M20 118 C 70 118, 85 34, 130 30 S 215 112, 280 116" fill="none" stroke="#e8480c" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="113" r="5" fill="#111"/><circle cx="130" cy="30" r="5" fill="#111"/><circle cx="268" cy="115" r="5" fill="#111"/>
+      <text x="40" y="138" font-size="11" font-weight="700" text-anchor="middle" fill="#111">log it</text>
+      <text x="140" y="24" font-size="11" font-weight="700" fill="#111">watch it peak</text>
+      <text x="268" y="138" font-size="11" font-weight="700" text-anchor="middle" fill="#111">it passes</text>
+    </svg>`;
+  }
   if(k==="boost"){
     return `<svg viewBox="0 0 300 150" aria-hidden="true" font-family="Archivo, sans-serif">
       <line x1="20" x2="280" y1="110" y2="110" stroke="#dcdcd8"/>
@@ -2018,11 +2055,11 @@ function renderOnboarding(){
   }else if(st===nI+1){
     const oz=[8,12,16,20];
     body=`<div class="eyebrow muted">Your mug · 1 of 6</div><h1>How big is your mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
-      <div class="choice">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}">${o} oz <small>${{8:"Small cup",12:"Standard mug",16:"Large mug",20:"Travel mug"}[o]}</small></button>`).join("")}</div>
-      <div class="inline" style="margin-top:10px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>
-      <div class="eyebrow muted" style="margin-top:22px">How will you measure each day?</div>
-      <div class="choice">${UNIT_OPTS.map(o=>`<button data-unitob="${o[0]}" aria-pressed="${(ob.unit||"pct")===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
-      <p class="note">You can switch any day from the home screen.</p>`;
+      <div class="ozgrid">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}"><b>${o} oz</b><small>${{8:"Small",12:"Standard",16:"Large",20:"Travel"}[o]}</small></button>`).join("")}</div>
+      <div class="inline" style="margin-top:8px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>
+      <div class="eyebrow muted" style="margin-top:16px">How will you measure each day?</div>
+      <div class="crchips">${UNIT_OPTS.map(o=>`<button class="crchip" data-unitob="${o[0]}" aria-pressed="${(ob.unit||"pct")===o[0]}">${{pct:"% of mug",ml:"ml",oz:"oz",cup:"cups"}[o[0]]}</button>`).join("")}</div>
+      <p class="note" style="margin-top:6px">${UNIT_OPTS.find(o=>o[0]===(ob.unit||"pct"))[2]}. You can switch any day.</p>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+2){
     body=`<div class="eyebrow muted">Your pour · 2 of 6</div><h1>How full do you usually pour it?</h1>
@@ -2045,15 +2082,18 @@ function renderOnboarding(){
       <div class="cite" style="margin-top:8px">Source: ${srcLinks(["mccusker2003"])}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+5){
-    body=`<div class="eyebrow muted">Your sensitivity · 5 of 6</div><h1 style="font-size:48px">How does caffeine hit you?</h1>
+    const pg2=ob.sensPage===1;
+    body=pg2?`<div class="eyebrow muted">Your sensitivity · 5 of 6 · part 2</div><h1 style="font-size:clamp(30px,5vh,44px)">Two more.</h1>
+      ${sensQuestionsHTML(ob.sens,SENS_Q.slice(2))}<div id="obSensRes">${sensResultMini(sensScore(ob.sens))}</div>`
+     :`<div class="eyebrow muted">Your sensitivity · 5 of 6</div><h1 style="font-size:clamp(30px,5.4vh,48px)">How does caffeine hit you?</h1>
       <p class="lede">People differ a lot, partly because of genes. Four quick questions tailor your tips. Your taper speed won't change.</p>
-      ${sensQuestionsHTML(ob.sens)}<div id="obSensRes">${sensResultHTML(sensScore(ob.sens))}</div>`;
-    foot=`<button class="primary" id="obNext">${sensScore(ob.sens)?"Next":"Skip"}</button>`;
+      ${sensQuestionsHTML(ob.sens,SENS_Q.slice(0,2))}`;
+    foot=pg2?`<button class="primary" id="obNext">${sensScore(ob.sens)?"Next":"Skip"}</button>`:`<button class="primary" id="obSensMore">Next</button>`;
   }else if(st===nI+6){
     ob.why=ob.why||[];
-    body=`<div class="eyebrow muted">Your reason · 6 of 6</div><h1 style="font-size:44px">What's your main reason?</h1>
-      <p class="lede">Pick the one that pulls hardest. Researchers found these six reasons people drink caffeine. Your daily tips will follow it.</p>
-      ${whyPickHTML(ob.why)}<div class="cite" style="margin-top:6px">Source: ${srcLinks(["mccq2018"])}</div>
+    body=`<div class="eyebrow muted">Your reason · 6 of 6</div><h1 style="font-size:clamp(28px,5vh,44px)">What's your main reason?</h1>
+      ${ob.why[0]?"":`<p class="lede">Pick the one that pulls hardest. Researchers found these six reasons people drink caffeine. Your daily tips will follow it.</p>`}
+      <div class="pick2">${whyPickHTML(ob.why)}</div><div class="cite" style="margin-top:6px">Source: ${srcLinks(["mccq2018"])}</div>
       ${ob.why[0]?reasonFindingHTML(ob.why[0]):""}`;
     foot=`<button class="primary" id="obNext">${ob.why.length?"Build my plan":"Skip and build my plan"}</button>`;
   }else{
@@ -2076,7 +2116,8 @@ function renderOnboarding(){
   $("#app").innerHTML=`<div class="ob">${obPv()}${top(skip)}<div class="ob-body">${body}</div><div class="ob-foot">${foot}</div></div>`;
   const go=n=>{ob.step=n;renderOnboarding();window.scrollTo(0,0)};
   wirePv();
-  $("#obBack").onclick=()=>go(Math.max(0,st-1));
+  $("#obBack").onclick=()=>{if(st===nI+5&&ob.sensPage===1){ob.sensPage=0;renderOnboarding();return}if(st===nI+6)ob.sensPage=1;go(Math.max(0,st-1))};
+  if($("#obSensMore"))$("#obSensMore").onclick=()=>{ob.sensPage=1;renderOnboarding()};
   if($("#obSkip"))$("#obSkip").onclick=()=>go(nI+1);
   document.querySelectorAll("[data-oz]").forEach(b=>b.onclick=()=>{su.mugOz=+b.dataset.oz;renderOnboarding()});
   if($("#obOz"))$("#obOz").onchange=e=>{const v=+e.target.value;if(v>=2&&v<=40){su.mugOz=v;renderOnboarding()}};
@@ -2088,7 +2129,7 @@ function renderOnboarding(){
   wireSens(ob.sens,()=>{const y=window.scrollY;renderOnboarding();window.scrollTo(0,y)});
   wireWhy(ob.why||[],()=>{const y=window.scrollY;renderOnboarding();window.scrollTo(0,y)});
   if($("#obToday")){$("#obToday").onclick=()=>{ob.startTomorrow=false;renderOnboarding()};$("#obTom").onclick=()=>{ob.startTomorrow=true;renderOnboarding()}}
-  $("#obNext").onclick=()=>{
+  if($("#obNext"))$("#obNext").onclick=()=>{
     if(st<OB_STEPS-1){go(st+1);return}
     if(ob.preview){endObPreview();return}
     const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
