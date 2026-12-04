@@ -760,9 +760,12 @@ function segs(su){
   const T0=taperWeeks(baseMg(su))*7,r0=su.fill/T0;
   return [{day:0,fill:su.fill-r0,rate:r0}].concat((state.adj||[]).slice().sort((a,b)=>a.day-b.day));
 }
+const isCut=su=>!!(su&&su.goal&&su.goal.type==="cut"&&su.goal.mg>0);
+function goalRaw(su){return isCut(su)?Math.min(su.fill,su.goal.mg/(su.mugs*su.mugOz*(su.mg8/8))*100):0}
+const endLabel=su=>isCut(su)?"At your level":"Coffee free";
 function rawFill(su,d){
   const S=segs(su);let g=S[0];for(const x of S)if(x.day<=d)g=x;
-  return Math.max(0,Math.min(su.fill,g.fill-g.rate*(d-g.day)));
+  return Math.max(goalRaw(su),Math.min(su.fill,g.fill-g.rate*(d-g.day)));
 }
 function rateAt(su,d){
   const S=segs(su);let r=S[0].rate;for(const x of S)if(x.day<=d&&x.rate>0)r=x.rate;return r;
@@ -772,7 +775,8 @@ let _pc={k:null,v:null};
 function phases(su){
   const k=JSON.stringify([su,state.adj]);if(_pc.k===k)return _pc.v;
   const S=segs(su),L=S[S.length-1];let d=0;
-  while(d<730&&!(d>=L.day&&cupsFor(su,rawFill(su,d)).cups===0))d++;
+  const gr=goalRaw(su);
+  while(d<730&&!(d>=L.day&&(isCut(su)?rawFill(su,d)<=gr+1e-6:cupsFor(su,rawFill(su,d)).cups===0)))d++;
   const v={T:d,total:d};_pc={k,v};return v;
 }
 const r5=v=>Math.max(0,Math.round(v/5)*5);
@@ -831,7 +835,7 @@ function planFor(su,d){
   if(d<0){fill=su.fill;phase="Before"}
   let cups=su.mugs;
   if(d>=0&&d<P.T){const c=cupsFor(su,rawFill(su,d));fill=c.fill;cups=c.cups;phase=fill>0?"Week "+(Math.floor(d/7)+1):"Last day"}
-  else if(d>=P.T){fill=0;cups=0;phase="Free"}
+  else if(d>=P.T){if(isCut(su)){const c=cupsFor(su,goalRaw(su));fill=c.fill;cups=c.cups;phase="Your level"}else{fill=0;cups=0;phase="Free"}}
   return{fill,mugs:fill>0?cups:0,phase,mg:fill>0?mgOf(su,fill,cups):0};
 }
 
@@ -918,7 +922,8 @@ function renderSetup(){
   if($("#cancelSetup"))$("#cancelSetup").onclick=()=>{setupDraft=null;render()};
   $("#build").onclick=()=>{
     const start=(!state.setup||su.restart)?todayIso():state.setup.start;
-    state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};
+    const keepGoal=state.setup&&state.setup.goal;
+    state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};if(keepGoal&&keepGoal.mg<baseMg(state.setup))state.setup.goal=keepGoal;
     if(su.restart)state.logs={};
     state.adj=[];state.checkins={};
     setupDraft=null;viewDate=todayIso();draft=null;save();render();window.scrollTo(0,0);
@@ -950,7 +955,7 @@ function render(){
   const bar=wk.map(([n,len])=>{const done=Math.max(0,Math.min(len,todayIdx+1-acc));acc+=len;return`<div style="flex:${len}"><i style="width:${done/len*100}%"></i><b>${n}</b></div>`}).join("");
   const wDone=Math.floor(todayIdx/7);
   const dueW=(wDone>=1&&todayIdx<P.total+7&&!(state.checkins||{})[wDone-1])?wDone-1:null;
-  const dayLabel=todayIdx>=P.total?"Done":todayIdx+1;
+  const dayLabel=todayIdx>=P.total?(isCut(su)?"✓":"Done"):todayIdx+1;
   const phaseNow=planFor(su,todayIdx).phase;
   const nowFill=planFor(su,todayIdx).fill;
   const pNow=planFor(su,todayIdx);
@@ -977,7 +982,7 @@ function render(){
     const ci=(state.checkins||{})[w];
     return["Week "+(w+1),(a===b?`Hold at ${a}.`:`From ${a} down to ${b}.`)+` About ${Math.round(planFor(su,w*7).mg)} to ${Math.round(planFor(su,e).mg)} mg a day.`+(ci?` <b style="color:var(--ink)">Check-in: ${esc(ci.title)}${ci.applied?"":" (kept plan)"}.</b>`:""),"Week "+(w+1)];
   });
-  pl.push(["Coffee free",`From ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Keep the mug for herbal tea or hot water.`,"Free"]);
+  pl.push(isCut(su)?["Your level",`From ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Hold at about ${su.goal.mg} mg a day. Want to go further? Change your goal in the menu.`,"Free"]:["Coffee free",`From ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Keep the mug for herbal tea or hot water.`,"Free"]);
 
   const viewLog=state.logs[viewDate];
   const todayMg=state.logs[t]||bgMg(t)?(state.logs[t]?mgOf(su,logFill(state.logs[t]),state.logs[t].mugs):0)+bgMg(t):null;
@@ -990,7 +995,7 @@ function render(){
     body=`
   <div class="hero">
     <div class="bigday num">${dayLabel}</div>
-    <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?"Plan complete":"Day of "+P.total}</div><div class="phase">${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</div></div>
+    <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?(isCut(su)?"At your level":"Plan complete"):"Day of "+P.total}</div><div class="phase">${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</div></div>
   </div>
   ${viewDate===t?bgDayHTML(t):""}
   ${dueW!=null?`<button class="dueline" id="ciBtn"><span><b>Week ${dueW+1} done.</b> Check in to tune next week.</span><span aria-hidden="true">›</span></button>`:""}
@@ -1012,7 +1017,8 @@ function render(){
     ${viewLog?`<p class="feelrow"><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt · edit":"How do you feel today? ›"}</button></p>`:""}
     </div>
   </section>
-  ${viewDate===t?tmrw:""}`;
+  ${viewDate===t?tmrw:""}
+  ${viewDate===t?keepGoingHTML(su,todayIdx,P):""}`;
   }else if(tab==="progress"){
     body=`
   <h1 class="tabh">Progress</h1>
@@ -1086,6 +1092,8 @@ function render(){
     $("#dPlus").onclick=()=>{draft.mugs=Math.min(10,draft.mugs+.5);upd()};
     $("#logBtn").onclick=()=>{const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
     on("#feelBtn",()=>openFeel(viewDate));
+    on("#kgYes",()=>{switchToQuit();draft=null;render()});
+    on("#kgNo",()=>{state.zeroAskUntil=addDays(todayIso(),7);save();render()});
   }
   if(tab==="progress")drawChart(su,P,todayIdx);
 }
@@ -1127,7 +1135,7 @@ function drawChart(su,P,todayIdx){
   const x=d=>ml+d/(N-1)*(W-ml-mr), y=v=>mt+(1-v/yMax)*(H-mt-mb);
   const ticks=[0,yMax/2,yMax];
   const grid=ticks.map(v=>`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#dcdcd8" stroke-width="1"/><text x="${ml-6}" y="${y(v)+3.5}" text-anchor="end" font-size="10" fill="#5a5a5a">${Math.round(v)}</text>`).join("");
-  const bounds=[...Array(Math.ceil(P.total/7)).keys()].map(w=>[w*7,Math.ceil(P.total/7)>7?String(w+1):"Wk "+(w+1)]).concat([[P.total,"Free"]]);
+  const bounds=[...Array(Math.ceil(P.total/7)).keys()].map(w=>[w*7,Math.ceil(P.total/7)>7?String(w+1):"Wk "+(w+1)]).concat([[P.total,isCut(su)?"Level":"Free"]]);
   const phaseMarks=bounds.map(([d,n],i)=>i?`<line x1="${x(d)-.5}" x2="${x(d)-.5}" y1="${mt-12}" y2="${H-mb}" stroke="#111" stroke-width="1"/>`:"").join("")+bounds.map(([d,n],i)=>`<text paint-order="stroke" stroke="#fff" stroke-width="4" x="${i?Math.min(x(d)+4,W-34):x(d)}" y="${mt-4}" font-size="10" font-weight="700" letter-spacing=".06em" fill="#111">${n.toUpperCase()}</text>`).join("");
   const planPath=plan.map((v,d)=>(d?"L":"M")+x(d).toFixed(1)+" "+y(v).toFixed(1)).join("");
   const logPath=logs.map((l,i)=>(i?"L":"M")+x(l.d).toFixed(1)+" "+y(l.mg).toFixed(1)).join("");
@@ -1186,7 +1194,10 @@ function tomorrowHTML(su,P,ti,log){
   const sx=log.sx||{},rough=SX.filter(q=>(sx[q.k]??0)>=2).map(q=>q.n.toLowerCase());
   const J="("+srcLinks(["juliano2004"])+")";
   let head,body;
-  if(ti>=P.total){
+  if(ti>=P.total&&isCut(su)){
+    head="You're at your level.";
+    body=`Hold at about ${su.goal.mg} mg a day. Any daily caffeine keeps some dependence, so if you ever want to go further, switch your goal to quit in the menu.`;
+  }else if(ti>=P.total){
     head="You're coffee free.";
     body=`Any lingering symptoms from your last cup clear within 2 to 9 days of stopping ${J}. Keep the mug for tea.`;
   }else if(p1.fill===0){
@@ -1250,7 +1261,7 @@ function openInfoSheet(title,eyebrow,html){
 function menuSummary(){
   const su=state.setup,P=phases(su),t=todayIso(),d=Math.max(0,diff(su.start,t)),end=addDays(su.start,P.total);
   const m=state.why&&state.why[0]?MOTIVES.find(x=>x.k===state.why[0]):null,sv=state.sens&&state.sens.level!=="typical";
-  return `<div class="msum"><div class="big num">${d>=P.total?"✓":d+1}</div><div><div class="eyebrow muted">${d>=P.total?"Coffee free":"Day of "+P.total+" · coffee free "+fmt(end,{month:"short",day:"numeric"})}</div>
+  return `<div class="msum"><div class="big num">${d>=P.total?"✓":d+1}</div><div><div class="eyebrow muted">${d>=P.total?endLabel(su):"Day of "+P.total+" · "+endLabel(su).toLowerCase()+" "+fmt(end,{month:"short",day:"numeric"})}</div>
    <p>${m?"Main reason: "+esc(m.n.toLowerCase()):"No main reason picked"}${sv?`<br><span class="tri" aria-hidden="true">▲</span> ${state.sens.level==="high"?"Likely":"Somewhat"} caffeine sensitive`:""}</p></div></div>`;
 }
 const MENU_ICON='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -1264,8 +1275,10 @@ function openMenu(){
     <li><button data-m="why">Your main reason <small>${state.why&&state.why[0]?MOTIVES.find(m=>m.k===state.why[0]).n:"Pick one"}</small></button></li>
     <li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"Likely",some:"Some signs",typical:"Typical"}[state.sens.level]:"Take the screener"}</small></button></li>
     <li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?state.plans.length+" saved":"None yet"}</small></button></li>
+    <li><button data-m="cravings">Your craving log <small>${(state.cravings||[]).length?(state.cravings.length)+" logged":"Nothing yet"}</small></button></li>
    </ul>
    <div class="msec">Your plan</div><ul class="menu">
+    <li><button data-m="goal">Your goal <small>${isCut(state.setup)?"Cut back to "+state.setup.goal.mg+" mg":"Quit"}</small></button></li>
     <li><button data-m="edit">Edit plan <small>${state.setup.mugOz} oz mug · ${state.setup.mugs} ${state.setup.mugs===1?"cup":"cups"}</small></button></li>
     <li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1].replace(" of my mug","")}</small></button></li>
     <li><button data-m="fridge">Print a fridge chart <small>Letter size</small></button></li>
@@ -1289,6 +1302,8 @@ function openMenu(){
     else if(m==="fridge"){closeSheet();openFridge()}
     else if(m==="sens")openSensSheet();
     else if(m==="why")openWhySheet();
+    else if(m==="cravings")openCravings();
+    else if(m==="goal")openGoalSheet();
     else if(m==="unit")openUnitSheet();
     else if(m==="sound")openSoundSheet();
     else if(m==="plans")openPlans();
@@ -1495,7 +1510,7 @@ function surfScale(sel,key){return `<div class="sxscale" role="radiogroup" aria-
 function surfClose(){cancelAnimationFrame(SRF.raf);const el=$("#surfx");if(el){el.classList.remove("open");el.innerHTML=""}document.body.classList.remove("surfing");if(SRF.lastFocus&&SRF.lastFocus.focus)SRF.lastFocus.focus()}
 function openSurf(origin){
   if($("#sheet").classList.contains("open"))closeSheet();
-  SRF={origin:origin||null,before:null,after:null,raf:0,idx:-1,lastFocus:document.activeElement};
+  SRF={origin:origin||null,before:null,after:null,raf:0,idx:-1,lastFocus:document.activeElement,cravingId:null,logOnly:false,tmp:null};
   surfEl().classList.add("open");document.body.classList.add("surfing");
   surfShow(state.surfIntro?"start":"intro");
 }
@@ -1518,37 +1533,60 @@ function surfShow(step){
     h=`<div class="sxtop"><span class="eyebrow muted">Surf the urge</span>${x}</div>
      <h1 id="surfTitle" class="sxh" style="margin-top:28px">How strong is the urge right now?</h1>
      ${surfScale(SRF.before,"before")}
-     <p class="sxlede">Sixty seconds, four short steps. Stay where you are. You don't have to make the urge go away, just watch it.</p>
+     <p class="sxlede">Tap a number to start. Sixty seconds, four short steps. You don't have to make the urge go away, just watch it.</p>
      <p style="margin:10px 0 0"><button class="linkbtn u" id="sxHow">How urge surfing works ›</button></p>
-     <button class="primary sxgo" id="sxNext" ${SRF.before?"":"disabled"}>${SRF.before?"Start":"Rate it to start"}</button>`;
+     <p class="sxsmall" style="margin-top:auto"><button class="linkbtn u" id="sxJust">Just log it, don't surf</button></p>`;
   }else if(step==="wave"){
     h=`<div class="sxtop"><span class="eyebrow muted" id="sxHead" aria-live="off">Step 1 of 4 · 0:00</span>${x}</div>
      <div class="sxbar" aria-hidden="true"><i id="sxBar"></i></div>
      <svg viewBox="0 0 354 220" class="sxwave" role="img" aria-label="A wave rising and falling over 60 seconds"><path d="${surfPath(1)}" fill="none" stroke="var(--rule)" stroke-width="3"/><path id="sxDone" d="M0 200" fill="none" stroke="var(--ink)" stroke-width="3"/><circle id="sxDot" cx="0" cy="200" r="9" fill="var(--ink)"/></svg>
      <p class="sxcap" id="sxCap" aria-live="polite"></p>
      <p class="sxsmall" style="margin-top:auto"><button class="linkbtn u" id="sxSkip">Skip to the end</button></p>`;
-  }else{
+  }else if(step==="done"){
     const n=surfWeek().length;
     h=`<div class="sxtop"><span class="eyebrow muted">Done · surf #${n} this week</span>${x}</div>
      <h1 id="surfTitle" class="sxh" style="margin-top:10px">The wave passed.</h1>
      <p class="sxq">How strong is it now?</p>
      ${surfScale(SRF.after,"after")}
-     <div class="sxchart">${surfChart(SRF.before,SRF.after)}<div class="sxsmall" style="text-align:left;margin-top:2px">Urge strength, your two ratings. The line between them is the shape of a wave, not a measurement.</div></div>
+     <div class="sxchart">${surfChart(SRF.before,SRF.after)}</div>
      <p class="sxlede" style="margin-top:8px">Urges rise and fall whether or not you act. You just proved it.</p>
-     <button class="primary sxgo" id="sxGood">I'm good</button>
-     <button class="secondary" id="sxAgain" style="margin-top:10px;width:100%">Surf again</button>
-     ${SRF.origin?`<p style="text-align:center;margin:10px 0 0"><button class="linkbtn u" id="sxBack">‹ Back to ${esc(SRF.origin.label)}</button></p>`:""}`;
+     <button class="primary sxgo" id="sxDet">Next: what set it off?</button>
+     <button class="secondary" id="sxAgain" style="margin-top:10px;width:100%">Surf again</button>`;
+  }else if(step==="details"){
+    const c=(state.cravings||[]).find(x=>x.id===SRF.cravingId)||{trig:[],where:null};
+    const T=SRF.logOnly?(SRF.tmp=SRF.tmp||{str:null,trig:[],where:null}):c;
+    const chip=(v,on,k)=>`<button class="crchip" aria-pressed="${on}" data-${k}="${esc(v)}">${esc(v)}</button>`;
+    h=`<div class="sxtop"><span class="eyebrow muted">${SRF.logOnly?"Log a craving":"Almost done"}</span>${x}</div>
+     <h1 id="surfTitle" class="sxh" style="margin-top:10px">${SRF.logOnly?"Log it.":"What set it off?"}</h1>
+     <p class="crwhy">Noting what set it off shows you your patterns, so you can plan for them. <span class="cite">(<a href="${SRC.michie2009.u}" target="_blank" rel="noopener">Michie 2009</a>)</span></p>
+     ${SRF.logOnly?`<p class="sxq" style="margin-top:14px">How strong?</p><div class="sxscale cr10" role="radiogroup" aria-label="Craving strength, 1 to 10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button role="radio" aria-checked="${T.str===n}" data-cs="${n}">${n}</button>`).join("")}</div>`:""}
+     <p class="sxq" style="margin-top:14px">${SRF.logOnly?"What set it off?":"Pick any"} <span class="crhint">${SRF.logOnly?"pick any":""}</span></p>
+     <div class="crchips">${TRIGS.map(t=>chip(t,(T.trig||[]).includes(t),"ct")).join("")}</div>
+     <p class="sxq" style="margin-top:16px">Where?</p>
+     <div class="crchips">${WHERES.map(w=>chip(w,T.where===w,"cw")).join("")}</div>
+     <button class="primary sxgo" id="sxGood" ${SRF.logOnly&&!T.str?"disabled":""}>${SRF.logOnly?(T.str?"Save":"Rate it to save"):"I'm good"}</button>
+     ${SRF.origin?`<p style="text-align:center;margin:10px 0 0"><button class="linkbtn u" id="sxBack">‹ Back to ${esc(SRF.origin.label)}</button></p>`:""}
+     <p class="sxsmall">Logging is information, not a score.</p>`;
   }
   el.innerHTML=`<div class="sxin">${h}</div>`;el.scrollTop=0;
   $("#sxClose").onclick=surfClose;
-  el.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{const v=+b.dataset.sv;if(b.dataset.sk==="before"){SRF.before=v;surfShow("start")}else{SRF.after=v;const last=(state.surfs||[])[state.surfs.length-1];if(last&&last.id===SRF.id){last.after=v;const c=(state.cravings||[]).find(x=>x.id===last.cravingId);if(c)c.after=v;save()}surfShow("done")}});
+  el.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{const v=+b.dataset.sv;if(b.dataset.sk==="before"){SRF.before=v;b.setAttribute("aria-checked","true");setTimeout(()=>surfShow("wave"),180)}else{SRF.after=v;const last=(state.surfs||[])[state.surfs.length-1];if(last&&last.id===SRF.id){last.after=v;const c=(state.cravings||[]).find(x=>x.id===last.cravingId);if(c)c.after=v;save()}surfShow("done")}});
   if(step==="intro")$("#sxNext").onclick=()=>{state.surfIntro=true;save();surfShow(SRF.before?"wave":"start")};
-  if(step==="start"){$("#sxHow").onclick=()=>surfShow("intro");$("#sxNext").onclick=()=>{if(SRF.before)surfShow("wave")}}
+  if(step==="start"){$("#sxHow").onclick=()=>surfShow("intro");$("#sxJust").onclick=()=>{SRF.logOnly=true;surfShow("details")}}
   if(step==="wave")surfRun();
   if(step==="done"){
-    $("#sxGood").onclick=()=>{surfClose();tab="today";render();window.scrollTo(0,0)};
-    $("#sxAgain").onclick=()=>{SRF.before=null;SRF.after=null;surfShow("start")};
-    if($("#sxBack"))$("#sxBack").onclick=()=>{const o=SRF.origin;surfClose();o.back()};
+    $("#sxDet").onclick=()=>surfShow("details");
+    $("#sxAgain").onclick=()=>{SRF.before=null;SRF.after=null;SRF.cravingId=null;surfShow("start")};
+  }
+  if(step==="details"){
+    const c=(state.cravings||[]).find(x=>x.id===SRF.cravingId),T=SRF.logOnly?SRF.tmp:c;
+    const keep=()=>{const y=el.scrollTop;surfShow("details");el.scrollTop=y};
+    el.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{T.str=+b.dataset.cs;keep()});
+    el.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>{T.trig=T.trig||[];const t=b.dataset.ct,i=T.trig.indexOf(t);if(i>=0)T.trig.splice(i,1);else T.trig.push(t);if(!SRF.logOnly)save();keep()});
+    el.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>{T.where=T.where===b.dataset.cw?null:b.dataset.cw;if(!SRF.logOnly)save();keep()});
+    const finish=()=>{if(SRF.logOnly){if(!T.str)return;state.cravings=[...(state.cravings||[]),{id:Date.now(),ts:new Date().toISOString(),date:todayIso(),str:T.str,trig:[...(T.trig||[])],where:T.where,surfed:false}];save()}};
+    $("#sxGood").onclick=()=>{finish();if(SRF.logOnly&&!T.str)return;const lo=SRF.logOnly;surfClose();if(lo){if(tab==="progress")render();openCravings()}else{tab="today";render();window.scrollTo(0,0)}};
+    if($("#sxBack"))$("#sxBack").onclick=()=>{finish();const o=SRF.origin;surfClose();o.back()};
   }
   const f=el.querySelector("h1,#sxCap");if(f){f.setAttribute("tabindex","-1");f.focus({preventScroll:true})}
 }
@@ -1576,14 +1614,17 @@ function surfRun(){
   SRF.raf=requestAnimationFrame(tick);
 }
 function surfChart(b,a){
-  const Y=v=>140-v*12,y0=Y(b||0);
-  let g=`<svg viewBox="0 0 354 170" role="img" aria-label="${a?`Urge went from ${b} at the start to ${a} now`:`Urge was ${b} at the start`}">
-   <line x1="0" y1="20" x2="354" y2="20" stroke="#eeeeea"/><line x1="0" y1="80" x2="354" y2="80" stroke="#eeeeea"/><line x1="0" y1="140" x2="354" y2="140" stroke="var(--ink)"/>
-   <text x="0" y="16" font-size="10" fill="var(--ink-2)">10</text><text x="0" y="76" font-size="10" fill="var(--ink-2)">5</text>
-   <text x="0" y="160" font-size="10" fill="var(--ink-2)">Start</text><text x="354" y="160" font-size="10" fill="var(--ink-2)" text-anchor="end">Now</text>
-   <circle cx="40" cy="${y0}" r="7" fill="var(--ink)"/><text x="40" y="${y0-14}" font-size="30" font-weight="900" text-anchor="middle" fill="var(--ink)">${b}</text>`;
-  if(a){const y1=Y(a),pk=Math.min(y0,y1)-22;g+=`<path d="M40 ${y0} C 110 ${y0}, 120 ${pk}, 170 ${pk} S 250 ${y1}, 314 ${y1}" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="314" cy="${y1}" r="7" fill="var(--ink)"/><text x="314" y="${y1-14}" font-size="30" font-weight="900" text-anchor="middle" fill="var(--ink)">${a}</text>`}
-  else g+=`<text x="314" y="100" font-size="13" text-anchor="middle" fill="var(--ink-2)">Rate it above</text>`;
+  /* plot area x 44..300, y 18..128 for 0..10; direct labels sit beside the dots, inside the frame */
+  const X0=88,X1=282,Y=v=>128-v*11,y0=Y(b),ink="var(--ink)",mut="var(--ink-2)";
+  let g=`<svg viewBox="0 0 354 168" role="img" aria-label="${a?`Urge went from ${b} at the start to ${a} now`:`Urge was ${b} at the start`}">
+   ${[0,5,10].map(v=>`<line x1="34" x2="320" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?ink:"var(--rule)"}" stroke-width="${v===0?1.2:1}"/><text x="26" y="${Y(v)+3.5}" font-size="10" fill="${mut}" text-anchor="end">${v}</text>`).join("")}
+   <text x="${X0}" y="146" font-size="11" fill="${mut}" text-anchor="middle">Start</text><text x="${X1}" y="146" font-size="11" fill="${mut}" text-anchor="middle">${a?(b-a>0?"Now · down "+(b-a):b-a<0?"Now · up "+(a-b):"Now · same"):"Now"}</text>
+   <text x="0" y="164" font-size="10" fill="${mut}">Urge strength, 0 to 10. The line is the shape of a wave, not a measurement.</text>
+   <circle cx="${X0}" cy="${y0}" r="6" fill="${ink}"/><text x="${X0-11}" y="${y0+7}" font-size="20" font-weight="900" stroke="var(--paper)" stroke-width="5" paint-order="stroke" text-anchor="end" fill="${ink}">${b}</text>`;
+  if(a){const y1=Y(a),pk=Math.max(Y(10),Math.min(y0,y1)-18),mid=(X0+X1)/2;
+    g+=`<path d="M${X0} ${y0} C ${X0+40} ${y0}, ${mid-40} ${pk}, ${mid} ${pk} S ${X1-40} ${y1}, ${X1} ${y1}" fill="none" stroke="${ink}" stroke-width="2.5"/><circle cx="${X1}" cy="${y1}" r="6" fill="${ink}"/><text x="${X1+11}" y="${y1+7}" font-size="20" font-weight="900" stroke="var(--paper)" stroke-width="5" paint-order="stroke" fill="${ink}">${a}</text>`;
+}
+  else g+=`<text x="${X1}" y="84" font-size="12" text-anchor="middle" fill="${mut}">Rate it above</text>`;
   return g+`</svg>`;
 }
 function surfStatHTML(){
@@ -1672,8 +1713,8 @@ let toastT;function toast(msg){const el=$("#toast");if(!el)return;el.innerHTML=`
 function logEvent(su,P,d,plan,fill,first){
   const prev=planFor(su,d-1);let ms=null;
   if(first){
-    if(d===P.total)ms="Your first coffee-free day.";
-    else if(d===P.total+6)ms="A full week coffee free.";
+    if(d===P.total)ms=isCut(su)?"You reached your level.":"Your first coffee-free day.";
+    else if(d===P.total+6)ms=isCut(su)?"A full week at your level.":"A full week coffee free.";
     else if(d>0&&prev.mugs>plan.mugs&&plan.fill>0)ms=plan.mugs===1?"One cup now. Same coffee, fewer pours.":`${plan.mugs} cups now. Fewer pours.`;
     else if(d===Math.floor(P.total/2))ms="Halfway there.";
   }
@@ -1783,38 +1824,7 @@ const TRIGS=["Tired","Stress","Smell or sight","Time of day","Bored","With other
 const WHERES=["Home","Work","Out","Traveling"];
 const TRIG_IF={"Tired":"I slept badly","Stress":"I feel stressed or anxious","Smell or sight":"I smell coffee or pass a café","Time of day":"it's mid-afternoon and I'm dragging","Bored":"I'm bored","With others":"I'm with people having coffee","Low mood":"I feel low"};
 let CR={str:null,trig:[],where:null};
-function openCraving(){
-  if($("#sheet").classList.contains("open"))closeSheet();
-  CR={str:null,trig:[],where:null};
-  SRF={origin:null,before:null,after:null,raf:0,idx:-1,lastFocus:document.activeElement,cravingId:null};
-  surfEl().classList.add("open");document.body.classList.add("surfing");
-  crDraw();
-}
-function crDraw(){
-  const el=surfEl(),now=new Date(),tm=now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).toLowerCase();
-  const chip=(v,on,k)=>`<button class="crchip" aria-pressed="${on}" data-${k}="${esc(v)}">${esc(v)}</button>`;
-  el.innerHTML=`<div class="sxin">
-   <div class="sxtop"><span class="eyebrow muted">Craving · ${tm}</span><button class="sxx" id="sxClose" aria-label="Close">×</button></div>
-   <h1 id="surfTitle" class="sxh" tabindex="-1">Log it. Then ride it.</h1>
-   <p class="crwhy">Noting what set it off shows you your patterns, so you can plan for them. Logging works best paired with an action, like riding the urge out. <span class="cite">(<a href="${SRC.michie2009.u}" target="_blank" rel="noopener">Michie 2009</a>; <a href="${SRC.ema2015.u}" target="_blank" rel="noopener">smoking trial 2015</a>)</span></p>
-   <p class="sxq" style="margin-top:14px">How strong?</p>
-   <div class="sxscale cr10" role="radiogroup" aria-label="Craving strength, 1 to 10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button role="radio" aria-checked="${CR.str===n}" data-cs="${n}">${n}</button>`).join("")}</div>
-   <div class="sxends"><span>Barely there</span><span>Overwhelming</span></div>
-   <p class="sxq" style="margin-top:18px">What set it off? <span class="crhint">pick any</span></p>
-   <div class="crchips">${TRIGS.map(t=>chip(t,CR.trig.includes(t),"ct")).join("")}</div>
-   <p class="sxq" style="margin-top:18px">Where?</p>
-   <div class="crchips">${WHERES.map(w=>chip(w,CR.where===w,"cw")).join("")}</div>
-   <button class="primary sxgo" id="crSurf" ${CR.str?"":"disabled"}>${CR.str?"Log and surf it, 60 seconds":"Rate it to log"}</button>
-   <button class="secondary" id="crJust" style="margin-top:10px;width:100%" ${CR.str?"":"disabled"}>Just log it</button>
-   <p class="sxsmall">Logging is information, not a score.</p></div>`;
-  $("#sxClose").onclick=surfClose;
-  el.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{CR.str=+b.dataset.cs;const y=el.scrollTop;crDraw();el.scrollTop=y});
-  el.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>{const t=b.dataset.ct,i=CR.trig.indexOf(t);if(i>=0)CR.trig.splice(i,1);else CR.trig.push(t);const y=el.scrollTop;crDraw();el.scrollTop=y});
-  el.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>{const w=b.dataset.cw;CR.where=CR.where===w?null:w;const y=el.scrollTop;crDraw();el.scrollTop=y});
-  const saveCr=()=>{const id=Date.now();state.cravings=[...(state.cravings||[]),{id,ts:new Date().toISOString(),date:todayIso(),str:CR.str,trig:[...CR.trig],where:CR.where,surfed:false}];save();return id};
-  $("#crSurf").onclick=()=>{if(!CR.str)return;SRF.cravingId=saveCr();SRF.before=CR.str;surfShow(state.surfIntro?"wave":"intro")};
-  $("#crJust").onclick=()=>{if(!CR.str)return;saveCr();surfClose();if(tab==="progress")render();openCravings()};
-}
+function openCraving(){openSurf(null)}
 function crRecent(days){const t=todayIso();return (state.cravings||[]).filter(c=>diff(c.date,t)<days)}
 function cravingStatHTML(){
   const w=crRecent(7);
@@ -1910,6 +1920,46 @@ function openResearch(){
   $("#closeSheet").focus();
 }
 
+
+/* ---------- Goal: quit (default) or cut back to a level ---------- */
+function goalTargets(su){
+  const base=baseMg(su),one=Math.round(mgOf(su,su.fill,1)/5)*5,out=[];
+  [[one,`1 cup a day · about ${one} mg`],[200,"200 mg a day"],[100,"100 mg a day"]].forEach(t=>{if(t[0]<base*.85&&t[0]>=50&&!out.some(o=>Math.abs(o[0]-t[0])<15))out.push(t)});
+  return out;
+}
+function goalPickHTML(g,T,flag){
+  return `<div class="choice">
+    <button data-goal="quit" aria-pressed="${g.type!=="cut"}">Quit completely <small>Ends daily withdrawal for good</small></button>
+    <button data-goal="cut" aria-pressed="${g.type==="cut"}" ${T.length?"":"disabled"}>Cut back <small>${T.length?"Stop at a level you choose":"You're already low"}</small></button></div>
+   ${g.type==="cut"&&T.length?`<div class="crchips" style="margin-top:10px">${T.map(t=>`<button class="crchip" data-gmg="${t[0]}" aria-pressed="${g.mg===t[0]}">${t[1]}</button>`).join("")}</div>`:""}
+   ${flag?`<div class="sensmini"><span class="tri" aria-hidden="true">▲</span> <b>Your answers suggest caffeine hits you harder.</b> Quitting, or 100 mg at most, is likely to help your sleep and anxiety most.</div>`:""}
+   ${g.type==="cut"?`<p class="note" style="margin-top:10px">Honest trade-off: any daily caffeine keeps some dependence. Even 100 mg a day caused withdrawal when it stopped. The FDA says up to 400 mg a day isn't generally linked to harm for most adults. <span class="cite">(${srcLinks(["evans1999","fdacaf"])})</span></p>`:`<p class="note" style="margin-top:10px">You can switch to cutting back, or back again, any time from the menu.</p>`}`;
+}
+function wireGoal(g,onChange){
+  if(!g)return;
+  document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{g.type=b.dataset.goal;if(g.type==="cut"&&!g.mg)g.mg=0;onChange()});
+  document.querySelectorAll("[data-gmg]").forEach(b=>b.onclick=()=>{g.mg=+b.dataset.gmg;onChange()});
+}
+function switchToQuit(){
+  const su=state.setup,P=phases(su),ti=diff(su.start,todayIso());
+  if(isCut(su)&&ti>=P.total){const gr=goalRaw(su),r0=su.fill/(taperWeeks(baseMg(su))*7);su.goal={type:"quit"};state.adj=[...(state.adj||[]),{day:ti,fill:gr,rate:r0}]}
+  else su.goal={type:"quit"};
+  _pc={k:null};save();
+}
+function openGoalSheet(){
+  const su=state.setup,g=su.goal?{...su.goal}:{type:"quit"},T=goalTargets(su),flag=state.sens&&state.sens.level!=="typical";
+  if(g.type==="cut"&&!T.some(t=>t[0]===g.mg))g.mg=T.length?T[0][0]:0;
+  const draw=()=>{sheetOpen(`<div class="eyebrow muted">Your plan</div><h2 id="sheetTitle">Your goal</h2>${goalPickHTML(g,T,flag)}<button class="primary" id="goalSave" style="margin-top:12px">Save</button>`);
+    wireGoal(g,()=>{if(g.type==="cut"&&!T.some(t=>t[0]===g.mg))g.mg=T.length?(flag&&T.some(t=>t[0]===100)?100:T[0][0]):0;draw()});
+    $("#goalSave").onclick=()=>{if(g.type==="quit")switchToQuit();else{su.goal={type:"cut",mg:g.mg};_pc={k:null};save()}closeSheet();draft=null;render()};};
+  draw();$("#closeSheet").focus();
+}
+function keepGoingHTML(su,ti,P){
+  if(!isCut(su)||ti<P.total)return "";
+  if(state.zeroAskUntil&&state.zeroAskUntil>todayIso())return "";
+  return `<div class="foryou"><div class="eyebrow muted">You reached your level</div><b>Want to keep going to zero?</b><p>You're holding at about ${su.goal.mg} mg a day. The same gentle taper can take you the rest of the way.</p><div class="row"><button class="linkbtn u" id="kgYes">Keep going to zero</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`;
+}
+
 /* ---------- First-run onboarding ---------- */
 let ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};
 const OB_INTRO=[
@@ -1919,7 +1969,7 @@ const OB_INTRO=[
  {eye:"When cravings hit",h:"Log it. Then <em>ride it out.</em>",p:"When an urge hits, tap Craving in the bottom bar. Note what set it off in about 10 seconds, then surf it: 60 seconds of watching the urge rise and fall without acting on it. Your log shows your patterns, and every urge you ride out builds confidence for the next one.",s:["michie2009","bowen2009","marlatt1999"],art:"crave"},
  {eye:"It adapts",h:"Tell it how you feel. <em>It adjusts.</em>",p:"Rate headache, focus, mood and fatigue each day. Every week, a check-in holds, slows or keeps your plan going based on what you logged.",s:["cwsq2012"],art:"check"}
 ];
-const OB_STEPS=1+OB_INTRO.length+6+1; // welcome, intro, 4 plan questions, sensitivity, reasons, reveal
+const OB_STEPS=1+OB_INTRO.length+7+1; // welcome, intro, 4 plan questions, sensitivity, reasons, reveal
 /* back up and restore: a JSON copy of state that survives deleting the app */
 const bkText=()=>JSON.stringify({app:"last-cup",v:1,exported:new Date().toISOString(),data:state});
 const bkName=()=>"last-cup-backup-"+todayIso()+".json";
@@ -2054,7 +2104,7 @@ function renderOnboarding(){
     foot=`<button class="primary" id="obNext">${st===nI?"Set up my plan":"Next"}</button>`;
   }else if(st===nI+1){
     const oz=[8,12,16,20];
-    body=`<div class="eyebrow muted">Your mug · 1 of 6</div><h1>How big is your mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
+    body=`<div class="eyebrow muted">Your mug · 1 of 7</div><h1>How big is your mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
       <div class="ozgrid">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}"><b>${o} oz</b><small>${{8:"Small",12:"Standard",16:"Large",20:"Travel"}[o]}</small></button>`).join("")}</div>
       <div class="inline" style="margin-top:8px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>
       <div class="eyebrow muted" style="margin-top:16px">How will you measure each day?</div>
@@ -2062,14 +2112,14 @@ function renderOnboarding(){
       <p class="note" style="margin-top:6px">${UNIT_OPTS.find(o=>o[0]===(ob.unit||"pct"))[2]}. You can switch any day.</p>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+2){
-    body=`<div class="eyebrow muted">Your pour · 2 of 6</div><h1>How full do you usually pour it?</h1>
+    body=`<div class="eyebrow muted">Your pour · 2 of 7</div><h1>How full do you usually pour it?</h1>
       <div class="ob-art" id="obMug">${mugSVG(su.fill,su.fill)}</div>
       <div class="control" style="grid-template-columns:1fr 56px"><input type="range" id="obFill" min="30" max="100" step="5" value="${su.fill}" aria-label="Usual fill percent"><output class="num" id="obFillOut" style="font-size:20px">${su.fill}%</output></div>
       ${(ob.unit||"pct")!=="pct"?`<p class="note" id="obFillU">That's about ${amtTxt(su.fill,ob.unit,su.mugOz)} in a measuring cup.</p>`:""}`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+3){
     const mugs=n=>[...Array(Math.ceil(n)).keys()].map(i=>`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 6v15q0 4 4 4h10q4 0 4-4V6" fill="${i<Math.floor(n)?"#111":"none"}" stroke="#111" stroke-width="2"/><path d="M23 10c5 0 5 7 0 7" fill="none" stroke="#111" stroke-width="2"/>${i>=Math.floor(n)?'<path d="M5 15h18v6q0 4-4 4H9q-4 0-4-4z" fill="#111"/>':""}</svg>`).join("");
-    body=`<div class="eyebrow muted">Your habit · 3 of 6</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
+    body=`<div class="eyebrow muted">Your habit · 3 of 7</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
       <div class="bigstep"><button id="obMinus" aria-label="Fewer mugs">−</button><span class="v num" id="obMugs">${su.mugs}</span><button id="obPlus" aria-label="More mugs">+</button></div>
       <div class="mugrow" id="obMugRow">${mugs(su.mugs)}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
@@ -2077,35 +2127,42 @@ function renderOnboarding(){
     window._obMugs=mugs;
   }else if(st===nI+4){
     const opts=[[95,"Typical home brew","about 95 mg per 8 oz"],[120,"Stronger than average","120 mg per 8 oz"],[150,"Very strong or coffee shop","150 mg per 8 oz"]];
-    body=`<div class="eyebrow muted">Your coffee · 4 of 6</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
+    body=`<div class="eyebrow muted">Your coffee · 4 of 7</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
       <div class="choice">${opts.map(o=>`<button data-mg="${o[0]}" aria-pressed="${su.mg8===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
       <div class="cite" style="margin-top:8px">Source: ${srcLinks(["mccusker2003"])}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+5){
     const pg2=ob.sensPage===1;
-    body=pg2?`<div class="eyebrow muted">Your sensitivity · 5 of 6 · part 2</div><h1 style="font-size:clamp(30px,5vh,44px)">Two more.</h1>
+    body=pg2?`<div class="eyebrow muted">Your sensitivity · 5 of 7 · part 2</div><h1 style="font-size:clamp(30px,5vh,44px)">Two more.</h1>
       ${sensQuestionsHTML(ob.sens,SENS_Q.slice(2))}<div id="obSensRes">${sensResultMini(sensScore(ob.sens))}</div>`
-     :`<div class="eyebrow muted">Your sensitivity · 5 of 6</div><h1 style="font-size:clamp(30px,5.4vh,48px)">How does caffeine hit you?</h1>
+     :`<div class="eyebrow muted">Your sensitivity · 5 of 7</div><h1 style="font-size:clamp(30px,5.4vh,48px)">How does caffeine hit you?</h1>
       <p class="lede">People differ a lot, partly because of genes. Four quick questions tailor your tips. Your taper speed won't change.</p>
       ${sensQuestionsHTML(ob.sens,SENS_Q.slice(0,2))}`;
     foot=pg2?`<button class="primary" id="obNext">${sensScore(ob.sens)?"Next":"Skip"}</button>`:`<button class="primary" id="obSensMore">Next</button>`;
   }else if(st===nI+6){
+    ob.goal=ob.goal||{type:"quit"};
+    const sv=sensScore(ob.sens),flag=sv&&sv.level!=="typical",T=goalTargets(su);
+    if(ob.goal.type==="cut"&&!T.some(t=>t[0]===ob.goal.mg))ob.goal.mg=T.length?(flag&&T.some(t=>t[0]===100)?100:T[0][0]):0;
+    body=`<div class="eyebrow muted">Your goal · 6 of 7</div><h1 style="font-size:clamp(30px,5.6vh,48px)">Quit, or cut back?</h1>
+      ${goalPickHTML(ob.goal,T,flag)}`;
+    foot=`<button class="primary" id="obNext">Next</button>`;
+  }else if(st===nI+7){
     ob.why=ob.why||[];
-    body=`<div class="eyebrow muted">Your reason · 6 of 6</div><h1 style="font-size:clamp(28px,5vh,44px)">What's your main reason?</h1>
+    body=`<div class="eyebrow muted">Your reason · 7 of 7</div><h1 style="font-size:clamp(28px,5vh,44px)">What's your main reason?</h1>
       ${ob.why[0]?"":`<p class="lede">Pick the one that pulls hardest. Researchers found these six reasons people drink caffeine. Your daily tips will follow it.</p>`}
       <div class="pick2">${whyPickHTML(ob.why)}</div><div class="cite" style="margin-top:6px">Source: ${srcLinks(["mccq2018"])}</div>
       ${ob.why[0]?reasonFindingHTML(ob.why[0]):""}`;
     foot=`<button class="primary" id="obNext">${ob.why.length?"Build my plan":"Skip and build my plan"}</button>`;
   }else{
     const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
-    const tmp={...su,start};const saveAdj=state.adj;state.adj=[];_pc={k:null};
+    const tmp={...su,start,goal:ob.goal&&ob.goal.type==="cut"?{...ob.goal}:undefined};const saveAdj=state.adj;state.adj=[];_pc={k:null};
     const P=phases(tmp),d0=planFor(tmp,0),N=P.total;
     let bars="";const bw=280/(N+1);
     for(let d=0;d<N;d++){const p=planFor(tmp,d),v=p.fill*p.mugs/100;const h=v/Math.max(1,su.mugs*su.fill/100)*70;bars+=`<rect x="${(10+d*bw+bw*.15).toFixed(1)}" y="${(84-h).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${h.toFixed(1)}" fill="#111"/>`}
     state.adj=saveAdj;_pc={k:null};
     const end=fmt(addDays(start,N),{month:"short",day:"numeric"});
     body=`<div class="eyebrow" style="color:var(--accent)">Your plan</div>
-      <div class="reveal-date">Coffee free by <span>${end}.</span></div>
+      <div class="reveal-date">${isCut(tmp)?`At ${tmp.goal.mg} mg a day by`:"Coffee free by"} <span>${end}.</span></div>
       <p class="lede">${P.total} days (about ${Math.round(P.total/7)} weeks), starting at ${mgTxt(baseMg(su))} a day. Never more than about a 25% cut per week.</p>
       <div class="minichart"><svg viewBox="0 0 300 104" font-family="Archivo, sans-serif" aria-label="Daily coffee falling to zero over ${N} days"><line x1="8" x2="292" y1="84.5" y2="84.5" stroke="#111"/>${bars}<text x="10" y="100" font-size="10" fill="#5a5a5a">${fmt(start,{month:"short",day:"numeric"})}</text><text x="290" y="100" font-size="10" text-anchor="end" fill="#e8480c" font-weight="700">${end}</text></svg></div>
       <div class="pre" style="margin:12px 0 10px"><div class="eyebrow muted">Day 1</div><b>${(ob.unit||"pct")==="pct"?`Fill your mug to ${d0.fill}%`:`Pour ${amtTxt(d0.fill,ob.unit,su.mugOz)} into your mug`}${d0.mugs>1?`, ${d0.mugs} times`:""}, and finish by ${(()=>{const r=sensScore(ob.sens);return r&&r.level==="high"?"10 am":"noon"})()}.</b></div>
@@ -2127,13 +2184,14 @@ function renderOnboarding(){
   if($("#obMinus")){$("#obMinus").onclick=()=>setM(su.mugs-.5);$("#obPlus").onclick=()=>setM(su.mugs+.5)}
   document.querySelectorAll("[data-mg]").forEach(b=>b.onclick=()=>{su.mg8=+b.dataset.mg;renderOnboarding()});
   wireSens(ob.sens,()=>{const y=window.scrollY;renderOnboarding();window.scrollTo(0,y)});
+  wireGoal(ob.goal,()=>{renderOnboarding()});
   wireWhy(ob.why||[],()=>{const y=window.scrollY;renderOnboarding();window.scrollTo(0,y)});
   if($("#obToday")){$("#obToday").onclick=()=>{ob.startTomorrow=false;renderOnboarding()};$("#obTom").onclick=()=>{ob.startTomorrow=true;renderOnboarding()}}
   if($("#obNext"))$("#obNext").onclick=()=>{
     if(st<OB_STEPS-1){go(st+1);return}
     if(ob.preview){endObPreview();return}
     const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
-    state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};state.adj=[];state.checkins={};state.onboarded=true;
+    state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};if(ob.goal&&ob.goal.type==="cut")state.setup.goal={...ob.goal};state.adj=[];state.checkins={};state.onboarded=true;
     {const r=sensScore(ob.sens);if(r)state.sens={a:{...ob.sens},...r}}
     if(ob.why&&ob.why.length)state.why=[...ob.why];
     if(ob.unit)state.unit=ob.unit;
@@ -2164,7 +2222,7 @@ function renderPre(su,P){
   <div class="hero"><div class="bigday num">0</div><div class="hero-side"><div class="eyebrow muted">Starts ${fmt(su.start,{weekday:"long"})}</div><div class="phase">Tonight, drink as usual. Day 1 is tomorrow.</div></div></div>
   <section><div class="eyebrow">Tomorrow</div><p class="instruction">${curUnit()==="pct"?`Fill your mug to <em>${d0.fill}%</em>`:`Pour <em>${amtTxt(d0.fill)}</em> into your mug`}${d0.mugs>1?`, <em>${d0.mugs}</em> times`:", once"}.</p>
     <div class="mugwrap">${mugSVG(d0.fill,d0.fill)}</div>
-    <p class="note">Coffee free by ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Want it on the fridge? Print your chart now.</p>
+    <p class="note">${endLabel(su)} by ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Want it on the fridge? Print your chart now.</p>
     <button class="secondary" id="fridgeBtn" style="margin-top:8px">Print a fridge chart</button></section>
   <section class="factsec"><div class="sec-head"><h2 class="eyebrow" id="factH">Why quit · finding ${openFact%FACTS.length+1} of ${FACTS.length}</h2></div>
     <div class="fact"><span class="tag">${esc(f.t)}</span><p>${esc(f.p)}</p></div><div class="cite">Source: ${srcLinks(f.s)}</div></section>`;
@@ -2176,7 +2234,7 @@ function showLaunch(){
   const L=$("#launch");
   const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   let sub="Quit coffee, gently";
-  if(state.setup){const su=state.setup,ti=diff(su.start,todayIso()),P=phases(su);sub=ti<0?"Starts tomorrow":ti>=P.total?"Coffee free":"Day "+(ti+1)+" of "+P.total}
+  if(state.setup){const su=state.setup,ti=diff(su.start,todayIso()),P=phases(su);sub=ti<0?"Starts tomorrow":ti>=P.total?endLabel(su):"Day "+(ti+1)+" of "+P.total}
   L.innerHTML=`<div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 10v30q0 10 10 10h18q10 0 10-10V10" fill="none" stroke="#111" stroke-width="4"/><path d="M48 18c10 0 10 16 0 16" fill="none" stroke="#111" stroke-width="4"/><line x1="12" x2="46" y1="26" y2="26" stroke="#e8480c" stroke-width="3" stroke-dasharray="5 4"/><path d="M12 30h34v10q0 8-8 8H20q-8 0-8-8z" fill="#111"/></svg><div class="lw">LAST<span>/</span>CUP</div><div class="ld">${sub}</div></div>`;
   const hide=()=>{L.classList.add("hide");setTimeout(()=>L.style.display="none",400)};
   L.onclick=hide;setTimeout(hide,reduce?300:1100);
@@ -2253,7 +2311,7 @@ function openCheckin(w){
    ${(()=>{const F=focusData();return `<p class="note" style="margin:0 0 4px"><b style="color:var(--ink)">Focus test:</b> ${F.verdict} <button class="linkbtn u" id="ciFocus">See it</button></p>`})()}
    <div class="verdict"><div class="eyebrow" style="color:var(--accent)">Recommendation</div><h3>${esc(A.title)}</h3><p>${A.why}</p>${A.faster?`<p class="cite" style="font-family:var(--display)">${A.faster}</p>`:""}</div>
    <div class="btnrow">${A.options.map((o,i)=>`<button class="${i===0?"primary":"secondary"}" data-opt="${i}">${esc(o.label)}${preview[i]!==""&&preview[i]!==undefined?` <span style="font-weight:400;opacity:.75">· coffee free ${fmt(addDays(su.start,preview[i]),{month:"short",day:"numeric"})}</span>`:""}</button>`).join("")}</div>
-   <p class="note">Currently coffee free on ${fmt(addDays(su.start,P0.total),{month:"long",day:"numeric"})}. Symptom items follow four clusters of the validated Caffeine Withdrawal Symptom Questionnaire ${srcLinks(["cwsq2012"])}. The adjustment rules are this app's, built from the cited findings; no trial has tested these exact thresholds.</p>`;
+   <p class="note">Currently ${endLabel(su).toLowerCase()} on ${fmt(addDays(su.start,P0.total),{month:"long",day:"numeric"})}. Symptom items follow four clusters of the validated Caffeine Withdrawal Symptom Questionnaire ${srcLinks(["cwsq2012"])}. The adjustment rules are this app's, built from the cited findings; no trial has tested these exact thresholds.</p>`;
   $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
   $("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
   $("#ciFocus").onclick=()=>openFocusTest(w);
@@ -2278,7 +2336,7 @@ function fridgeSVG(su){
   let g=`<rect width="${W}" height="${H}" fill="#fff"/>`;
   // header
   g+=t(L,64,'LAST<tspan fill="#e8480c">/</tspan>CUP','font-size="15" font-weight="900" letter-spacing="-.2"');
-  g+=t(R,64,`${startD} to ${endD} · coffee free ${endD}`,'font-size="12" text-anchor="end" fill="#5a5a5a"');
+  g+=t(R,64,`${startD} to ${endD} · ${endLabel(su).toLowerCase()} ${endD}`,'font-size="12" text-anchor="end" fill="#5a5a5a"');
   g+=`<line x1="${L}" x2="${R}" y1="76" y2="76" stroke="#111" stroke-width="2.5"/>`;
   g+=t(L,140,"Fill line.",'font-size="62" font-weight="900" letter-spacing="-1.5"');
   g+=t(L,170,curUnit()==="pct"?`Fill your ${su.mugOz} oz mug to the day's line. One box per cup: tick each one as you drink it.`:`Measure the day's amount in ${{ml:"milliliters",oz:"ounces",cup:"cups"}[curUnit()]}, pour it in your mug. One box per cup: tick each one.`,'font-size="14" fill="#333"');
@@ -2289,7 +2347,7 @@ function fridgeSVG(su){
   for(let v=0;v<=vMax;v+=100){g+=`<line x1="${cL}" x2="${cR}" y1="${yv(v)}" y2="${yv(v)}" stroke="#dcdcd8"/>`+t(cL-8,yv(v)+4,v?(v/100)+(v===100?" mug":" mugs"):"0",'font-size="10" text-anchor="end" fill="#5a5a5a"')}
   pds.forEach((p,d)=>{for(let c=0;c<p.mugs;c++){const y0=yv(p.fill*c),y1=yv(p.fill*(c+1));g+=`<rect x="${(cL+d*bw+bw*.15).toFixed(1)}" y="${(y1+(c?0:0)).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${Math.max(0,y0-y1-(c<p.mugs-1||c?1.5:0)).toFixed(1)}" fill="#111"/>`}});
   for(let w=0;w*7<P.total;w++){const x0=cL+w*7*bw;if(w)g+=`<line x1="${x0}" x2="${x0}" y1="${cT-22}" y2="${cB}" stroke="#111" stroke-width="1"/>`;g+=t(x0+4,cT-10,`WK ${w+1} · ${pds[w*7].mugs>1?pds[w*7].mugs+"×":""}${amtShort(fills[w*7])}`,'font-size="10" font-weight="700" letter-spacing=".5"')}
-  g+=t(Math.min(cL+P.total*bw+bw/2,cR-12),yv(14),"FREE",'font-size="10" font-weight="800" fill="#e8480c" text-anchor="middle"');
+  g+=t(Math.min(cL+P.total*bw+bw/2,cR-12),yv(14),isCut(su)?"LEVEL":"FREE",'font-size="10" font-weight="800" fill="#e8480c" text-anchor="middle"');
   g+=t(L,cB+22,"Coffee per day, one block per cup. Withdrawal peaks 20 to 51 hours after a cut, so day 2 of a step is usually the hardest.",'font-size="11" fill="#5a5a5a"');
   // calendar
   const gT=392,gB=948,rows=Math.ceil(N/7),cwid=(R-L)/7,ch=Math.min(96,(gB-gT)/rows);
@@ -2299,7 +2357,7 @@ function fridgeSVG(su){
     const r=Math.floor(d/7),c=d%7,x=L+c*cwid,y=gT+r*ch,f=fills[d];
     g+=`<rect x="${x+.5}" y="${y+.5}" width="${cwid-1}" height="${ch-1}" fill="none" stroke="#c9c9c4"/>`;
     g+=t(x+7,y+15,fmt(addDays(su.start,d),{weekday:"short",month:"numeric",day:"numeric"}),'font-size="10" fill="#5a5a5a"');
-    if(d>=P.total){g+=t(x+cwid/2,y+ch/2+8,"Coffee free",'font-size="15" font-weight="900" text-anchor="middle" fill="#e8480c"');continue}
+    if(d>=P.total&&!isCut(su)){g+=t(x+cwid/2,y+ch/2+8,"Coffee free",'font-size="15" font-weight="900" text-anchor="middle" fill="#e8480c"');continue}
     g+=t(x+cwid-9,y+18+fs,curUnit()==="pct"?f+"%":amtNum(f),`font-size="${fs}" font-weight="900" text-anchor="end" letter-spacing="-.5"`);
     if(curUnit()!=="pct")g+=t(x+cwid-9,y+18+fs+(nc0=>nc0>1||(d>0&&pds[d-1].mugs>nc0)?24:12)(pds[d].mugs),UNIT_SHORT[curUnit()],'font-size="10" font-weight="700" text-anchor="end" fill="#5a5a5a"');
     const nc=pds[d].mugs;for(let k=0;k<nc;k++)g+=`<rect x="${x+cwid-21-k*17}" y="${y+ch-21}" width="12" height="12" fill="none" stroke="#111" stroke-width="1.5"/>`;
