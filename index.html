@@ -1540,7 +1540,7 @@ function surfShow(step){
      <p style="margin:10px 0 0"><button class="linkbtn u" id="sxHow">How urge surfing works ›</button></p>
      <p class="sxsmall" style="margin-top:auto"><button class="linkbtn u" id="sxJust">Just log it, don't surf</button></p>`;
   }else if(step==="wave"){
-    h=`<div class="sxtop"><span class="eyebrow muted" id="sxHead" aria-live="off">Step 1 of 4 · 0:00</span>${x}</div>
+    h=`<div class="sxtop"><span class="eyebrow muted" id="sxHead" aria-live="off">Step 1 of 4 · 1:00 left</span>${x}</div>
      <div class="sxbar" aria-hidden="true"><i id="sxBar"></i></div>
      <svg viewBox="0 0 354 220" class="sxwave" role="img" aria-label="A wave rising and falling over 60 seconds"><path d="${surfPath(1)}" fill="none" stroke="var(--rule)" stroke-width="3"/><path id="sxDone" d="M0 200" fill="none" stroke="var(--ink)" stroke-width="3"/><circle id="sxDot" cx="0" cy="200" r="9" fill="var(--ink)"/></svg>
      <p class="sxcap" id="sxCap" aria-live="polite"></p>
@@ -1609,7 +1609,7 @@ function surfRun(){
     if(t0===null)t0=now;const p=Math.min(1,(now-t0)/DUR),i=Math.min(3,Math.floor(p*4));
     $("#sxBar").style.width=(p*100)+"%";
     if(!still){$("#sxDone").setAttribute("d",surfPath(Math.max(p,.001)));const q=surfPt(p);$("#sxDot").setAttribute("cx",q[0].toFixed(1));$("#sxDot").setAttribute("cy",q[1].toFixed(1))}
-    $("#sxHead").textContent=`Step ${i+1} of 4 · 0:${String(Math.floor(p*60)).padStart(2,"0")}`;
+    const left=Math.max(0,Math.ceil(60-p*60));$("#sxHead").textContent=`Step ${i+1} of 4 · ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} left`;
     if(i!==SRF.idx){const cap=$("#sxCap"),first=SRF.idx<0;SRF.idx=i;if(first||still){cap.textContent=SURF[i]}else{cap.style.opacity=0;setTimeout(()=>{if($("#sxCap")){cap.textContent=SURF[i];cap.style.opacity=1}},350)}}
     if(p>=1){surfFinish();return}
     SRF.raf=requestAnimationFrame(tick);
