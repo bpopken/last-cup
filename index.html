@@ -162,6 +162,41 @@ body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
 .today .mugwrap{flex:1 1 0;min-height:110px;max-height:300px;display:flex;align-items:center;justify-content:center;margin:6px 0}
 .today .mugwrap svg{height:100%;width:auto;max-width:100%}
 .logblock{margin-top:auto}
+.donebar{display:flex;justify-content:space-between;gap:10px;border-top:1.5px solid var(--ink);margin-top:12px;padding-top:8px;font-size:12px;font-weight:700;color:var(--ink-2)}
+body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 0}
+.donesec svg.donemug{width:96px;height:88px;color:var(--ink)}
+.donesec h1{font-size:clamp(32px,10vw,40px);font-weight:900;font-stretch:85%;line-height:1;margin:16px 0 0}
+.donesec .sum{font-family:var(--body);font-size:18px;line-height:1.4;color:var(--ink-2);margin:10px 0 0;max-width:300px}
+.tmline{margin-top:22px;border:0;border-top:1px solid var(--rule);background:none;padding:12px 0 0;width:260px;font-size:14px;color:var(--ink-2);font-family:inherit}
+.tmline b{color:var(--ink)}
+.donenudge{margin-top:20px;font-size:15px;font-weight:800;max-width:320px}
+.donenudge .row{display:flex;justify-content:center;gap:18px;margin-top:6px}
+.donenudge.box{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);padding:10px 14px;border-radius:2px;background:none;color:var(--ink);font-family:inherit}
+.donelinks{display:flex;justify-content:center;gap:22px;margin:0 0 6px}
+.donelinks .linkbtn{font-size:13px;color:var(--ink-2)}
+@media (max-height:720px){.donesec svg.donemug{width:72px;height:66px}.donesec .sum{font-size:16px}.tmline{margin-top:14px}.donenudge{margin-top:14px}}
+.rtx{position:fixed;inset:0;z-index:60;background:#111;color:#fff;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 24px);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rtx.open{display:flex}
+.rtx.res{background:var(--paper);color:var(--ink);overflow:auto;display:block;user-select:auto;-webkit-user-select:auto}
+.rthead{display:flex;justify-content:space-between;align-items:center}
+.rthead span{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#bdbdb8}
+.rtq{width:44px;height:44px;border:1.5px solid #fff;border-radius:50%;background:none;color:#fff;font-size:22px;line-height:1}
+.rtbar{height:3px;background:#333;margin-top:10px}.rtbar i{display:block;height:3px;background:#fff;width:0}
+.rtstage{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.rtdot{width:120px;height:120px;border-radius:50%;background:var(--accent);display:none}.rtdot.on{display:block}
+.rtwait{width:10px;height:10px;border-radius:50%;background:#555}.rtdot.on+.rtwait{display:none}
+.rtmsg{text-align:center;font-size:17px;font-weight:800;color:#8a8a86;min-height:24px;margin:0 0 28px}
+.rtmsg.go{color:#fff}
+.rtbig{display:flex;align-items:baseline;gap:10px;margin-top:4px}.rtbig b{font-size:72px;font-weight:900;font-stretch:85%;line-height:.9}.rtbig span{font-size:20px;font-weight:800}
+.rtres .lede{font-family:var(--body);font-size:16px;line-height:1.4;margin:6px 0 0}
+.rtres svg{width:100%;margin-top:8px;color:var(--ink)}
+.rtkey{display:flex;gap:16px;font-size:12px;color:var(--ink-2);margin-top:2px}
+.rtctx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rtctx button{min-height:44px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font-size:13px;font-weight:800;font-family:inherit}
+.rtctx button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.rtrules{border-top:1.5px solid var(--ink);margin-top:6px}
+.rtrules div{display:grid;grid-template-columns:28px 1fr;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px;line-height:1.35}
+.rtexp svg{width:100%;margin-top:8px;color:var(--ink)}
 @media (max-height:720px){
   .today .mast{padding-bottom:6px}
   .today .hero{grid-template-columns:auto 1fr;padding:2px 0 6px;align-items:center}
@@ -594,6 +629,7 @@ const SRC={
   rogers2013:{c:"Rogers et al., Psychopharmacology, 2013",u:"https://research-information.bris.ac.uk/en/publications/faster-but-not-smarter-effects-of-caffeine-and-caffeine-withdrawa/"},
   rogers2005:{c:"Rogers et al., Psychopharmacology, 2005",u:"https://research.universityofgalway.ie/en/publications/effects-of-caffeine-and-caffeine-withdrawal-on-mood-and-cognitive/"},
   sigmon2009:{c:"Sigmon et al., Psychopharmacology, 2009",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC2738587"},
+  grant2017:{c:"Grant et al., Behav Res Methods, 2017",u:"https://pubmed.ncbi.nlm.nih.gov/27325169/"},
   ichd3:{c:"International Classification of Headache Disorders, 3rd ed., 8.3.1",u:"https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-3-headache-attributed-to-substance-withdrawal/8-3-1-caffeine-withdrawal-headache"},
   couturier1997:{c:"Couturier et al., Cephalalgia, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9170342/"},
   alstadhaug2020:{c:"Alstadhaug et al., Front Neurol, 2020",u:"https://pubmed.ncbi.nlm.nih.gov/33013662/"},
@@ -762,7 +798,7 @@ function factOrder(){
 const factAt=n=>factOrder()[n%FACTS.length];
 let openFact=0;
 try{openFact=((Number.isInteger(state.factIdx)?state.factIdx:-1)+1)%FACTS.length;state.factIdx=openFact;localStorage.setItem("lastcup.v1",JSON.stringify(state))}catch(e){}
-let viewDate=null;
+let viewDate=null,editToday=false;
 let draft=null;
 let setupDraft=null;
 
@@ -1016,13 +1052,15 @@ function render(){
   const mast=`<div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>`;
   const tabbar=`<nav class="tabbar" aria-label="Sections">${[["today","Today",TAB_IC.today],["progress","Progress",TAB_IC.progress],["craving","Craving",TAB_IC.surf],["learn","Learn",TAB_IC.learn],["help","Help",TAB_IC.help]].map(([k,n,ic])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':""}>${ic}<span>${n}</span>${k==="learn"&&!learnSeen?'<i class="dot" aria-label="New finding"></i>':""}</button>`).join("")}</nav>`;
   let body="";
-  if(tab==="today"){
+  const L0=state.logs[t],doneView=tab==="today"&&viewDate===t&&L0&&!editToday;
+  if(doneView){
+    body=doneHTML(su,P,todayIdx,L0,dueW,downPct,phaseNow);
+  }else if(tab==="today"){
     body=`
   <div class="hero">
     <div class="bigday num">${dayLabel}</div>
     <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?(isCut(su)?"At your level":"Plan complete"):"Day of "+P.total}</div><div class="phase">${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</div></div>
   </div>
-  ${viewDate===t?bgDayHTML(t):""}
   ${dueW!=null?`<button class="dueline" id="ciBtn"><span><b>Week ${dueW+1} done.</b> Check in to tune next week.</span><span aria-hidden="true">›</span></button>`:""}
   <section aria-labelledby="todayH" class="todaysec">
     <div class="datenav">
@@ -1042,8 +1080,7 @@ function render(){
     ${viewLog?`<p class="feelrow"><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt · edit":"How do you feel today? ›"}</button></p>`:""}
     </div>
   </section>
-  ${viewDate===t?tmrw:""}
-  ${viewDate===t?keepGoingHTML(su,todayIdx,P):""}`;
+  ${viewDate===t&&!L0?bgDayHTML(t):""}`;
   }else if(tab==="progress"){
     body=`
   <h1 class="tabh">Progress</h1>
@@ -1062,6 +1099,8 @@ function render(){
     <div class="chartbox" id="chartbox"><div class="tip" id="tip"></div></div>
     <details><summary>Show as table</summary><div id="tbl"></div></details>
   </section>
+  ${bgDayHTML(t)}
+  ${keepGoingHTML(su,todayIdx,P)}
   <section aria-labelledby="planH">
     <div class="sec-head"><h2 class="eyebrow" id="planH">The plan</h2><span class="muted num" style="font-size:12px">${P.total} days</span></div>
     <ol class="plan">${pl.map((x,i)=>`<li class="${x[2]===phaseNow?"now":""}"><span class="n">${i+1}</span><div><h3>${x[0]}</h3><p>${x[1]}</p></div></li>`).join("")}</ol>
@@ -1094,10 +1133,11 @@ function render(){
   }
   $("#app").innerHTML=mast+body+tabbar;
   document.body.classList.add("has-tabs");document.body.classList.toggle("today",tab==="today");
+  setTimeout(()=>noOrphans($("#app")),0);
 
   // events
   const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
-  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{const k=b.dataset.tab;if(k==="help"){openHelp();return}if(k==="craving"){openCraving();return}tab=k;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)});
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{const k=b.dataset.tab;if(k==="help"){openHelp();return}if(k==="craving"){openCraving();return}tab=k;editToday=false;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)});
   wireMenu();
   on("#nextFact",()=>{openFact=(openFact+1)%FACTS.length;state.factIdx=openFact;save();render()});
   on("#ciBtn",()=>openCheckin(dueW));
@@ -1108,7 +1148,15 @@ function render(){
   on("#hkYes",()=>{const N=planNow(),pv=N&&slowerPreview(N);if(pv){applySlower(N,pv);toast("Smaller steps from today")}render()});
   on("#fridgeBtn",openFridge);
   wireForYou();
-  if(tab==="today"){
+  on("#kgYes",()=>{switchToQuit();draft=null;render()});
+  on("#kgNo",()=>{state.zeroAskUntil=addDays(todayIso(),7);save();render()});
+  if(doneView){
+    on("#editLog",()=>{editToday=true;render();window.scrollTo(0,0)});
+    on("#feelBtn",()=>openFeel(t));
+    on("#tmBtn",()=>sheetOpen(`<div class="eyebrow muted">What to expect</div><h2 id="sheetTitle">Tomorrow</h2>${tomorrowHTML(su,P,todayIdx,L0)}`));
+    on("#dnHead",()=>openHeadache(null,false));
+    on("#dnRT",()=>openRT());
+  }else if(tab==="today"){
     $("#prev").onclick=()=>{viewDate=addDays(viewDate,-1);draft=null;render()};
     $("#next").onclick=()=>{viewDate=addDays(viewDate,1);draft=null;render()};
     const upd=()=>{
@@ -1119,10 +1167,8 @@ function render(){
     document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{const y=window.scrollY;state.unit=b.dataset.unit;save();if(!viewLog)draft=null;render();window.scrollTo(0,y)});
     $("#dMinus").onclick=()=>{draft.mugs=Math.max(0,draft.mugs-.5);upd()};
     $("#dPlus").onclick=()=>{draft.mugs=Math.min(10,draft.mugs+.5);upd()};
-    $("#logBtn").onclick=()=>{const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
+    $("#logBtn").onclick=()=>{editToday=false;const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
     on("#feelBtn",()=>openFeel(viewDate));
-    on("#kgYes",()=>{switchToQuit();draft=null;render()});
-    on("#kgNo",()=>{state.zeroAskUntil=addDays(todayIso(),7);save();render()});
   }
   if(tab==="progress")drawChart(su,P,todayIdx);
 }
@@ -1317,6 +1363,8 @@ function openMenu(){
     <li><button data-m="goal">Your goal <small>${isCut(state.setup)?"Cut back to "+state.setup.goal.mg+" mg":"Quit"}</small></button></li>
     <li><button data-m="edit">Edit plan <small>${state.setup.mugOz} oz mug · ${state.setup.mugs} ${state.setup.mugs===1?"cup":"cups"}</small></button></li>
     <li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1].replace(" of my mug","")}</small></button></li>
+    <li><button data-m="rt">Reaction check <small>${(state.rt||[]).length?(state.rt.length)+" checks":"30 seconds"}</small></button></li>
+    <li><button data-m="rtnudge">Reaction check nudge <small>${state.rtNudge===false?"Off":"On · after you log"}</small></button></li>
     <li><button data-m="fridge">Print a fridge chart <small>Letter size</small></button></li>
     ${SOUND_ON?`<li><button data-m="sound">Sound <small>${{soft:"Soft",full:"Full",off:"Off"}[sndMode()]}</small></button></li>`:""}
    </ul>`:""}
@@ -1341,6 +1389,8 @@ function openMenu(){
     else if(m==="cravings")openCravings();
     else if(m==="asktrig"){state.askTriggers=state.askTriggers===false;save();b.querySelector("small").textContent=state.askTriggers===false?"Off · just surf":"On";return}
     else if(m==="goal")openGoalSheet();
+    else if(m==="rt")openRT(openMenu);
+    else if(m==="rtnudge"){state.rtNudge=state.rtNudge===false;save();b.querySelector("small").textContent=state.rtNudge===false?"Off":"On · after you log";render();return}
     else if(m==="unit")openUnitSheet();
     else if(m==="sound")openSoundSheet();
     else if(m==="plans")openPlans();
@@ -1525,12 +1575,14 @@ function focusData(){
 function openFocusTest(ciWeek){
   const F=focusData();
   sheetOpen(`${ciWeek!=null?`<button class="backlink" id="ftBack">‹ Back to check-in</button>`:""}<div class="eyebrow muted">Your experiment</div><h2 id="sheetTitle">Your focus test</h2>
-   <p class="why">Does less coffee really make you worse at work? Studies say the lift for regular drinkers is mostly withdrawal relief <span class="cite">(${srcLinks(["rogers2010","roehrs2008"])})</span>. Here's what your own ratings say.</p>
-   <div class="eyebrow muted">Average Focus trouble, 0 to 3, by caffeine vs. your start</div>
+   <p class="why">Does less coffee really make you worse at work? Studies say the lift for regular drinkers is mostly withdrawal relief <span class="cite">(${srcLinks(["rogers2010","roehrs2008"])})</span>. Here's what your own taps and ratings say.</p>
+   ${rtExpHTML()}
+   <div class="eyebrow muted" style="margin-top:18px">Average Focus trouble, 0 to 3, by caffeine vs. your start</div>
    <table class="ft"><tbody>${F.bands.map(b=>`<tr><td style="width:96px">${b.n}</td><td><span class="track">${b.mean!=null?`<i style="width:${b.mean/3*100}%"></i>`:""}</span></td><td class="n">${b.cnt?b.mean.toFixed(1)+" · "+b.cnt+"d":"no days"}</td></tr>`).join("")}</tbody></table>
    <div class="verdict"><div class="eyebrow" style="color:var(--accent)">So far</div><p style="margin-top:2px">${F.verdict}</p></div>
    <p class="note">How to run it: rate Focus trouble every day you log, honestly and before you look at this page. It's your own experiment, not a controlled trial: you know how much you drank, and expectations change how you feel <span class="cite">(${srcLinks(["juliano2008exp"])})</span>. Short sleep will show up here too.</p>`);
   if($("#ftBack"))$("#ftBack").onclick=()=>openCheckin(ciWeek);
+  if($("#ftRT"))$("#ftRT").onclick=()=>openRT(()=>openFocusTest(ciWeek));
   $("#closeSheet").focus();
 }
 
@@ -1969,6 +2021,143 @@ function headacheStatHTML(){
   return `<section class="hkstat" aria-labelledby="hkH"><div class="sec-head"><h2 class="eyebrow" id="hkH">Headaches</h2><button class="linkbtn u" id="hkHelpBtn" style="font-size:12px">What helps ›</button></div><p class="lede">${lede}</p>${svg}${kinds}${ask}</section>`;
 }
 
+/* ---------- Today, once logged: one calm screen, no scroll ---------- */
+const DONE_MUG='<svg class="donemug" viewBox="0 0 120 110" aria-hidden="true"><path d="M20 18h70v62a18 18 0 0 1-18 18H38a18 18 0 0 1-18-18z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M90 34h6a14 14 0 0 1 0 28h-6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M45 56l10 10 20-22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
+  const t=todayIso(),f=logFill(L),bg=state.bg&&state.bg[t];
+  const sum=(f===0||!L.mugs?"No coffee today.":cupLbl(L.mugs,f)+".")+(bg?` Plus ${esc(bg.n.split(",")[0].toLowerCase())}.`:"");
+  const p0=planFor(su,ti),p1=planFor(su,ti+1);
+  const tm=ti>=P.total?(isCut(su)?"same, at your level":"coffee free"):ti+1>=P.total?(isCut(su)?"you reach your level":"no coffee"):(p1.fill===p0.fill&&p1.mugs===p0.mugs?"same as today":cupLbl(p1.mugs,p1.fill));
+  const kg=keepGoingHTML(su,ti,P)!=="";
+  const head=L.sx&&L.sx.head>=1;
+  const nudge=kg?`<div class="donenudge">You reached your level.<br>Keep going to zero?<div class="row"><button class="linkbtn u" id="kgYes">Keep going</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`
+    :head?`<button class="donenudge box" id="dnHead">${headIc(L.hk||"throb",26)}Headache today? What&nbsp;helps&nbsp;›</button>`
+    :state.rtNudge!==false?`<p class="donenudge"><button class="linkbtn u" id="dnRT" style="font-size:15px;font-weight:800">Got 30 seconds? Check your reaction&nbsp;time&nbsp;›</button></p>`:"";
+  const sxDone=L.sx&&Object.values(L.sx).some(v=>v!=null);
+  return `<div class="donebar"><span>${ti>=P.total?(isCut(su)?"At your level":"Coffee free"):"Day "+(ti+1)+" of "+P.total}</span><span>${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</span></div>
+  ${dueW!=null?`<button class="dueline" id="ciBtn"><span><b>Week ${dueW+1} done.</b> Check in to tune next week.</span><span aria-hidden="true">›</span></button>`:""}
+  <section class="donesec" aria-labelledby="doneH">
+    ${DONE_MUG}
+    <h1 id="doneH">All done for today.</h1>
+    <p class="sum">${sum}<br>You got this.<br>Come back tomorrow.</p>
+    <button class="tmline" id="tmBtn"><b>Tomorrow</b> · ${tm} ›</button>
+    ${nudge}
+  </section>
+  <p class="donelinks"><button class="linkbtn u" id="editLog">Edit today's log</button><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt":"How do you feel?"}</button></p>`;
+}
+
+/* ---------- Reaction check: 30 second touchscreen PVT (Basner 2017; Rogers 2013) ---------- */
+let RTS=null;
+function rtEl(){let el=$("#rtx");if(!el){el=document.createElement("div");el.id="rtx";el.className="rtx";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Reaction check");document.body.appendChild(el)}return el}
+const rtMed=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):0};
+const rtPct=(a,p)=>{const b=[...a].sort((x,y)=>x-y);const i=(b.length-1)*p,l=Math.floor(i);return b[l]+(b[Math.min(l+1,b.length-1)]-b[l])*(i-l)};
+function openRT(back){
+  sheetOpen(`${back?`<button class="backlink" id="rtBack">‹ Back</button>`:""}<div class="eyebrow muted">Your experiment</div><h2 id="sheetTitle">Reaction check</h2>
+   <p class="why" style="color:var(--ink)">A dot appears every few seconds. Tap it as fast as you can. Thirty seconds, about eight taps.</p>
+   <p class="why">Withdrawal slows simple reactions, and caffeine mostly wins back what withdrawal took. This lets you watch that happen in your own taps as you taper. <span class="cite">${srcLinks(["rogers2013","grant2017"])}</span></p>
+   <div class="eyebrow muted" style="margin-top:14px">For a fair test</div>
+   <div class="rtrules"><div><b>1</b><span><b>Same phone, same hand.</b> Screens differ, so you only compare against yourself.</span></div><div><b>2</b><span><b>Around the same time each day.</b> Time of day and last night's sleep move the numbers.</span></div><div><b>3</b><span><b>Before and after coffee</b>, a few days this week. That's the comparison that tells you something.</span></div></div>
+   <button class="primary" id="rtGo" style="margin-top:16px">Start · 30 seconds</button>
+   <p class="note" style="text-align:center">Hold the phone in one hand. Tap with your thumb.</p>`);
+  if($("#rtBack"))$("#rtBack").onclick=back;
+  $("#rtGo").onclick=()=>rtStart(back);
+}
+function rtStart(back){
+  closeSheet();const el=rtEl();
+  RTS={back,taps:[],fs:0,miss:0,t0:0,dur:30000,shown:0,on:false,timer:0,lapse:0,raf:0,lf:document.activeElement};
+  el.className="rtx open";document.body.classList.add("surfing");
+  el.innerHTML=`<div class="rthead"><span id="rtLeft">Reaction check · 0:30 left</span><button class="rtq" id="rtQuit" aria-label="Stop">×</button></div>
+   <div class="rtbar"><i id="rtBar"></i></div>
+   <div class="rtstage"><div class="rtdot" id="rtDot"></div><div class="rtwait"></div></div>
+   <p class="rtmsg" id="rtMsg" aria-live="polite">Wait for it. Tap anywhere when the dot appears.</p>`;
+  $("#rtQuit").onclick=e=>{e.stopPropagation();rtStop();};
+  $("#rtQuit").onpointerdown=e=>e.stopPropagation();
+  el.onpointerdown=e=>{e.preventDefault();rtTap()};
+  document.addEventListener("keydown",rtKey);
+  RTS.t0=performance.now();
+  const tick=()=>{if(!RTS||!RTS.t0)return;const el2=performance.now()-RTS.t0,left=Math.max(0,Math.ceil((RTS.dur-el2)/1000));
+    $("#rtLeft").textContent=`Reaction check · 0:${String(left).padStart(2,"0")} left`;$("#rtBar").style.width=Math.min(100,el2/RTS.dur*100)+"%";RTS.raf=requestAnimationFrame(tick)};
+  RTS.raf=requestAnimationFrame(tick);rtNext();
+}
+function rtKey(e){if(!RTS)return;if(e.key===" "||e.key==="Enter"){e.preventDefault();rtTap()}else if(e.key==="Escape")rtStop()}
+function rtNext(){if(!RTS)return;if(performance.now()-RTS.t0>=RTS.dur){rtFinish();return}RTS.timer=setTimeout(rtShow,2000+Math.random()*3000)}
+function rtShow(){if(!RTS)return;if(performance.now()-RTS.t0>=RTS.dur){rtFinish();return}
+  RTS.on=true;$("#rtDot").classList.add("on");const m=$("#rtMsg");m.textContent="Tap!";m.className="rtmsg go";
+  requestAnimationFrame(ts=>{if(RTS&&RTS.on)RTS.shown=ts});
+  RTS.lapse=setTimeout(()=>{if(RTS&&RTS.on){RTS.miss++;rtHide();rtNext()}},3000)}
+function rtHide(){RTS.on=false;RTS.shown=0;clearTimeout(RTS.lapse);$("#rtDot").classList.remove("on");const m=$("#rtMsg");m.textContent="Wait for it.";m.className="rtmsg"}
+function rtTap(){if(!RTS||!RTS.t0)return;const now=performance.now();
+  if(RTS.on){const ms=Math.round(now-(RTS.shown||now));if(ms>80)RTS.taps.push(ms);rtHide();rtNext()}
+  else{RTS.fs++;clearTimeout(RTS.timer);const m=$("#rtMsg");m.textContent="Too soon. Wait for the dot.";m.className="rtmsg";rtNext()}}
+function rtCleanup(){if(!RTS)return;clearTimeout(RTS.timer);clearTimeout(RTS.lapse);cancelAnimationFrame(RTS.raf);document.removeEventListener("keydown",rtKey);const el=rtEl();el.onpointerdown=null}
+function rtStop(){rtCleanup();const lf=RTS&&RTS.lf;RTS=null;const el=rtEl();el.className="rtx";el.innerHTML="";document.body.classList.remove("surfing");if(lf&&lf.focus)lf.focus()}
+function rtFinish(){
+  rtCleanup();const R=RTS;R.t0=0;const el=rtEl();el.className="rtx open res";
+  if(R.taps.length<3){el.innerHTML=`<div class="rtres" style="max-width:520px;margin:0 auto"><div style="display:flex;justify-content:flex-end"><button class="close" id="rtX" aria-label="Close" style="position:static">×</button></div><div class="eyebrow muted">Reaction check</div><h2>Not enough taps to score.</h2><p class="lede">You need at least 3. Find a quiet moment and try again.</p><button class="primary" id="rtAgain" style="margin-top:16px">Try again</button></div>`;
+    $("#rtX").onclick=rtStop;$("#rtAgain").onclick=()=>{const b=R.back;rtStop();rtStart(b)};return}
+  const med=Math.round(rtMed(R.taps)),slow=R.taps.filter(x=>x>med*1.5).length+R.miss;
+  const prior=(state.rt||[]).slice(-10).map(x=>x.med);
+  let band=null,verdict="Your first checks set your usual range.";
+  if(prior.length>=3){band=[rtPct(prior,.25),rtPct(prior,.75)];verdict=med<band[0]-5?"Faster than your usual.":med>band[1]+5?"Slower than your usual.":"Right in your usual range."}
+  const lo=Math.min(200,Math.floor((Math.min(...R.taps)-20)/50)*50),hi=Math.max(450,Math.ceil((Math.max(...R.taps)+20)/50)*50),W=362,X=v=>(v-lo)/(hi-lo)*W;
+  let svg=`<svg viewBox="0 0 ${W} 84" role="img" aria-label="${R.taps.length} taps, typical ${med} ms">`;
+  if(band)svg+=`<rect x="${X(band[0]).toFixed(1)}" y="12" width="${Math.max(2,X(band[1])-X(band[0])).toFixed(1)}" height="36" fill="var(--tint)"/><text x="${((X(band[0])+X(band[1]))/2).toFixed(1)}" y="9" font-size="10" fill="var(--ink-2)" text-anchor="middle" font-family="var(--display)">your usual</text>`;
+  svg+=`<line x1="0" y1="30" x2="${W}" y2="30" stroke="var(--rule)"/>`;
+  const placed=[];[...R.taps].sort((a,b)=>a-b).forEach(v=>{let cy=30,k=0;while(placed.some(([px,py])=>Math.abs(X(v)-px)<11&&Math.abs(cy-py)<11)&&k<8){k++;cy=30+Math.ceil(k/2)*11*(k%2?1:-1)}placed.push([X(v),cy]);
+    const sl=v>med*1.5;svg+=`<circle cx="${X(v).toFixed(1)}" cy="${cy}" r="5" fill="${sl?"var(--paper)":"currentColor"}" stroke="currentColor" stroke-width="2"/>`});
+  svg+=`<line x1="${X(med).toFixed(1)}" y1="12" x2="${X(med).toFixed(1)}" y2="48" stroke="currentColor" stroke-width="2.5"/>`;
+  for(let v=lo;v<=hi;v+=50)svg+=`<text x="${X(v).toFixed(1)}" y="66" font-size="10" fill="var(--ink-2)" text-anchor="${v===lo?"start":v===hi?"end":"middle"}" font-family="var(--display)">${v}</text>`;
+  svg+=`<text x="${W}" y="80" font-size="10" fill="var(--ink-2)" text-anchor="end" font-family="var(--display)">ms, faster to the left</text></svg>`;
+  let ctx=null;
+  const draw=()=>{el.innerHTML=`<div class="rtres" style="max-width:520px;margin:0 auto"><div style="display:flex;justify-content:flex-end"><button class="close" id="rtX" aria-label="Close without saving" style="position:static">×</button></div>
+   <div class="eyebrow muted">Reaction check · done</div>
+   <div class="rtbig"><b class="num">${med}</b><span>ms</span></div>
+   <p class="lede">Your typical tap today. <b>${verdict}</b> ${slow?`${slow===1?"One slow tap":slow+" slow taps"}${R.miss?" (including "+R.miss+" missed)":""}.`:"No slow taps."}${R.fs?` ${R.fs} too soon.`:""}</p>
+   ${svg}
+   <div class="rtkey"><span>● a tap</span><span>○ slow tap</span><span>| typical (median)</span></div>
+   <div class="eyebrow muted" style="margin-top:20px">When did you last have caffeine?</div>
+   <div class="rtctx" role="radiogroup" aria-label="When did you last have caffeine?">${[["before","Not yet today"],["after","Within 2 hours"],["earlier","Earlier today"]].map(([k,n])=>`<button role="radio" aria-checked="${ctx===k}" data-rc="${k}">${n}</button>`).join("")}</div>
+   <p class="note">This sorts your checks into before and after coffee.</p>
+   <button class="primary" id="rtSave" style="margin-top:14px">Save</button>
+   <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="rtExp">Save and see your experiment</button></p></div>`;
+   document.querySelectorAll("[data-rc]").forEach(b=>b.onclick=()=>{ctx=ctx===b.dataset.rc?null:b.dataset.rc;const y=el.scrollTop;draw();el.scrollTop=y});
+   const store=()=>{state.rt=[...(state.rt||[]),{ts:Date.now(),date:todayIso(),med,n:R.taps.length,slow,fs:R.fs,ctx,taps:R.taps}];save()};
+   $("#rtX").onclick=rtStop;
+   $("#rtSave").onclick=()=>{store();rtStop();render();toast("Reaction check saved")};
+   $("#rtExp").onclick=()=>{store();rtStop();render();openFocusTest()};
+   setTimeout(()=>noOrphans(el),0);};
+  draw();
+}
+function rtExpHTML(){
+  const su=state.setup,all=state.rt||[];
+  if(!all.length)return `<div class="rtexp"><div class="eyebrow muted">Reaction check</div><p class="why" style="margin-top:4px">A 30 second tap test. Run it before and after coffee on a few days, and this chart shows whether your coffee-free speed catches up as you taper.</p><button class="secondary" id="ftRT">Run a check</button></div>`;
+  const wk=x=>Math.max(0,Math.floor(diff(su.start,x.date)/7));
+  const by=k=>{const m={};all.filter(x=>x.ctx===k).forEach(x=>{(m[wk(x)]=m[wk(x)]||[]).push(x.med)});return m};
+  const B=by("before"),A=by("after"),ws=[...new Set([...Object.keys(B),...Object.keys(A)].map(Number))].sort((a,b)=>a-b);
+  const both=ws.filter(w=>B[w]&&A[w]);
+  let lede=`${all.length} ${all.length===1?"check":"checks"} so far. Tag them before or after coffee, a few of each, to see the gap.`;
+  if(both.length>=2){const a=both[0],z=both[both.length-1],g0=Math.round(rtMed(B[a])-rtMed(A[a])),g1=Math.round(rtMed(B[z])-rtMed(A[z]));
+    lede=g0>0?`In week ${a+1}, coffee made you ${g0} ms faster. By week ${z+1}, the gap was ${Math.max(0,g1)} ms.`:`In week ${a+1}, coffee didn't speed you up. By week ${z+1}, the gap was ${g1} ms.`}
+  else if(both.length===1){const a=both[0],g=Math.round(rtMed(B[a])-rtMed(A[a]));lede=`This week, after coffee you were ${Math.abs(g)} ms ${g>=0?"faster":"slower"}. Keep checking to see if the gap closes.`}
+  let svg="";
+  if(ws.length){
+    const vals=ws.flatMap(w=>[B[w]&&rtMed(B[w]),A[w]&&rtMed(A[w])]).filter(Boolean);
+    const lo=Math.floor((Math.min(...vals)-15)/10)*10,hi=Math.ceil((Math.max(...vals)+15)/10)*10;
+    const W=362,L=34,R=W-10,n=Math.max(ws[ws.length-1],ws[0]+1),Xw=w=>L+(w-ws[0])/(n-ws[0])*(R-L),Y=v=>24+(hi-v)/(hi-lo)*140;
+    svg=`<svg viewBox="0 0 ${W} 200" role="img" aria-label="Typical reaction time by week, before and after coffee"><text x="0" y="10" font-size="10" fill="var(--ink-2)" font-family="var(--display)">Typical tap, ms (lower is faster)</text>`;
+    [lo,Math.round((lo+hi)/2),hi].forEach(v=>svg+=`<line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${R}" y2="${Y(v).toFixed(1)}" stroke="var(--rule)"/><text x="0" y="${(Y(v)+4).toFixed(1)}" font-size="10" fill="var(--ink-2)" font-family="var(--display)">${v}</text>`);
+    const line=(M,dash,col,lab,dy)=>{const p=ws.filter(w=>M[w]).map(w=>[Xw(w),Y(rtMed(M[w]))]);if(!p.length)return "";
+      return `${p.length>1?`<polyline points="${p.map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="2.5" ${dash?'stroke-dasharray="5 4"':""}/>`:""}${p.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4.5" fill="${dash?"var(--paper)":col}" stroke="${col}" stroke-width="2"/>`).join("")}<text x="${p[0][0].toFixed(1)}" y="${(p[0][1]+dy).toFixed(1)}" font-size="12" font-weight="800" fill="${col}" font-family="var(--display)">${lab}</text>`};
+    const bF=ws.find(w=>B[w]),aF=ws.find(w=>A[w]);const bAbove=bF==null||aF==null||rtMed(B[bF])>=rtMed(A[aF]);
+    svg+=line(B,false,"currentColor","Before coffee",bAbove?-10:20)+line(A,true,"var(--ink-2)","After coffee",bAbove?20:-10);
+    ws.forEach((w,i)=>svg+=`<text x="${Xw(w).toFixed(1)}" y="194" font-size="10" fill="var(--ink-2)" text-anchor="${i===ws.length-1&&ws.length>1?"end":i===0?"start":"middle"}" font-family="var(--display)">Wk ${w+1}</text>`);
+    svg+=`</svg>`;
+  }
+  return `<div class="rtexp"><div class="eyebrow muted">Reaction check</div><p class="why" style="margin-top:4px;color:var(--ink)">${lede}</p>${svg}
+   <p class="note">That's the withdrawal-reversal idea: much of coffee's speed boost may be winning back what overnight withdrawal took. Scientists still debate how much. <span class="cite">(${srcLinks(["james2005","haskell2005"])})</span> A phone isn't a lab: touch screens add their own delay, so compare only with your own earlier checks.</p>
+   <button class="secondary" id="ftRT">Run a check now</button></div>`;
+}
+
 /* ---------- Craving log (self-monitoring paired with action: Michie 2009; EMA trials) ---------- */
 const TRIGS=["Tired","Stress","Smell or sight","Time of day","Bored","With others","Low mood","Not sure"];
 const WHERES=["Home","Work","Out","Traveling"];
@@ -2015,7 +2204,7 @@ function openCravings(){
 /* ---------- Research page: intro + topics ---------- */
 const SRC_GROUPS=[
  ["Withdrawal and tapering","Why gradual beats cold turkey, and how long symptoms last.",{ichd3:"Guidance",couturier1997:"Lab study",alstadhaug2020:"Trial",evans1999:"Trial",juliano2004:"Review",sigmon2009:"Trial",evatt2016:"Trial",evattNews:"News release",sweeney2019:"Survey",juliano2012:"Observational",cwsq2012:"Questionnaire study",webmd:"Guidance",jhu2004:"Guidance"}],
- ["Performance, focus and sleep","Whether coffee really sharpens you, and what it costs at night.",{rogers2010:"Trial",james2005:"Review",rogers2013:"Trial",rogers2005:"Trial",roehrs2008:"Review",sleepdiary:"Observational",haskell2005:"Trial",kaplan1997:"Trial",topup2005:"Trial",light2006:"Trial",smit2000:"Trial",brice2002:"Trial",drake2013:"Trial",abernethy1985:"Trial"}],
+ ["Performance, focus and sleep","Whether coffee really sharpens you, and what it costs at night.",{grant2017:"Validation study",rogers2010:"Trial",james2005:"Review",rogers2013:"Trial",rogers2005:"Trial",roehrs2008:"Review",sleepdiary:"Observational",haskell2005:"Trial",kaplan1997:"Trial",topup2005:"Trial",light2006:"Trial",smit2000:"Trial",brice2002:"Trial",drake2013:"Trial",abernethy1985:"Trial"}],
  ["Anxiety and sensitivity","Who reacts more, and what too much looks like.",{klevebrant2022:"Review",hoppe2025:"Trial",liu2024:"Review",okla2004:"Review",dsm5:"Guidance",greden1974:"Case report",stein1989:"Case report",genetics2023:"Review",rogers2010gene:"Trial",cyp1a2meds:"Review",hpsens:"Guidance"}],
  ["Why we drink it","Beliefs, motives and the cues that keep the habit going.",{caffeq2012:"Questionnaire study",mccq2018:"Questionnaire study",juliano2008exp:"Trial",context2009:"Trial",cues:"Trial"}],
  ["Cravings and hard days","Logging, if-then plans, urge surfing, naps, light and movement.",{michie2009:"Review",ema2015:"Trial",smartquit:"Observational",emaguilt:"Qualitative",gollwitzer2006:"Review",iidiet:"Review",bowen2009:"Trial",marlatt1999:"Review",reyner1997:"Trial",hayashi2003:"Trial",nap2003:"Trial",brooks2006:"Trial",light2021:"Trial",puetz2008:"Trial",goyal2014:"Review",water2014:"Trial"}],
@@ -2023,6 +2212,9 @@ const SRC_GROUPS=[
  ["How much caffeine","Measured amounts in coffee, decaf, tea, cola and chocolate.",{fdacaf:"Guidance",hccaf:"Guidance",webmdchoc:"Guidance",mccusker2006:"Lab measurement",mccusker2003:"Lab measurement"}]
 ];
 const SRC_KEY={
+ juliano2012:"Of people seeking help for caffeine dependence, 88% had already made serious attempts to cut back, 2.7 on average.",
+ hpsens:"Birth control pills, pregnancy and some medicines slow how fast your body clears caffeine.",
+ grant2017:"Checked against a standard 10 minute lab test, a 3 minute smartphone reaction test tracked lost and restored alertness during sleep deprivation.",
  ichd3:"Defines a caffeine-withdrawal headache: it starts within 24 hours of the last caffeine, eases within an hour of 100 mg, and is gone within 7 days.",
  couturier1997:"After 24 hours without caffeine, 10 of 20 healthy volunteers had a moderate to severe headache, and all recovered within an hour of caffeine.",
  alstadhaug2020:"In people with migraine, stopping caffeine suddenly set off severe migraine attacks in 7 of 9.",
@@ -2053,10 +2245,15 @@ function srcFinding(k){
   return "";
 }
 function noOrphans(root){
-  if(!root||(window.CSS&&CSS.supports&&CSS.supports("text-wrap","pretty")))return;
-  root.querySelectorAll("p,li,small").forEach(el=>{
+  /* never leave 1 or 2 short words alone on the last line: glue them to the word before */
+  if(!root)return;
+  root.querySelectorAll("p,li,small,h1,h2,h3,.lede,.why,.note,.donenudge,figcaption").forEach(el=>{
+    if(el.dataset.no)return;el.dataset.no=1;
     const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let last=null,n;while(n=w.nextNode())if(n.nodeValue.trim())last=n;
-    if(last)last.nodeValue=last.nodeValue.replace(/\s+(\S{1,12})\s*$/," $1");
+    if(!last)return;let v=last.nodeValue.replace(/\s+$/,"");
+    v=v.replace(/[ \t\n]+(\S+)$/," $1");
+    v=v.replace(/[ \t\n]+(\S+ \S+)$/,(m,x)=>x.length<=18?" "+x:m);
+    last.nodeValue=v+(last.nodeValue.match(/\s+$/)||[""])[0];
   });
 }
 function openResearch(){
