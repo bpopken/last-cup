@@ -1355,7 +1355,7 @@ function dataInfoHTML(){
 function openInfoSheet(title,eyebrow,html){
   lastFocus=document.activeElement;
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><div class="eyebrow muted">${eyebrow}</div><h2 id="sheetTitle">${title}</h2>${html}`;
-  $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
+  $("#sheet").scrollTop=0;$("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
 }
 function menuSummary(){
   const su=state.setup,P=phases(su),t=todayIso(),d=Math.max(0,diff(su.start,t)),end=addDays(su.start,P.total);
@@ -1524,11 +1524,15 @@ function forYouHTML(d){
   return `<div class="foryou"><div class="eyebrow muted">Your reason · ${esc(m.n)}</div><b>${m.h}</b><p>${m.p}</p><div class="cite">${srcLinks(m.s)}</div><div class="row">${act}<button class="linkbtn u" data-fy="why">Change reason</button></div></div>`;
 }
 function wireForYou(){document.querySelectorAll("[data-fy]").forEach(b=>b.onclick=()=>{const a=b.dataset.fy;a==="why"?openWhySheet():a==="focus"?openFocusTest():openPlans()})}
+/* Every new screen opens at its top. A redraw of the same screen (same title, e.g. after tapping a chip) keeps its place. */
 function sheetOpen(html){
   setTimeout(()=>noOrphans($("#sheet")),0);
-  if(!$("#sheet").classList.contains("open")){lastFocus=document.activeElement;$("#sheet").scrollTop=0}
-  $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>`+html;
-  $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;
+  const sh=$("#sheet"),was=sh.classList.contains("open"),prev=was&&$("#sheetTitle")?$("#sheetTitle").textContent:null;
+  if(!was)lastFocus=document.activeElement;
+  sh.innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>`+html;
+  const now=$("#sheetTitle")?$("#sheetTitle").textContent:null;
+  if(!was||prev!==now)sh.scrollTop=0;
+  sh.classList.add("open");$("#sheetBg").classList.add("open");$("#closeSheet").onclick=closeSheet;
 }
 function openWhySheet(){
   const sel=[...(state.why||[])];
@@ -2805,7 +2809,7 @@ function openCheckin(w){
    <div class="verdict"><div class="eyebrow" style="color:var(--accent)">Recommendation</div><h3>${esc(A.title)}</h3><p>${A.why}</p>${A.faster?`<p class="cite" style="font-family:var(--display)">${A.faster}</p>`:""}</div>
    <div class="btnrow">${A.options.map((o,i)=>`<button class="${i===0?"primary":"secondary"}" data-opt="${i}">${esc(o.label)}${preview[i]!==""&&preview[i]!==undefined?` <span style="font-weight:400;opacity:.75">· coffee free ${fmt(addDays(su.start,preview[i]),{month:"short",day:"numeric"})}</span>`:""}</button>`).join("")}</div>
    <p class="note">Currently ${endLabel(su).toLowerCase()} on ${fmt(addDays(su.start,P0.total),{month:"long",day:"numeric"})}. Symptom items follow four clusters of the validated Caffeine Withdrawal Symptom Questionnaire ${srcLinks(["cwsq2012"])}. The adjustment rules are this app's, built from the cited findings; no trial has tested these exact thresholds.</p>`;
-  $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
+  $("#sheet").scrollTop=0;$("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
   $("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
   $("#ciFocus").onclick=()=>openFocusTest(w);
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
@@ -2902,7 +2906,7 @@ function openHelp(){
    ${hardSecHTML()}
    <div class="eyebrow muted" style="margin-top:14px">Symptoms</div>
    <div class="tools">${SYMPTOMS.map((x,i)=>`<button class="tool" data-sym="${i}"><svg viewBox="0 0 28 28" aria-hidden="true">${ICONS[x.k]}</svg>${x.n}</button>`).join("")}</div>`;
-  $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
+  $("#sheet").scrollTop=0;$("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
   $("#closeSheet").onclick=closeSheet;
   document.querySelectorAll("#sheet [data-sym]").forEach(b=>b.onclick=()=>openSheet(+b.dataset.sym,true));
   if($("#plansGo"))$("#plansGo").onclick=openPlans;
@@ -2917,7 +2921,7 @@ function openSheet(i,fromHelp){
    <div class="eyebrow muted">${s.k==="wired"?"Too much caffeine":"Withdrawal toolkit"}</div><h2 id="sheetTitle">${esc(s.n)}</h2>
    <p class="why">${esc(s.why)} <span class="cite">${srcLinks(s.ws)}</span></p>
    ${s.r.map((r,j)=>`<div class="remedy"><h3><span class="num">${j+1}</span>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.s?`<div class="cite">${srcLinks([].concat(r.s))}</div>`:""}${r.act?`<button class="secondary act" data-act="${r.act}">${r.act==="surf"?"Start 60 seconds":"Make an if-then plan"}</button>`:""}</div>`).join("")}`;
-  $("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
+  $("#sheet").scrollTop=0;$("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
   $("#closeSheet").onclick=closeSheet;if($("#helpBack"))$("#helpBack").onclick=openHelp;$("#closeSheet").focus();
   document.querySelectorAll("#sheet [data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="surf"?openSurf({label:s.n,back:()=>openSheet(i,fromHelp)}):openPlans());
   $("#sheet").scrollTop=0;
