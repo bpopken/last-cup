@@ -1,6 +1,6 @@
 # Last Cup: handover
 
-Last updated December 4, 2026. Read this first when picking up the project in a new chat or project.
+Last updated December 5, 2026. Read this first when picking up the project in a new chat or project.
 
 ## Links
 
@@ -31,7 +31,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 
 **Copy**
 - No em dashes. Use periods, colons or commas.
-- **No one- or two-word last lines** on any wrapped text, mockups included. Reword shorter or bind the last words with `&nbsp;`. The app has a guard (`noOrphans`) for paragraphs. Headings use `text-wrap:balance` instead.
+- **No one- or two-word last lines** on any wrapped text, mockups included. Reword shorter or bind the last words with `&nbsp;`. The app has a guard (`noOrphans`) for paragraphs and citations: it glues the last three words when the last two are short (30 characters or less). Headings use `text-wrap:balance`, and short heading endings are bound with `&nbsp;`.
 - Spell out acronyms on first use. Lead with the answer. Plain words, short lines.
 - Cite every factual claim (see `SRC`). Never invent studies or numbers. Keep health claims modest.
 
@@ -84,7 +84,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `snd` | Unused, because sounds are on hold |
 
 **Content arrays**
-- `SRC` has 72 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
+- `SRC` has 73 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
 - **Adding a source** means adding it to all three, or `srcFinding()` falls back to the first sentence it can find.
 - The other content arrays:
   - `FACTS` (42 findings, one rotating on open)
@@ -93,13 +93,13 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
   - `BG_OPTS` (break-glass drinks)
   - `HEAD_KINDS`
   - `MOTIVES` (6 reasons)
-  - `OB_INTRO` (5 onboarding cards)
+  - `OB_INTRO` (5 onboarding story cards: two on why quitting is hard, three on how Last Cup helps. Cards can carry `rows` or `help` lists instead of a paragraph)
   - `TRIGS` and `WHERES` (craving log)
 - `SOUND_ON=false` turns the sound feature off.
 
 ## What's built (as of this handover)
 
-**Onboarding:** welcome, 5 intro cards (including cravings), then:
+**Onboarding:** welcome, then 5 story cards: you've tried before, your brain argues for the next cup, science sets the pace, it adapts as you go, help on hard days. Then:
 - mug, with measuring options
 - pour
 - mugs per day
@@ -185,8 +185,9 @@ Each row of artboards is one feature. The canvas layout file is `project/canvas.
 | 12200 | Evening note |
 | 13500 | Ahead of your taper: lock in or go back |
 | 14800 | Craving and Help merged, icon options |
+| 16100 | Onboarding: why it's hard, and how Last Cup helps |
 
-**Next free row:** y = 16100, with its title note at about y = 15800. Boards are 402 × 874, spaced 482 apart.
+**Next free row:** y = 17400, with its title note at about y = 17100. Boards are 402 × 874, spaced 482 apart.
 
 The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the app is the source of truth where they differ.
 
@@ -195,7 +196,7 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 `dev/tests/` holds Playwright scripts. They need Python, `playwright` and Chrome; point the `CHROME` environment variable at the binary if it isn't `/usr/bin/google-chrome`.
 
 - `seed.py` holds `SEED`, which fills in a realistic plan and logs. Use it with `page.evaluate(SEED, "easy"|"mid"|"hard")`.
-- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py` and `test_help_tab.py` each print what they check and end with `errs []` when there are no page errors.
+- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py` and `test_chart_tip.py` each print what they check and end with `errs []` when there are no page errors.
 - **Before shipping:**
   1. Pull the main `<script>` into a file and run `node --check` on it.
   2. Run `grep -c $'\u2014' index.html`, which counts em dashes. It must be 0.
@@ -234,3 +235,5 @@ Chrome can't reproduce Safari quirks, so test on a real iPhone when possible.
   - **Withdrawal slows reactions:** Rogers 2013 found that caffeine withdrawal slows simple reaction time.
   - **Not settled:** the withdrawal-reversal question is debated (James and Rogers 2005; Haskell 2005).
 - **Urge surfing:** tested in smokers (Bowen and Marlatt 2009), not in coffee drinkers. The app says so.
+- **Excuses:** Fotuhi et al. 2013 (smokers, International Tobacco Control survey) found justifications for smoking faded after quitting and returned with relapse. Confirmed from summaries; the full text wasn't read. Smokers only, and onboarding says so.
+- **77% cut:** from the American University release on Evatt 2016 (`evattNews`), not checked against the paper's own results.

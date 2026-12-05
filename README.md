@@ -1,23 +1,50 @@
 # Last Cup
 
-A phone-sized web app that helps you quit coffee by tapering how full you fill your mug. No milligram math: each day it shows a fill line, you pour to it, and the line drops a little until the mug is empty.
+Last Cup helps you quit coffee, or cut back, by how full you pour your mug instead of milligram math. Each day it shows a fill line. You pour to it, and the line drops a little until the mug is empty or you reach the level you chose.
 
-Built as a single self-contained `index.html` (no build step, no server, no dependencies beyond Google Fonts). Sized for iPhone 17 (402 pt wide) and works in any modern browser.
+Try it at [bpopken.github.io/last-cup](https://bpopken.github.io/last-cup/). It's one self-contained `index.html` with no build step, no server and no dependencies beyond Google Fonts. It's sized for iPhone 17 (402 × 874 points) and works in any modern browser.
 
-## Features
+## What it does
 
-- **Install prompt and menu.** Onboarding explains that Last Cup is a web app and walks iPhone and Android users through saving it to the Home Screen before setup, since an iPhone Home Screen app keeps its own data separate from Safari. A menu (top right) holds Edit plan, the fridge chart, install steps, a data and privacy explainer, sources, and Reset.
-- **Opening screen and first-run onboarding.** A brief launch screen on every open, then for new users a welcome, four short science cards, four one-question setup screens, and a plan reveal with your coffee-free date and a choice to start today or tomorrow.
-- **Personal taper plan.** Enter mug size, usual fill, mugs per day and coffee strength. The plan runs 4 to 6 weeks depending on your starting dose and never cuts more than about 25% of your starting amount per week.
-- **Fewer, fuller cups.** The plan tracks total daily coffee and splits it into the fewest cups that fit in a full mug, so two 50% cups become one full cup.
-- **Daily logger with a mug drawing.** Black outline mug on white, hatched to show what you poured, with an orange line for today's target.
-- **Symptom check.** Rate headache, focus, mood and fatigue each day (None, Mild, Moderate, Severe), based on four clusters of the Caffeine Withdrawal Symptom Questionnaire.
-- **Weekly check-in.** Reviews logged caffeine and symptoms, then recommends holding, slowing down, resetting from your actual level, or keeping going, and shows the new coffee-free date before you apply it.
-- **What to expect tomorrow.** After you log, a banner explains tomorrow's pour and the likely withdrawal timing.
-- **A research finding on every open.** 24 rotating findings, each linked to its source study.
-- **Progress chart.** Daily caffeine vs plan, with the planned fill % and cup count for every day.
-- **Withdrawal toolkit.** Tap a symptom for evidence-based alternatives (acetaminophen or ibuprofen, walks, daylight, 10 minute naps, meditation).
-- **Fridge chart.** A letter-size printable sheet with a bar chart and a check-off calendar, one box per cup. Save it as an image and print from Photos.
+### Setup
+
+A short welcome and five intro cards, then one question per screen:
+
+- your mug, pour and mugs per day
+- coffee strength
+- a two-page caffeine sensitivity screener
+- your goal: quit, or cut back to 1 cup, 200 milligrams (mg) or 100 mg
+- your main reason for drinking coffee, with a finding about it
+
+It ends with a plan reveal. Every setup screen fits without scrolling.
+
+### Four tabs
+
+- **Today.** A mug drawing with today's orange fill line and a Log button. Once you log, it becomes "All done for today," with a one-line look at tomorrow and at most one gentle nudge. Today never scrolls.
+- **Progress.** Daily caffeine against the plan, plus a section on headaches by kind, craving stats, a focus test and the weekly check-in.
+- **Help.** "Craving right now? Surf it." sits at the top, with a quick craving log and your if-then plans. Below are hard-day kits for poor sleep, travel and deadlines, and tips for each withdrawal symptom.
+- **Learn.** A rotating research finding, a Research page of cited sources grouped by topic, and benefits in context.
+
+### Tools for hard moments
+
+- **Urge surfing.** A full-screen, 60-second wave. Rate the urge before and after and see the change.
+- **Headache help.** Pick the kind: fuzzy, throbbing or behind the eyes. Each kind gets its own advice, and repeated headaches can pause or slow the plan.
+- **Break glass.** A measured small amount of caffeine, such as green tea or cola, for a day you really need it. It's logged without breaking the plan.
+- **Reaction check.** A 30-second tap test you can take before and after coffee, to see whether it really sharpens you.
+
+### A plan that adapts
+
+- **Weekly check-in.** It reviews your logs and symptoms, then suggests holding, slowing down, resetting or keeping going.
+- **Lock-in.** After 3 days in a row under target, the app offers to restart the line from your new lower level. You can go back later.
+- **Your measure.** Track fill as a percentage, milliliters, ounces or cups.
+- **Fridge chart.** A printable chart of the whole plan, saved as an image.
+- **Evening notes.** An optional prompt after 5 pm.
+
+## Data and privacy
+
+Everything is saved on your device in `localStorage`. Nothing is sent to a server, and nothing syncs between devices. Backup and restore are in the menu.
+
+On iPhone, add the app to your Home Screen and open it from the icon. Safari can erase a site's data after 7 days of use without a visit. Home Screen apps are exempt, and the two keep separate data.
 
 ## Run it
 
@@ -25,23 +52,20 @@ Open `index.html` in a browser. To use it on your phone, host it with GitHub Pag
 
 1. In the repo, go to **Settings > Pages**.
 2. Under **Build and deployment**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. Open the published URL on your phone and use **Share > Add to Home Screen**.
-
-## Data and privacy
-
-All logs are stored in `localStorage` on the device you use. Add the app to your Home Screen and set it up from the icon: on iPhone, Safari can clear a site's data after 7 days of Safari use without a visit, Home Screen apps are exempt, and the two do not share data. Nothing is sent to a server, and data does not sync between devices or browsers. Clearing site data erases your log.
+3. Open the published address on your phone and use **Share > Add to Home Screen**.
 
 ## The science
 
-The taper follows the gradual reduction approach used in Johns Hopkins trials:
+Every claim in the app cites a source, and the full list is on the Research page. The app says plainly when evidence is weak or mixed.
 
-- Evatt, Juliano & Griffiths, *J Consult Clin Psychol*, 2016: a 5 week progressive reduction cut intake substantially, with no significant rebound for up to a year.
-- Sweeney et al., *Drug Alcohol Depend*, 2019: the program also worked as a self-guided manual.
-- Juliano & Griffiths, *Psychopharmacology*, 2004: withdrawal starts 12 to 24 hours after a cut, peaks at 20 to 51 hours and lasts 2 to 9 days.
-- Rogers et al., *Neuropsychopharmacology*, 2010, and James & Rogers, *Psychopharmacology*, 2005: in regular users, caffeine's apparent benefits are mostly the reversal of withdrawal.
+- **Taper.** The plan follows the gradual reduction approach tested at Johns Hopkins (Evatt, Juliano and Griffiths, 2016; Sweeney et al., 2019). It never cuts more than about 25% of your starting amount in a week.
+- **Withdrawal timing.** Symptoms usually start 12 to 24 hours after a cut, peak at 20 to 51 hours and last 2 to 9 days (Juliano and Griffiths, 2004).
+- **Symptom check.** The daily ratings follow four clusters of the Caffeine Withdrawal Symptom Questionnaire (Juliano et al., 2012).
+- **Reaction check.** A 3-minute smartphone reaction test held up against a 10-minute lab test (Grant et al., 2017). Whether caffeine helps regular users beyond reversing withdrawal is still debated (James and Rogers, 2005).
+- **Urge surfing.** It has been tested in smokers (Bowen and Marlatt, 2009), not in coffee drinkers.
 
-Full source links are listed inside the app. The weekly check-in thresholds are this app's own rules built from these findings; no trial has tested those exact numbers.
+The check-in and lock-in thresholds are this app's own rules, built from these findings. No trial has tested those exact numbers.
 
 ## Disclaimer
 
-Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.
+Not medical advice. If you are pregnant, take medication for attention deficit hyperactivity disorder (ADHD) or your heart, or have an anxiety disorder, check your plan with a clinician.
