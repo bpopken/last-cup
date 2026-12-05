@@ -73,6 +73,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `checkins` | Weekly check-ins |
 | `sens` | Caffeine sensitivity screener result |
 | `why` | Main reason for drinking coffee |
+| `quitWhy` | Main reason to cut back `{k, own}`: `k` from `QUIT_WHY` (health, sleep, depend, anxious, doctor, other), `own` is their own words, up to 80 characters. Shown on Help, the urge-surf start and Menu › You |
 | `plans` | If-then plans |
 | `cravings`, `surfs` | Craving log and urge-surf history |
 | `bg` | Break-glass days |
@@ -86,7 +87,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `snd` | Unused, because sounds are on hold |
 
 **Content arrays**
-- `SRC` has 73 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
+- `SRC` has 74 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
 - **Adding a source** means adding it to all three, or `srcFinding()` falls back to the first sentence it can find.
 - The other content arrays:
   - `FACTS` (42 findings, one rotating on open)
@@ -108,7 +109,8 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - strength
 - the 2-page caffeine sensitivity screener
 - goal: quit, or cut back to 1 cup, 200 mg or 100 mg
-- the one main reason, with a finding
+- why cut back now (`QUIT_WHY`, pick one, with a finding and optional own words)
+- why you drink it (`MOTIVES`), with a finding
 - the plan reveal
 
 Every screen fits without scrolling, with Next pinned.
@@ -189,8 +191,9 @@ Each row of artboards is one feature. The canvas layout file is `project/canvas.
 | 14800 | Craving and Help merged, icon options |
 | 16100 | Onboarding: why it's hard, and how Last Cup helps |
 | 17400 | Tap any amount: mg, oz or ml |
+| 18700 | Your reason to cut back, and where it comes back |
 
-**Next free row:** y = 18700, with its title note at about y = 18400. Boards are 402 × 874, spaced 482 apart.
+**Next free row:** y = 20000, with its title note at about y = 19700. Boards are 402 × 874, spaced 482 apart.
 
 The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the app is the source of truth where they differ.
 
@@ -199,7 +202,7 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 `dev/tests/` holds Playwright scripts. They need Python, `playwright` and Chrome; point the `CHROME` environment variable at the binary if it isn't `/usr/bin/google-chrome`.
 
 - `seed.py` holds `SEED`, which fills in a realistic plan and logs. Use it with `page.evaluate(SEED, "easy"|"mid"|"hard")`.
-- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py` and `test_units.py` each print what they check and end with `errs []` when there are no page errors.
+- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py`, `test_units.py` and `test_why.py` each print what they check and end with `errs []` when there are no page errors.
 - **Before shipping:**
   1. Pull the main `<script>` into a file and run `node --check` on it.
   2. Run `grep -c $'\u2014' index.html`, which counts em dashes. It must be 0.
@@ -239,4 +242,5 @@ Chrome can't reproduce Safari quirks, so test on a real iPhone when possible.
   - **Not settled:** the withdrawal-reversal question is debated (James and Rogers 2005; Haskell 2005).
 - **Urge surfing:** tested in smokers (Bowen and Marlatt 2009), not in coffee drinkers. The app says so.
 - **Excuses:** Fotuhi et al. 2013 (smokers, International Tobacco Control survey) found justifications for smoking faded after quitting and returned with relapse. Confirmed from summaries; the full text wasn't read. Smokers only, and onboarding says so.
+- **Reasons to cut back:** Juliano 2012 (94 treatment seekers): health concerns 59%, not wanting to be dependent 35%, 43% advised by a medical professional to cut back. Rodda 2020 (online survey on cutting back): sleep problems and dependence worries were the harms cited most. Both checked against abstracts, not full text.
 - **77% cut:** from the American University release on Evatt 2016 (`evattNews`), not checked against the paper's own results.

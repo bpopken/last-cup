@@ -18,4 +18,4 @@ async def main():
                 print(vw,"step",st,"fits:",fits,"orphans:",await pg.evaluate(ORPH),"clipped:",await pg.evaluate(CLIP))
             await pg.close()
         print("errs",errs);await b.close()
-asyncio.run(main())
+if __name__=="__main__":asyncio.run(main())
