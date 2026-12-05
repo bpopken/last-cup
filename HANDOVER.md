@@ -1,0 +1,236 @@
+# Last Cup: handover
+
+Last updated December 4, 2026. Read this first when picking up the project in a new chat or project.
+
+## Links
+
+| What | Where |
+|---|---|
+| Code (source of truth) | https://github.com/bpopken/last-cup |
+| Live app (GitHub Pages) | https://bpopken.github.io/last-cup/ |
+| Live app (Claude artifact) | https://claude.ai/artifact/5ND5EUawzjvnvtfVq13Z3G (slug `235a9d31-ea64-4dec-a905-449684fbd653`) |
+| Mockup canvas (Claude Design artifact) | https://claude.ai/artifact/HUqXw6pTkdhJoMYxMPTDB1 (slug `857535c7-5aa9-478e-9241-b6f1be07b924`) |
+| Latest commit at handover | `8c1e6dd` Merge Craving into a Help tab |
+
+The Claude artifact and GitHub Pages serve the same `index.html`. Keep them in step: every shipped change goes to both.
+
+## What Last Cup is
+
+A phone web app that helps people taper off coffee by mug fill level instead of milligram math. Each day it shows a fill line, you pour to it, and the line drops until the mug is empty (or, for people cutting back, until they reach a level they chose). It is evidence-based: every claim on screen cites a study, and the app is honest about weak or mixed evidence (for example, the withdrawal-reversal debate, and that urge surfing has only been tested in smokers).
+
+There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) with fill lines. See "Open items".
+
+## How we work (standing rules)
+
+**Process**
+1. Research the claim first, then propose in plain words.
+2. **Mock it on the canvas before building.** New features and new screens get artboards on the Design artifact first. Small fixes to existing screens can go straight to the build. "Build it all" or "go ahead" means build without a mockup.
+3. Build only after approval, then test, publish to the artifact, and commit and push to GitHub.
+4. After in-depth work, ask whether the process should become a skill.
+5. Never delete files or data without approval.
+
+**Copy**
+- No em dashes. Use periods, colons or commas.
+- **No one- or two-word last lines** on any wrapped text, mockups included. Reword shorter or bind the last words with `&nbsp;`. The app has a guard (`noOrphans`) for paragraphs. Headings use `text-wrap:balance` instead.
+- Spell out acronyms on first use. Lead with the answer. Plain words, short lines.
+- Cite every factual claim (see `SRC`). Never invent studies or numbers. Keep health claims modest.
+
+**Design**
+- Area 17, Edward Tufte and Cole Nussbaumer Knaflic, not a default "house" look: Archivo (display) and Source Serif 4 (body), black ink on white, fine rules, direct labels, no decoration.
+- **One accent, one meaning.** Orange `--accent` `#e8480c` marks today's target, hard-day help, the Help tab bolt and the urge-surf wave, and caffeine-sensitivity flags. It's never used for success states (those use ✓).
+- **Today must never scroll.** It's a calm screen for tired people. Once logged, it becomes "All done for today."
+- **Every menu, sheet and tab opens at its top.** Only a redraw of the same screen (same title) keeps its scroll position.
+- iPhone 17 is 402 × 874 pt. 44 px tap targets. Test at 402 × 874, 375 × 667 and 440 × 956.
+
+**Git**
+- Commit and push as the user: `git -c user.name="bpopken" -c user.email="ben@bpopken.com" commit ...`
+- No Claude co-author line in commits.
+
+## Architecture
+
+- **One file:** `index.html` holds markup, CSS and JS inline. No build step, no server, no dependencies beyond Google Fonts.
+- **Storage:** everything is in `localStorage` under the key `lastcup.v1`, on the device only. Nothing syncs.
+- **Rendering:** a global `render()` draws the current tab (`tab` = `today`, `progress`, `help`, `learn`) into `#app`. Sheets go through `sheetOpen(html)`. Full-screen takeovers are `#surfx` (urge surfing) and `#rtx` (reaction check).
+- **Other files:**
+  - `manifest.webmanifest` and the icons make it installable.
+  - `README.md` is the public description. It's partly out of date: it predates the Help tab and the newer features.
+
+**Plan engine** (search for these names):
+- `segs(su)` builds the taper as segments from `state.setup` plus adjustments in `state.adj`.
+- `rawFill(su,day)` gives the target fill as a percentage per mug at the starting mug count. It's floored by `goalRaw` for people cutting back.
+- `planFor(su,day)` returns `{fill, mugs, mg}`. `phases(su)` returns totals, memoized in `_pc`; reset it with `_pc={k:null}` after changing `state.adj`.
+- `applyAdj({start,hold,rate},day)` is how every plan change happens: weekly check-in, a headache hold, smaller steps and lock-ins.
+- `mgOf`, `cupLbl`, `logFill`, `isCut`, `endLabel` and `planNow()` (today's state, whether you're holding, current rate) are helpers.
+
+**State keys:**
+
+| Key | What it holds |
+|---|---|
+| `setup` | The plan: mug size, mugs, strength, start date. `goal:{type:"cut",mg}` for people cutting back |
+| `adj` | Plan adjustments. Lock-in entries carry `lock:true` |
+| `logs` | Per-day log: `{fill, mugs, sx:{head,focus,mood,tired}, hk}`. `hk` is the headache kind: `fuzzy`, `throb` or `eyes` |
+| `checkins` | Weekly check-ins |
+| `sens` | Caffeine sensitivity screener result |
+| `why` | Main reason for drinking coffee |
+| `plans` | If-then plans |
+| `cravings`, `surfs` | Craving log and urge-surf history |
+| `bg` | Break-glass days |
+| `rt`, `rtNudge` | Reaction checks `{date, med, n, slow, fs, ctx:"before"/"after"/"earlier", taps}` and the nudge toggle |
+| `notes`, `notePrompt` | Evening notes `{date:{text,ts}}` and the after-5 pm prompt toggle |
+| `lockStack`, `lockAskAfter` | Lock-in history (the `adj` snapshot before each lock) and when to ask again |
+| `headAskUntil`, `zeroAskUntil` | Snooze dates for nudges |
+| `askTriggers` | Whether to ask questions after surfing |
+| `surfIntro`, `onboarded`, `factIdx`, `unit` | Flags, the rotating finding, how you measure (%, ml, oz or cups) |
+| `snd` | Unused, because sounds are on hold |
+
+**Content arrays**
+- `SRC` has 72 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
+- **Adding a source** means adding it to all three, or `srcFinding()` falls back to the first sentence it can find.
+- The other content arrays:
+  - `FACTS` (42 findings, one rotating on open)
+  - `SYMPTOMS` (9 symptom sheets)
+  - `HARD` (sleep, travel, deadline)
+  - `BG_OPTS` (break-glass drinks)
+  - `HEAD_KINDS`
+  - `MOTIVES` (6 reasons)
+  - `OB_INTRO` (5 onboarding cards)
+  - `TRIGS` and `WHERES` (craving log)
+- `SOUND_ON=false` turns the sound feature off.
+
+## What's built (as of this handover)
+
+**Onboarding:** welcome, 5 intro cards (including cravings), then:
+- mug, with measuring options
+- pour
+- mugs per day
+- strength
+- the 2-page caffeine sensitivity screener
+- goal: quit, or cut back to 1 cup, 200 mg or 100 mg
+- the one main reason, with a finding
+- the plan reveal
+
+Every screen fits without scrolling, with Next pinned.
+
+**Today**
+- **Before logging:** the mug with today's orange fill line and a Log button on its own line.
+- **After logging:** "All done for today."
+  - **What it shows:** what you had, "You got this. Come back tomorrow." and a one-line tomorrow summary that opens the details.
+  - **At most one nudge**, in this order:
+    1. "Keep going to zero?" (cut-back users at their level)
+    2. "Headache today? What helps"
+    3. "3 days under target. Lock in the lower level"
+    4. after 5 pm, "How did today go? Add a note"
+    5. "Got 30 seconds? Check your reaction time"
+
+**Progress**
+- **The main chart:** daily caffeine against the plan. A dashed "Before lock-in" ghost line appears after you lock in, and the break-glass and keep-going cards sit below the chart.
+- **Headaches:** a section with a caffeine strip above headache bars by kind, a count by kind, and a smaller-steps suggestion.
+- **The rest:** craving stats, the focus test (now led by the reaction check experiment chart) and the weekly check-in.
+
+**Help tab** (orange bolt; Craving and Help were merged)
+- **At the top:** "Craving right now? Surf it.", with a curling-wave icon, plus "Just log a craving" and "Your if-then plans".
+- **Below:** Hard day (sleep, travel, deadline, each with tips and break glass), then the symptom tiles, with icons.
+- **Headache:**
+  - **The picker:** fuzzy, throbbing or behind the eyes. Each kind has its own advice.
+  - **Throbbing:** a hold-2-days button after repeated headaches.
+  - **Behind the eyes:** break glass, "make my steps smaller" and a migraine note.
+  - **Quiet note:** "Doesn't fit the pattern?"
+
+**Urge surfing:** a full-screen takeover.
+- **The steps:**
+  1. Intro on first use.
+  2. Rate the urge to start.
+  3. A 60-second wave with a countdown.
+  4. Rate it again and see a before/after chart.
+  5. Optional questions on triggers and where you were, which can be turned off in the menu.
+
+**Reaction check:** a 30-second tap test, kept out of the tab bar.
+- **How it works:** a dot appears every 2 to 5 seconds. Tapping early counts as "Too soon", and 3 seconds without a tap is a miss.
+- **The result:** your typical (median) tap time against your usual range, then a before/after-coffee tag.
+- **Your experiment:** a weekly before-and-after-coffee chart inside the focus test.
+
+**Lock-in:**
+- **When it asks:** after 3 days in a row at least 5% under target. Not on break-glass days or after a moderate or severe headache.
+- **What it does:** restarts the line from your highest low day at the same pace.
+- **Go back:** undoes lock-ins only. Holds and pace changes made since then carry over. Available from Progress and from Menu › Your goal.
+
+**Menu** (grouped)
+
+| Section | Rows |
+|---|---|
+| You | reason, sensitivity, if-then plans, questions after surfing, notes, craving log |
+| Your plan | goal, edit plan, how you measure, reaction check and its nudge, fridge chart |
+| App and data | Home Screen, backup and restore, privacy |
+| About | Research, replay intro |
+
+Reset is a quiet link at the bottom.
+
+**Learn:** rotating findings, a research page with collapsed topic groups (one open at a time), and benefits in context.
+
+## Mockup canvas
+
+Each row of artboards is one feature. The canvas layout file is `project/canvas.json` in the Design artifact. Read it before adding rows.
+
+| Row (y) | Topic |
+|---|---|
+| 0 | Hard day kit |
+| 1300 | Urge surfing takeover |
+| 2600 | Surf, one tap away |
+| 3900 | Menu in sections |
+| 5400 | Cravings and research |
+| 7000 | Headaches |
+| 8300 | Calm home: all done for today |
+| 9600 | Reaction check |
+| 10900 | Moving cards off Today, nudge toggle |
+| 12200 | Evening note |
+| 13500 | Ahead of your taper: lock in or go back |
+| 14800 | Craving and Help merged, icon options |
+
+**Next free row:** y = 16100, with its title note at about y = 15800. Boards are 402 × 874, spaced 482 apart.
+
+The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the app is the source of truth where they differ.
+
+## Testing
+
+`dev/tests/` holds Playwright scripts. They need Python, `playwright` and Chrome; point the `CHROME` environment variable at the binary if it isn't `/usr/bin/google-chrome`.
+
+- `seed.py` holds `SEED`, which fills in a realistic plan and logs. Use it with `page.evaluate(SEED, "easy"|"mid"|"hard")`.
+- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py` and `test_help_tab.py` each print what they check and end with `errs []` when there are no page errors.
+- **Before shipping:**
+  1. Pull the main `<script>` into a file and run `node --check` on it.
+  2. Run `grep -c $'\u2014' index.html`, which counts em dashes. It must be 0.
+  3. Look at screenshots at the three phone sizes, checking for orphans and overflow.
+
+Chrome can't reproduce Safari quirks, so test on a real iPhone when possible.
+
+## Open items
+
+1. **Mug calibration.** The fill lines in `mug/` are provisional, built on assumed dimensions: the print area starting about 10 mm above the base and a straight inner wall about 73 mm across.
+   - **What's needed:** print `mug/lastcup-mug-test-ruler.png` on a test mug, add water in 25 g steps and record the water height in mm against the ruler.
+   - **Then:** regenerate the fill lines with `mug/gen.py`.
+2. **Sounds are on hold** (`SOUND_ON=false`). The ideas were pour, drip and steam ritual sounds for logging and completing things. Revisit only if asked.
+3. **Real-device testing on an iPhone**, especially Home Screen install, storage and the reaction check's touch timing.
+4. **README is out of date.** It describes the older five-tab app and four science cards. Refresh it from this file.
+5. **Skill proposals** were offered in chat and may or may not have been saved:
+   - digital-product-design (no-orphans rule, open-at-top rule)
+   - evidence-to-feature
+   - second-half-app-builder
+   - evidence-based-tracker-app
+   - maine-adult-soccer-site
+
+   Check the saved skills.
+
+## Research notes worth keeping
+
+- **Taper:** gradual reduction following the Johns Hopkins trials (Evatt 2016; Sweeney 2019), never more than about 25% of the starting amount per week.
+- **Withdrawal timing:** onset 12 to 24 hours, peak 20 to 51 hours, gone in 2 to 9 days (Juliano and Griffiths 2004).
+- **Withdrawal headache:**
+  - **Definition:** the ICHD-3 (International Classification of Headache Disorders) criteria under 8.3.1.
+  - **How common:** Couturier 1997 found that half of 20 volunteers got a moderate to severe headache after 24 hours without caffeine, and all recovered within an hour of caffeine.
+  - **Migraine:** Alstadhaug 2020 found that stopping caffeine suddenly set off severe migraine attacks in 7 of 9 people with migraine.
+  - **"Behind the eyes":** no research sorts withdrawal headaches by where they hurt. The app says so.
+- **Reaction time:**
+  - **Phone tests work:** a 3-minute smartphone reaction test was valid against a 10-minute lab test (Grant et al. 2017, not Basner).
+  - **Withdrawal slows reactions:** Rogers 2013 found that caffeine withdrawal slows simple reaction time.
+  - **Not settled:** the withdrawal-reversal question is debated (James and Rogers 2005; Haskell 2005).
+- **Urge surfing:** tested in smokers (Bowen and Marlatt 2009), not in coffee drinkers. The app says so.
