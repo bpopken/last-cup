@@ -561,6 +561,13 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .obex{width:100%;box-sizing:border-box;text-align:left;border-top:1.5px solid var(--ink);font-family:var(--body);font-style:italic;font-size:clamp(19px,2.9vh,26px);line-height:1.15}
 .obex div{padding:min(6px,.7vh) 0;border-bottom:1px solid var(--rule);white-space:nowrap}.obex div:nth-child(2){padding-left:9%}.obex div:nth-child(3){padding-left:18%}
 .obrows{border-top:1.5px solid var(--ink)}
+.qwpick{grid-template-columns:1fr 1fr}
+.qwfind{border-top:1.5px solid var(--ink);margin-top:10px;padding-top:8px}.qwfind p{margin:0;font-family:var(--body);font-size:clamp(14px,1.85vh,15px);line-height:1.4}.qwfind b{font-family:var(--display)}.qwfind .cite{margin-top:4px}
+.qwlab{display:block;margin-top:10px;font-size:12px;font-weight:700}
+.qwown{margin-top:4px;width:100%;box-sizing:border-box;min-height:44px;border:1.5px solid var(--ink);border-radius:2px;padding:8px 10px;font-family:var(--body);font-size:16px;background:var(--paper);color:var(--ink)}
+.qwrow{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);padding:10px 0;margin:0 0 12px;color:var(--ink);font:inherit;min-height:44px}
+.qwrow .eyebrow{font-weight:800}.qwrow b{display:block;font-size:17px;font-weight:900}.qwrow i{display:block;font-family:var(--body);font-size:16px;margin-top:2px}
+.sxwhy{border-top:1.5px solid var(--ink);margin-top:22px;padding-top:10px}.sxwhy p{margin:4px 0 0;font-family:var(--body);font-style:italic;font-size:22px;line-height:1.25}
 .obrows div{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:min(9px,1vh) 0;border-bottom:1px solid var(--rule)}
 .obrows b{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding-top:2px}
 .obrows p,.obhelp p{margin:0;font-family:var(--body);font-size:clamp(14px,1.85vh,16px);line-height:1.35}
@@ -658,6 +665,7 @@ const SRC={
   sleepdiary:{c:"MIDUS 7-day caffeine and sleep diary study",u:"https://midus.wisc.edu/findings/pdfs/2056.pdf"},
   gollwitzer2006:{c:"Gollwitzer & Sheeran, if-then plans meta-analysis, 2006 (NCI summary)",u:"https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions"},
   iidiet:{c:"Meta-analysis of if-then plans for healthy eating, Advances in Consumer Research vol. 44",u:"https://repositorio.comillas.edu/jspui/bitstream/11531/18590/1/acr_vol44_1021707.pdf"},
+  rodda2020:{c:"Rodda et al., Mechanisms for the reduction of caffeine consumption: what, how and why, Drug Alcohol Depend, 2020",u:"https://www.sciencedirect.com/science/article/abs/pii/S0376871620301897"},
   fotuhi2013:{c:"Fotuhi et al., Patterns of cognitive dissonance-reducing beliefs among smokers, Tobacco Control, 2013",u:"https://www.semanticscholar.org/paper/Patterns-of-cognitive-dissonance-reducing-beliefs-a-Fotuhi-Fong/988c233a74235ad47aa1cfc23e94c38a7f57917b"},
   bowen2009:{c:"Bowen & Marlatt, Psychol Addict Behav, 2009",u:"https://pubmed.ncbi.nlm.nih.gov/20025372/"},
   juliano2008exp:{c:"APA Monitor on Juliano's expectancy research, 2008",u:"https://www.apa.org/monitor/2008/04/caffeine"},
@@ -1408,6 +1416,7 @@ function openMenu(){
    ${has?`<div class="msec">You</div><ul class="menu">
     <li><button data-m="why">Your main reason <small>${state.why&&state.why[0]?MOTIVES.find(m=>m.k===state.why[0]).n:"Pick one"}</small></button></li>
     <li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"Likely",some:"Some signs",typical:"Typical"}[state.sens.level]:"Take the screener"}</small></button></li>
+    <li><button data-m="quitwhy">Why you're cutting back <small>${state.quitWhy&&state.quitWhy.k?qwOf(state.quitWhy.k).n:"Pick one"}</small></button></li>
     <li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?state.plans.length+" saved":"None yet"}</small></button></li>
     <li><button data-m="asktrig">Questions after surfing <small>${state.askTriggers===false?"Off · just surf":"On"}</small></button></li>
     <li><button data-m="notes">Your notes <small>${Object.keys(state.notes||{}).length?Object.keys(state.notes).length+" saved":"After 5 pm"}</small></button></li>
@@ -1440,6 +1449,7 @@ function openMenu(){
     else if(m==="fridge"){closeSheet();openFridge()}
     else if(m==="sens")openSensSheet();
     else if(m==="why")openWhySheet();
+    else if(m==="quitwhy")openQuitWhySheet();
     else if(m==="cravings")openCravings();
     else if(m==="notes")openNotes();
     else if(m==="asktrig"){state.askTriggers=state.askTriggers===false;save();b.querySelector("small").textContent=state.askTriggers===false?"Off · just surf":"On";return}
@@ -1550,6 +1560,33 @@ const REASON_FINDING={
 function reasonFindingHTML(k){const f=REASON_FINDING[k];if(!f)return "";return `<div class="sensc" aria-live="polite"><div class="eyebrow muted">What research found</div><b class="h">${f.h}</b><p style="font-family:var(--body);font-size:15px;line-height:1.4;margin:4px 0 0">${f.p}</p><div class="cite" style="margin-top:6px">${srcLinks(f.s)}</div></div>`}
 function whyPickHTML(sel){return `<div class="pick" role="radiogroup" aria-label="Your main reason for drinking coffee">${MOTIVES.map(m=>`<button data-why="${m.k}" role="radio" aria-checked="${sel[0]===m.k}" aria-pressed="${sel[0]===m.k}">${m.n}</button>`).join("")}</div>`}
 function wireWhy(sel,onChange){document.querySelectorAll("[data-why]").forEach(b=>b.onclick=()=>{const k=b.dataset.why,had=sel[0]===k;sel.length=0;if(!had)sel.push(k);onChange()})}
+/* Why cut back: the person's own reason to quit, reused on Help, the urge-surf start and Menu > You */
+const QUIT_WHY=[
+ {k:"health",n:"Better health",h:"The reason named most.",p:"Among people who sought help cutting caffeine, 59% named health concerns. Gradual reduction is the approach Johns Hopkins trials tested.",s:["juliano2012","evatt2016"]},
+ {k:"sleep",n:"Sleep better",h:"Caffeine costs sleep you don't feel.",p:"In a study of 12 healthy sleepers tracked at home, 400\u00a0mg six hours before bed cut sleep by more than an hour, and they didn't notice. Your plan has you finish coffee early in the day.",s:["drake2013"]},
+ {k:"depend",n:"Stop needing it",h:"You're in good company.",p:"Among people who sought help, 35% said they didn't want to depend on caffeine. Johns Hopkins researchers found that as little as one standard cup a day can produce dependence.",s:["juliano2012","jhu2004"]},
+ {k:"anxious",n:"Feel less anxious",h:"Worth testing on yourself.",p:"A 2024 meta-analysis of studies in healthy people found caffeine intake was linked to more anxiety, and even low doses moderately raised the risk.",s:["liu2024"]},
+ {k:"doctor",n:"A doctor's advice",h:"Common, and worth mentioning.",p:"Among people who sought help, 43% had been advised by a medical professional to cut back or stop. Tell your clinician you're tapering gradually.",s:["juliano2012"]},
+ {k:"other",n:"Something else",h:"",p:"",s:[]}
+];
+const qwOf=k=>QUIT_WHY.find(x=>x.k===k);
+function qwPickHTML(q){return `<div class="pick qwpick" role="radiogroup" aria-label="Your main reason to cut back">${QUIT_WHY.map(x=>`<button data-qw="${x.k}" role="radio" aria-checked="${q.k===x.k}" aria-pressed="${q.k===x.k}">${x.n}</button>`).join("")}</div>`}
+function qwFindingHTML(q){const x=qwOf(q.k);if(!x||!x.p)return "";return `<div class="qwfind" aria-live="polite"><p><b>${x.h}</b> ${esc(x.p)}</p><div class="cite">${srcLinks(x.s)}</div></div>`}
+function qwOwnHTML(q){return `<label class="qwlab" for="qwOwn">In your own words (optional)</label><input id="qwOwn" class="qwown" maxlength="80" autocomplete="off" placeholder="${q.k==="sleep"?"I want to wake up rested":"Say it the way you'd say it to a friend"}" value="${esc(q.own||"")}">`}
+function wireQw(q,onChange){document.querySelectorAll("[data-qw]").forEach(b=>b.onclick=()=>{const own=$("#qwOwn");if(own)q.own=own.value;q.k=q.k===b.dataset.qw?"":b.dataset.qw;onChange()});const own=$("#qwOwn");if(own)own.oninput=()=>{q.own=own.value.slice(0,80)}}
+function qwText(q=state.quitWhy){if(!q||!q.k)return null;const own=(q.own||"").trim();return {label:qwOf(q.k).n,own}}
+function qwRowHTML(){const t=qwText();if(!t)return "";return `<button class="qwrow" id="hWhy"><span class="eyebrow">Your why</span><span><b>${esc(t.label)}</b>${t.own?`<i>“${esc(t.own)}”</i>`:""}</span></button>`}
+function openQuitWhySheet(){
+  const q={...(state.quitWhy||{k:""})};
+  const draw=()=>{const y=$("#sheet").scrollTop;
+    sheetOpen(`<div class="eyebrow muted">You</div><h2 id="sheetTitle">Why you're cutting back</h2>
+     <p class="why">Health, sleep and not wanting to depend on caffeine came up most in studies of people cutting back <span class="cite">(${srcLinks(["juliano2012","rodda2020"])})</span>.</p>
+     ${qwPickHTML(q)}${qwFindingHTML(q)}${qwOwnHTML(q)}
+     <button class="primary" id="qwSave" style="margin-top:12px">Save</button>`);
+    $("#sheet").scrollTop=y;wireQw(q,draw);
+    $("#qwSave").onclick=()=>{const own=$("#qwOwn");q.own=own?own.value.trim().slice(0,80):"";state.quitWhy=q.k?{k:q.k,own:q.own}:null;save();closeSheet();render()}};
+  draw();
+}
 function forYouHTML(d){
   const w=state.why||[];
   if(!w.length)return `<div class="foryou"><div class="eyebrow muted">For you</div><b>What's your main reason for coffee?</b><p>Pick it and Last Cup will tailor your tips to it.</p><div class="row"><button class="linkbtn u" data-fy="why">Pick my reason</button></div></div>`;
@@ -1681,6 +1718,7 @@ function surfShow(step){
     h=`<div class="sxtop"><span class="eyebrow muted">Surf the urge</span>${x}</div>
      <h1 id="surfTitle" class="sxh" style="margin-top:28px">How strong is the urge right now?</h1>
      ${surfScale(SRF.before,"before")}
+     ${(()=>{const t=qwText();return t?`<div class="sxwhy"><div class="eyebrow">Remember why</div><p>${t.own?`“${esc(t.own)}”`:esc(t.label)+"."}</p></div>`:""})()}
      <p class="sxlede">Tap a number to start. Sixty seconds, four short steps. You don't have to make the urge go away, just watch it.</p>
      <p style="margin:10px 0 0"><button class="linkbtn u" id="sxHow">How urge surfing works ›</button></p>
      <p class="sxsmall" style="margin-top:auto"><button class="linkbtn u" id="sxJust">Just log it, don't surf</button></p>`;
@@ -2392,12 +2430,13 @@ const SRC_GROUPS=[
  ["Withdrawal and tapering","Why gradual beats cold turkey, and how long symptoms last.",{ichd3:"Guidance",couturier1997:"Lab study",alstadhaug2020:"Trial",evans1999:"Trial",juliano2004:"Review",sigmon2009:"Trial",evatt2016:"Trial",evattNews:"News release",sweeney2019:"Survey",juliano2012:"Observational",cwsq2012:"Questionnaire study",webmd:"Guidance",jhu2004:"Guidance"}],
  ["Performance, focus and sleep","Whether coffee really sharpens you, and what it costs at night.",{grant2017:"Validation study",rogers2010:"Trial",james2005:"Review",rogers2013:"Trial",rogers2005:"Trial",roehrs2008:"Review",sleepdiary:"Observational",haskell2005:"Trial",kaplan1997:"Trial",topup2005:"Trial",light2006:"Trial",smit2000:"Trial",brice2002:"Trial",drake2013:"Trial",abernethy1985:"Trial"}],
  ["Anxiety and sensitivity","Who reacts more, and what too much looks like.",{klevebrant2022:"Review",hoppe2025:"Trial",liu2024:"Review",okla2004:"Review",dsm5:"Guidance",greden1974:"Case report",stein1989:"Case report",genetics2023:"Review",rogers2010gene:"Trial",cyp1a2meds:"Review",hpsens:"Guidance"}],
- ["Why we drink it","Beliefs, motives and the cues that keep the habit going.",{caffeq2012:"Questionnaire study",mccq2018:"Questionnaire study",juliano2008exp:"Trial",context2009:"Trial",cues:"Trial"}],
+ ["Why we drink it","Beliefs, motives and the cues that keep the habit going.",{caffeq2012:"Questionnaire study",mccq2018:"Questionnaire study",rodda2020:"Survey",juliano2008exp:"Trial",context2009:"Trial",cues:"Trial"}],
  ["Cravings and hard days","Logging, if-then plans, urge surfing, naps, light and movement.",{michie2009:"Review",ema2015:"Trial",smartquit:"Observational",emaguilt:"Qualitative",gollwitzer2006:"Review",iidiet:"Review",bowen2009:"Trial",fotuhi2013:"Observational",marlatt1999:"Review",reyner1997:"Trial",hayashi2003:"Trial",nap2003:"Trial",brooks2006:"Trial",light2021:"Trial",puetz2008:"Trial",goyal2014:"Review",water2014:"Trial"}],
  ["Health in context","Coffee's benefits, what drives them, and other ways to get them.",{poole2017:"Review",diab2014:"Review",grosso2017:"Review",nonutrient:"Guidance",dga2020:"Guidance",dpp2002:"Trial",lara2010:"Review"}],
  ["How much caffeine","Measured amounts in coffee, decaf, tea, cola and chocolate.",{fdacaf:"Guidance",hccaf:"Guidance",webmdchoc:"Guidance",mccusker2006:"Lab measurement",mccusker2003:"Lab measurement"}]
 ];
 const SRC_KEY={
+ rodda2020:"In an online survey about cutting back on caffeine, sleep problems and worries about dependence were the harms people cited most.",
  fotuhi2013:"Smokers' excuses for smoking faded after they quit and came back when they relapsed. Coffee drinkers haven't been studied this way.",
  juliano2012:"Of people seeking help for caffeine dependence, 88% had already made serious attempts to cut back, 2.7 on average.",
  hpsens:"Birth control pills, pregnancy and some medicines slow how fast your body clears caffeine.",
@@ -2507,7 +2546,7 @@ const OB_INTRO=[
  {eye:"It adapts",h:"It adapts <em>as you go.</em>",rows:[["Every day","Rate headache, focus, mood and tiredness in a few taps."],["Every week","A check-in holds, slows or keeps your plan going."],["Ahead","Three days under the line? Lock in the lower level, or go back later."],["Headaches","Hold for two days, or take smaller steps from there."]],note:"These rules are Last Cup's own, built on the trials. No study has tested these exact numbers.",s:["cwsq2012"],art:"adapts"},
  {eye:"Help on hard days",h:"Hard moment? <em>Help is one tap away.</em>",help:[["what","What helps","Tap what you feel, from headache to fog, and get what to do about it.",[]],["bolt","Break glass","A measured small dose, like green tea, not a full mug. Withdrawal headaches eased within an hour of caffeine in a lab study.",["couturier1997"]],["wave","Surf the urge","Ride out a craving in 60 seconds. Smokers who learned it smoked less that week. It hasn't been tested with coffee yet.",["bowen2009"]]],note:"All of it lives in the Help tab, under the orange bolt.",s:[]}
 ];
-const OB_STEPS=1+OB_INTRO.length+7+1; // welcome, intro, 4 plan questions, sensitivity, reasons, reveal
+const OB_STEPS=1+OB_INTRO.length+8+1; // welcome, intro, 4 plan questions, sensitivity, goal, why cut back, why you drink it, reveal
 /* back up and restore: a JSON copy of state that survives deleting the app */
 const bkText=()=>JSON.stringify({app:"last-cup",v:1,exported:new Date().toISOString(),data:state});
 const bkName=()=>"last-cup-backup-"+todayIso()+".json";
@@ -2667,7 +2706,7 @@ function renderOnboarding(){
     foot=`<button class="primary" id="obNext">${st===nI?"Set up my plan":"Next"}</button>`;
   }else if(st===nI+1){
     const oz=[8,12,16,20];
-    body=`<div class="eyebrow muted">Your mug · 1 of 7</div><h1>How big is&nbsp;your&nbsp;mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
+    body=`<div class="eyebrow muted">Your mug · 1 of 8</div><h1>How big is&nbsp;your&nbsp;mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
       <div class="ozgrid">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}"><b>${o} oz</b><small>${{8:"Small",12:"Standard",16:"Large",20:"Travel"}[o]}</small></button>`).join("")}</div>
       <div class="inline" style="margin-top:8px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>
       <div class="eyebrow muted" style="margin-top:16px">How will you measure each day?</div>
@@ -2675,14 +2714,14 @@ function renderOnboarding(){
       <p class="note" style="margin-top:6px">${UNIT_OPTS.find(o=>o[0]===(ob.unit||"pct"))[2]}. You can switch any day.</p>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+2){
-    body=`<div class="eyebrow muted">Your pour · 2 of 7</div><h1>How full do you usually pour it?</h1>
+    body=`<div class="eyebrow muted">Your pour · 2 of 8</div><h1>How full do you usually pour it?</h1>
       <div class="ob-art" id="obMug">${mugSVG(su.fill,su.fill)}</div>
       <div class="control" style="grid-template-columns:1fr 56px"><input type="range" id="obFill" min="30" max="100" step="5" value="${su.fill}" aria-label="Usual fill percent"><output class="num" id="obFillOut" style="font-size:20px">${su.fill}%</output></div>
       ${(ob.unit||"pct")!=="pct"?`<p class="note" id="obFillU">That's about ${amtTxt(su.fill,ob.unit,su.mugOz)} in a measuring cup.</p>`:""}`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+3){
     const mugs=n=>[...Array(Math.ceil(n)).keys()].map(i=>`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 6v15q0 4 4 4h10q4 0 4-4V6" fill="${i<Math.floor(n)?"#111":"none"}" stroke="#111" stroke-width="2"/><path d="M23 10c5 0 5 7 0 7" fill="none" stroke="#111" stroke-width="2"/>${i>=Math.floor(n)?'<path d="M5 15h18v6q0 4-4 4H9q-4 0-4-4z" fill="#111"/>':""}</svg>`).join("");
-    body=`<div class="eyebrow muted">Your habit · 3 of 7</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
+    body=`<div class="eyebrow muted">Your habit · 3 of 8</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
       <div class="bigstep"><button id="obMinus" aria-label="Fewer mugs">−</button><span class="v num" id="obMugs">${su.mugs}</span><button id="obPlus" aria-label="More mugs">+</button></div>
       <div class="mugrow" id="obMugRow">${mugs(su.mugs)}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
@@ -2690,15 +2729,15 @@ function renderOnboarding(){
     window._obMugs=mugs;
   }else if(st===nI+4){
     const opts=[[95,"Typical home brew","about 95 mg per 8 oz"],[120,"Stronger than average","120 mg per 8 oz"],[150,"Very strong or coffee shop","150 mg per 8 oz"]];
-    body=`<div class="eyebrow muted">Your coffee · 4 of 7</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
+    body=`<div class="eyebrow muted">Your coffee · 4 of 8</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
       <div class="choice">${opts.map(o=>`<button data-mg="${o[0]}" aria-pressed="${su.mg8===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
       <div class="cite" style="margin-top:8px">Source: ${srcLinks(["mccusker2003"])}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+5){
     const pg2=ob.sensPage===1;
-    body=pg2?`<div class="eyebrow muted">Your sensitivity · 5 of 7 · part 2</div><h1 style="font-size:clamp(30px,5vh,44px)">Two more.</h1>
+    body=pg2?`<div class="eyebrow muted">Your sensitivity · 5 of 8 · part 2</div><h1 style="font-size:clamp(30px,5vh,44px)">Two more.</h1>
       ${sensQuestionsHTML(ob.sens,SENS_Q.slice(2))}<div id="obSensRes">${sensResultMini(sensScore(ob.sens))}</div>`
-     :`<div class="eyebrow muted">Your sensitivity · 5 of 7</div><h1 style="font-size:clamp(30px,5.4vh,48px)">How does caffeine hit you?</h1>
+     :`<div class="eyebrow muted">Your sensitivity · 5 of 8</div><h1 style="font-size:clamp(30px,5.4vh,48px)">How does caffeine hit you?</h1>
       <p class="lede">People differ a lot, partly because of genes. Four quick questions tailor your tips. Your taper speed won't change.</p>
       ${sensQuestionsHTML(ob.sens,SENS_Q.slice(0,2))}`;
     foot=pg2?`<button class="primary" id="obNext">${sensScore(ob.sens)?"Next":"Skip"}</button>`:`<button class="primary" id="obSensMore">Next</button>`;
@@ -2706,12 +2745,18 @@ function renderOnboarding(){
     ob.goal=ob.goal||{type:"quit"};
     const sv=sensScore(ob.sens),flag=sv&&sv.level!=="typical",T=goalTargets(su);
     if(ob.goal.type==="cut"&&!T.some(t=>t[0]===ob.goal.mg))ob.goal.mg=T.length?(flag&&T.some(t=>t[0]===100)?100:T[0][0]):0;
-    body=`<div class="eyebrow muted">Your goal · 6 of 7</div><h1 style="font-size:clamp(30px,5.6vh,48px)">Quit, or cut back?</h1>
+    body=`<div class="eyebrow muted">Your goal · 6 of 8</div><h1 style="font-size:clamp(30px,5.6vh,48px)">Quit, or cut back?</h1>
       ${goalPickHTML(ob.goal,T,flag)}`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+7){
+    ob.qw=ob.qw||{k:""};
+    body=`<div class="eyebrow muted">Your why · 7 of 8</div><h1 style="font-size:clamp(28px,5vh,46px)">Why cut back <em>now?</em></h1>
+      ${ob.qw.k?"":`<p class="lede" style="font-size:clamp(14px,1.9vh,16px);margin:0">In studies of people cutting back, health, sleep and not wanting to depend on caffeine came up most. Pick the one that matters to you.</p>`}
+      ${qwPickHTML(ob.qw)}${ob.qw.k?qwFindingHTML(ob.qw)+qwOwnHTML(ob.qw):`<div class="cite" style="margin-top:8px">Sources: ${srcLinks(["juliano2012","rodda2020"])}</div>`}`;
+    foot=`<button class="primary" id="obNext">${ob.qw.k?"Next":"Skip"}</button>`;
+  }else if(st===nI+8){
     ob.why=ob.why||[];
-    body=`<div class="eyebrow muted">Your reason · 7 of 7</div><h1 style="font-size:clamp(28px,5vh,44px)">What's your main reason?</h1>
+    body=`<div class="eyebrow muted">Why you drink it · 8 of 8</div><h1 style="font-size:clamp(28px,5vh,44px)">What keeps you reaching for&nbsp;it?</h1>
       ${ob.why[0]?"":`<p class="lede">Pick the one that pulls hardest. Researchers found these six reasons people drink caffeine. Your daily tips will follow it.</p>`}
       <div class="pick2">${whyPickHTML(ob.why)}</div><div class="cite" style="margin-top:6px">Source: ${srcLinks(["mccq2018"])}</div>
       ${ob.why[0]?reasonFindingHTML(ob.why[0]):""}`;
@@ -2750,6 +2795,7 @@ function renderOnboarding(){
   wireSens(ob.sens,()=>{const y=window.scrollY;renderOnboarding();window.scrollTo(0,y)});
   wireGoal(ob.goal,()=>{renderOnboarding()});
   wireWhy(ob.why||[],()=>{const y=window.scrollY;renderOnboarding();window.scrollTo(0,y)});
+  if(ob.qw)wireQw(ob.qw,()=>{renderOnboarding()});
   if($("#obToday")){$("#obToday").onclick=()=>{ob.startTomorrow=false;renderOnboarding()};$("#obTom").onclick=()=>{ob.startTomorrow=true;renderOnboarding()}}
   if($("#obNext"))$("#obNext").onclick=()=>{
     if(st<OB_STEPS-1){go(st+1);return}
@@ -2758,6 +2804,7 @@ function renderOnboarding(){
     state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};if(ob.goal&&ob.goal.type==="cut")state.setup.goal={...ob.goal};state.adj=[];state.checkins={};state.onboarded=true;
     {const r=sensScore(ob.sens);if(r)state.sens={a:{...ob.sens},...r}}
     if(ob.why&&ob.why.length)state.why=[...ob.why];
+    if(ob.qw&&ob.qw.k)state.quitWhy={k:ob.qw.k,own:(ob.qw.own||"").trim().slice(0,80)};
     if(ob.unit)state.unit=ob.unit;
     save();viewDate=null;draft=null;_pc={k:null};render();window.scrollTo(0,0);
   };
@@ -2966,6 +3013,7 @@ let lastFocus=null;
 function showFab(on){const f=$("#fab");f.classList.toggle("on",!!on);document.body.classList.toggle("has-fab",!!on)}
 function helpHTML(){
   return `<div class="helppg"><div class="eyebrow muted">Craving or rough patch?</div><h1 class="tabh" style="margin-bottom:12px">What's going on?</h1>
+   ${qwRowHTML()}
    <button class="surfrow" id="hSurf"><span class="ring">${TAB_IC.surf}</span><span style="flex:1"><b>Craving right now? Surf it.</b><small>One minute. Ride the urge until it fades.</small></span><span class="chev" aria-hidden="true">›</span></button>
    <div class="surflinks"><button class="linkbtn u" id="hLog">Just log a craving</button><button class="linkbtn u" id="hPlans">Your if-then plans</button></div>
    ${hardSecHTML()}
@@ -2975,6 +3023,7 @@ function helpHTML(){
 function wireHelp(){
   const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
   on("#hSurf",()=>openSurf(null));
+  on("#hWhy",openQuitWhySheet);
   on("#hLog",()=>{openSurf(null);SRF.logOnly=true;surfShow("details")});
   on("#hPlans",()=>openPlans());
   document.querySelectorAll("#app [data-sym]").forEach(b=>b.onclick=()=>openSheet(+b.dataset.sym,true));
