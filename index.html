@@ -111,7 +111,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .chartbox{position:relative;touch-action:pan-x pan-y;overflow-x:auto;overflow-y:hidden}
 .chartbox svg{display:block;width:100%;height:auto}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12px;padding:7px 9px;border-radius:2px;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);transition:opacity .12s}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12px;line-height:1.35;padding:7px 9px;border-radius:2px;box-sizing:border-box;max-width:100%;width:max-content;text-wrap:balance;opacity:0;transform:translateX(-50%);z-index:2;transition:opacity .12s}
 .tip b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
 details{margin-top:10px;font-size:13px}
 summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -533,7 +533,7 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .ob .ob-body{min-height:0;overflow-y:auto;padding:min(18px,2vh) 0}
 .ob .ob-foot{flex:none}
 .ob .ob-body h1{font-size:clamp(32px,6vh,58px)}
-.ob.welcome .ob-body h1{font-size:clamp(44px,8.4vh,76px)}
+.ob.welcome .ob-body h1{font-size:clamp(44px,7.4vh,66px)}
 .ob .ob-body .lede{font-size:clamp(15px,2.05vh,18px)}
 .ob .ob-art svg{max-height:15.5vh}
 .ob .choice button{padding:min(14px,1.5vh) 14px}
@@ -555,6 +555,16 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .ob-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
 .ob-body h1{font-weight:900;font-stretch:62%;font-size:58px;line-height:.88;letter-spacing:-.01em;margin:6px 0 14px;text-wrap:balance}
 .ob-body h1 em{font-style:normal;color:var(--accent)}
+.obex{width:100%;box-sizing:border-box;text-align:left;border-top:1.5px solid var(--ink);font-family:var(--body);font-style:italic;font-size:clamp(19px,2.9vh,26px);line-height:1.15}
+.obex div{padding:min(6px,.7vh) 0;border-bottom:1px solid var(--rule);white-space:nowrap}.obex div:nth-child(2){padding-left:9%}.obex div:nth-child(3){padding-left:18%}
+.obrows{border-top:1.5px solid var(--ink)}
+.obrows div{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:min(9px,1vh) 0;border-bottom:1px solid var(--rule)}
+.obrows b{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding-top:2px}
+.obrows p,.obhelp p{margin:0;font-family:var(--body);font-size:clamp(14px,1.85vh,16px);line-height:1.35}
+.obhelp{border-top:1.5px solid var(--ink)}
+.obhelp>div{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:min(12px,1.3vh) 0;border-bottom:1px solid var(--rule)}
+.obhelp svg{width:26px;height:26px;margin-top:2px}.obhelp b{font-size:17px;font-weight:900}.obhelp p{margin-top:2px}.obhelp .cite{display:block;font-size:11px;margin-top:3px}
+.ob .obnote{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--ink-2)}
 .ob-body .lede{font-family:var(--body);font-size:18px;line-height:1.42;margin:0 0 10px}
 .ob-body .cite{margin-top:4px}
 .ob-art{display:grid;place-items:center;margin:4px 0 10px}
@@ -645,6 +655,7 @@ const SRC={
   sleepdiary:{c:"MIDUS 7-day caffeine and sleep diary study",u:"https://midus.wisc.edu/findings/pdfs/2056.pdf"},
   gollwitzer2006:{c:"Gollwitzer & Sheeran, if-then plans meta-analysis, 2006 (NCI summary)",u:"https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions"},
   iidiet:{c:"Meta-analysis of if-then plans for healthy eating, Advances in Consumer Research vol. 44",u:"https://repositorio.comillas.edu/jspui/bitstream/11531/18590/1/acr_vol44_1021707.pdf"},
+  fotuhi2013:{c:"Fotuhi et al., Patterns of cognitive dissonance-reducing beliefs among smokers, Tobacco Control, 2013",u:"https://www.semanticscholar.org/paper/Patterns-of-cognitive-dissonance-reducing-beliefs-a-Fotuhi-Fong/988c233a74235ad47aa1cfc23e94c38a7f57917b"},
   bowen2009:{c:"Bowen & Marlatt, Psychol Addict Behav, 2009",u:"https://pubmed.ncbi.nlm.nih.gov/20025372/"},
   juliano2008exp:{c:"APA Monitor on Juliano's expectancy research, 2008",u:"https://www.apa.org/monitor/2008/04/caffeine"},
   rogers2010:{c:"Rogers et al., Neuropsychopharmacology, 2010",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC3055635"},
@@ -1277,7 +1288,7 @@ function drawChart(su,P,todayIdx){
     const dt=addDays(su.start,d);const l=state.logs[dt];
     xh.setAttribute("x1",x(d));xh.setAttribute("x2",x(d));xh.setAttribute("opacity",1);
     tip.innerHTML=`<b>Day ${d+1} · ${fmt(dt)}</b>${pds[d].fill?cupLbl(pds[d].mugs,pds[d].fill):"No coffee"} · Plan ${mgTxt(plan[d])}${l?` · Logged ${mgTxt(mgOf(su,logFill(l),l.mugs))}`:""}`;
-    const px=x(d)/W*r.width;tip.style.left=Math.min(r.width-80,Math.max(80,px))+"px";tip.style.top=(mt/H*r.height)+"px";tip.style.opacity=1;
+    const px=x(d)/W*r.width,bw=box.clientWidth||r.width,tw=Math.min(tip.offsetWidth,bw);tip.style.left=Math.min(bw-tw/2,Math.max(tw/2,px))+"px";tip.style.top=Math.max(2,mt/H*r.height-tip.offsetHeight-4)+"px";tip.style.opacity=1;
   };
   const leave=()=>{tip.style.opacity=0;xh.setAttribute("opacity",0)};
   svg.addEventListener("pointermove",move);svg.addEventListener("pointerdown",move);svg.addEventListener("pointerleave",leave);
@@ -2366,11 +2377,12 @@ const SRC_GROUPS=[
  ["Performance, focus and sleep","Whether coffee really sharpens you, and what it costs at night.",{grant2017:"Validation study",rogers2010:"Trial",james2005:"Review",rogers2013:"Trial",rogers2005:"Trial",roehrs2008:"Review",sleepdiary:"Observational",haskell2005:"Trial",kaplan1997:"Trial",topup2005:"Trial",light2006:"Trial",smit2000:"Trial",brice2002:"Trial",drake2013:"Trial",abernethy1985:"Trial"}],
  ["Anxiety and sensitivity","Who reacts more, and what too much looks like.",{klevebrant2022:"Review",hoppe2025:"Trial",liu2024:"Review",okla2004:"Review",dsm5:"Guidance",greden1974:"Case report",stein1989:"Case report",genetics2023:"Review",rogers2010gene:"Trial",cyp1a2meds:"Review",hpsens:"Guidance"}],
  ["Why we drink it","Beliefs, motives and the cues that keep the habit going.",{caffeq2012:"Questionnaire study",mccq2018:"Questionnaire study",juliano2008exp:"Trial",context2009:"Trial",cues:"Trial"}],
- ["Cravings and hard days","Logging, if-then plans, urge surfing, naps, light and movement.",{michie2009:"Review",ema2015:"Trial",smartquit:"Observational",emaguilt:"Qualitative",gollwitzer2006:"Review",iidiet:"Review",bowen2009:"Trial",marlatt1999:"Review",reyner1997:"Trial",hayashi2003:"Trial",nap2003:"Trial",brooks2006:"Trial",light2021:"Trial",puetz2008:"Trial",goyal2014:"Review",water2014:"Trial"}],
+ ["Cravings and hard days","Logging, if-then plans, urge surfing, naps, light and movement.",{michie2009:"Review",ema2015:"Trial",smartquit:"Observational",emaguilt:"Qualitative",gollwitzer2006:"Review",iidiet:"Review",bowen2009:"Trial",fotuhi2013:"Observational",marlatt1999:"Review",reyner1997:"Trial",hayashi2003:"Trial",nap2003:"Trial",brooks2006:"Trial",light2021:"Trial",puetz2008:"Trial",goyal2014:"Review",water2014:"Trial"}],
  ["Health in context","Coffee's benefits, what drives them, and other ways to get them.",{poole2017:"Review",diab2014:"Review",grosso2017:"Review",nonutrient:"Guidance",dga2020:"Guidance",dpp2002:"Trial",lara2010:"Review"}],
  ["How much caffeine","Measured amounts in coffee, decaf, tea, cola and chocolate.",{fdacaf:"Guidance",hccaf:"Guidance",webmdchoc:"Guidance",mccusker2006:"Lab measurement",mccusker2003:"Lab measurement"}]
 ];
 const SRC_KEY={
+ fotuhi2013:"Smokers' excuses for smoking faded after they quit and came back when they relapsed. Coffee drinkers haven't been studied this way.",
  juliano2012:"Of people seeking help for caffeine dependence, 88% had already made serious attempts to cut back, 2.7 on average.",
  hpsens:"Birth control pills, pregnancy and some medicines slow how fast your body clears caffeine.",
  grant2017:"Checked against a standard 10 minute lab test, a 3 minute smartphone reaction test tracked lost and restored alertness during sleep deprivation.",
@@ -2406,12 +2418,12 @@ function srcFinding(k){
 function noOrphans(root){
   /* never leave 1 or 2 short words alone on the last line: glue them to the word before */
   if(!root)return;
-  root.querySelectorAll("p,li,small,.lede,.why,.note,.donenudge,figcaption").forEach(el=>{
+  root.querySelectorAll("p,li,small,.lede,.why,.note,.donenudge,figcaption,.cite").forEach(el=>{
     if(el.dataset.no)return;el.dataset.no=1;
     const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let last=null,n;while(n=w.nextNode())if(n.nodeValue.trim())last=n;
     if(!last)return;let v=last.nodeValue.replace(/\s+$/,"");
     v=v.replace(/[ \t\n]+(\S+)$/," $1");
-    v=v.replace(/[ \t\n]+(\S+ \S+)$/,(m,x)=>x.length<=18?" "+x:m);
+    v=v.replace(/[ \t\n]+(\S+ \S+)$/,(m,x)=>x.length<=30?" "+x:m);
     last.nodeValue=v+(last.nodeValue.match(/\s+$/)||[""])[0];
   });
 }
@@ -2473,11 +2485,11 @@ function keepGoingHTML(su,ti,P){
 /* ---------- First-run onboarding ---------- */
 let ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};
 const OB_INTRO=[
- {eye:"The science",h:"That morning boost? Mostly <em>withdrawal relief.</em>",p:"In a study of 379 people, regular coffee drinkers who had caffeine were no more alert than people who rarely drink it. Your first cup mostly undoes the overnight withdrawal from yesterday's.",s:["rogers2010"],art:"boost"},
- {eye:"Why gradual",h:"Cold turkey hurts. <em>Gradual doesn't have to.</em>",p:"About half of people who stop abruptly get headaches, and 13% have symptoms that disrupt their day. Avoiding those symptoms is a big reason people go back, and 88% of people seeking help had already made serious attempts to cut back, 2.7 on average. After a 5 week gradual taper, a Johns Hopkins trial found no significant rebound for up to a year.",s:["juliano2004","juliano2012","evatt2016"],art:"taper"},
- {eye:"How it works",h:"Just fill to <em>the line.</em>",p:"Each day you get a fill line for your own mug. It drops a little at a time. Once two cups would be half full, you switch to one full cup. Same coffee, fewer pours.",s:[],art:"line"},
- {eye:"When cravings hit",h:"Log it. Then <em>ride it out.</em>",p:"When an urge hits, tap Help in the bottom bar. Note what set it off in about 10 seconds, then surf it: 60 seconds of watching the urge rise and fall without acting on it. Your log shows your patterns, and every urge you ride out builds confidence for the next one.",s:["michie2009","bowen2009","marlatt1999"],art:"crave"},
- {eye:"It adapts",h:"Tell it how you feel. <em>It adjusts.</em>",p:"Rate headache, focus, mood and fatigue each day. Every week, a check-in holds, slows or keeps your plan going based on what you logged.",s:["cwsq2012"],art:"check"}
+ {eye:"Why it's hard",h:"You've tried before. <em>And the&nbsp;headaches&nbsp;won.</em>",p:"Of people who sought help with caffeine, 88% had already tried seriously to cut back, 2.7 times on average. Stop suddenly and about half get a headache. Tiredness and a foggy head are well documented too. For 13%, it's bad enough to disrupt work or daily life.",s:["juliano2012","juliano2004"],art:"tried"},
+ {eye:"Why it's hard",h:"Your brain argues <em>for the next cup.</em>",p:"That first cup feels like a boost, but in a study of 379 people it mostly undid overnight withdrawal. Then come the excuses. In a study of smokers, excuses like these faded after quitting and came back with a relapse. Coffee drinkers haven't been studied this way.",s:["rogers2010","fotuhi2013"],art:"excuses"},
+ {eye:"How Last Cup works",h:"Science sets the pace. <em>You fill to the line.</em>",p:"The plan follows Johns Hopkins trials of gradual reduction. In one, people cut their caffeine by 77% over five weeks, with no significant rebound for up to a year. No guessing and no milligram math. Your line drops a little each day, never more than about 25% a week.",s:["evatt2016","evattNews","webmd"],art:"pace"},
+ {eye:"It adapts",h:"It adapts <em>as you go.</em>",rows:[["Every day","Rate headache, focus, mood and tiredness in a few taps."],["Every week","A check-in holds, slows or keeps your plan going."],["Ahead","Three days under the line? Lock in the lower level, or go back later."],["Headaches","Hold for two days, or take smaller steps from there."]],note:"These rules are Last Cup's own, built on the trials. No study has tested these exact numbers.",s:["cwsq2012"],art:"adapts"},
+ {eye:"Help on hard days",h:"Hard moment? <em>Help is one tap away.</em>",help:[["what","What helps","Tap what you feel, from headache to fog, and get what to do about it.",[]],["bolt","Break glass","A measured small dose, like green tea, not a full mug. Withdrawal headaches eased within an hour of caffeine in a lab study.",["couturier1997"]],["wave","Surf the urge","Ride out a craving in 60 seconds. Smokers who learned it smoked less that week. It hasn't been tested with coffee yet.",["bowen2009"]]],note:"All of it lives in the Help tab, under the orange bolt.",s:[]}
 ];
 const OB_STEPS=1+OB_INTRO.length+7+1; // welcome, intro, 4 plan questions, sensitivity, reasons, reveal
 /* back up and restore: a JSON copy of state that survives deleting the app */
@@ -2533,7 +2545,32 @@ function bkSheet(){
 function obPv(){return ob.preview?`<div class="obpv"><span>Intro preview. Your plan is safe.</span><button id="obExit">Exit</button></div>`:""}
 function wirePv(){const b=$("#obExit");if(b)b.onclick=endObPreview}
 function endObPreview(){ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};render();window.scrollTo(0,0)}
+const OB_ICON={
+ what:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#e8480c" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="#e8480c" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#e8480c"/></svg>',
+ wave:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c3 0 4-9 9-9 4 0 5 4 3 6-2 1.5-4 0-3-2" fill="none" stroke="#e8480c" stroke-width="2.2" stroke-linecap="round"/><path d="M2 20h20" stroke="#e8480c" stroke-width="2" stroke-linecap="round"/></svg>'
+};
 function obArt(k){
+  if(k==="tried")return `<svg viewBox="0 0 300 140" aria-hidden="true" font-family="Archivo, sans-serif">
+    <rect x="96" y="40" width="74" height="72" fill="#f2f2ef"/><line x1="20" x2="280" y1="112.5" y2="112.5" stroke="#dcdcd8"/>
+    <path d="M20 40 H94 V112 H172 V40 H280" fill="none" stroke="#111" stroke-width="2.5"/>
+    <text x="20" y="32" font-size="11" font-weight="700" fill="#111">your usual</text><text x="96" y="130" font-size="11" fill="#5a5a5a">quit</text>
+    <text x="133" y="80" font-size="11" font-weight="700" text-anchor="middle" fill="#111">headache,</text><text x="133" y="94" font-size="11" font-weight="700" text-anchor="middle" fill="#111">fog</text>
+    <text x="280" y="32" font-size="11" text-anchor="end" fill="#5a5a5a">back to coffee</text></svg>`;
+  if(k==="excuses")return `<div class="obex" aria-hidden="true"><div>“Just today.”</div><div>“It’s a big meeting.”</div><div>“I’ve earned it.”</div></div>`;
+  if(k==="pace"){let bars="";for(let i=0;i<10;i++){const h=70*(1-i/10)+4;bars+=`<rect x="${160+i*12}" y="${(112-h).toFixed(1)}" width="8" height="${h.toFixed(1)}" fill="${i===3?"#e8480c":"#111"}"/>`}
+    return `<svg viewBox="0 0 300 140" aria-hidden="true" font-family="Archivo, sans-serif">
+    <defs><pattern id="obhx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#111" stroke-width="1.2"/></pattern></defs>
+    <path d="M30 66h70v36q0 10-10 10H40q-10 0-10-10z" fill="url(#obhx)"/><path d="M30 20v82q0 10 10 10h50q10 0 10-10V20" fill="none" stroke="#111" stroke-width="2.5"/>
+    <path d="M100 40c16 0 16 28 0 28" fill="none" stroke="#111" stroke-width="2.5"/><line x1="24" x2="106" y1="66" y2="66" stroke="#e8480c" stroke-width="2.5"/>
+    <text x="65" y="132" font-size="11" font-weight="700" text-anchor="middle" fill="#111">fill to the line</text><line x1="156" x2="284" y1="112.5" y2="112.5" stroke="#dcdcd8"/>${bars}
+    <text x="200" y="132" font-size="11" font-weight="700" text-anchor="middle" fill="#e8480c">today</text><text x="284" y="132" font-size="11" text-anchor="end" fill="#5a5a5a">empty</text></svg>`}
+  if(k==="adapts")return `<svg viewBox="0 0 300 140" aria-hidden="true" font-family="Archivo, sans-serif">
+    <line x1="20" x2="280" y1="112.5" y2="112.5" stroke="#dcdcd8"/><path d="M20 24 L280 112" fill="none" stroke="#9a9a96" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <path d="M20 24 L120 58 L135 72 L150 77 L165 82 L232 112" fill="none" stroke="#111" stroke-width="2.5"/>
+    <circle cx="135" cy="72" r="3.5" fill="#111"/><circle cx="150" cy="77" r="3.5" fill="#111"/><circle cx="165" cy="82" r="3.5" fill="#111"/>
+    <text x="280" y="130" font-size="11" text-anchor="end" fill="#5a5a5a">earlier line</text><text x="112" y="88" font-size="11" font-weight="700" text-anchor="middle" fill="#111">3 days under</text>
+    <text x="176" y="68" font-size="11" font-weight="700" fill="#111">lock in</text><text x="20" y="16" font-size="11" fill="#5a5a5a">your plan</text></svg>`;
   if(k==="crave"){
     return `<svg viewBox="0 0 300 150" aria-hidden="true" font-family="Archivo, sans-serif">
       <line x1="20" x2="280" y1="118" y2="118" stroke="#dcdcd8"/>
@@ -2598,8 +2635,8 @@ function renderOnboarding(){
       <div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div></div>
       <div class="ob-body">
         <div class="ob-art">${mugSVG(80,55)}</div>
-        <h1>Your last cup starts <em>here.</em></h1>
-        <p class="lede">Quit coffee by pouring a little less each day. No cold turkey and no milligram math, just a line on your mug that drops until it's empty.</p>
+        <h1>Your last cup&nbsp;starts&nbsp;<em>here.</em></h1>
+        <p class="lede">You've tried before, and withdrawal won. This time a line on your mug drops a little each day, the plan adapts to how you feel, and help is one tap away on hard days.</p>
       </div>
       <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">Takes about a minute · Your data stays on this device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">Moving from another device? <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">Restore a backup</button></p>`}</div>
     </div>`;
@@ -2610,11 +2647,11 @@ function renderOnboarding(){
   }
   if(st<=nI){
     const c=OB_INTRO[st-1];skip=true;
-    body=`<div class="ob-art">${obArt(c.art)}</div><div class="eyebrow" style="color:var(--accent)">${c.eye} · ${st} of ${nI}</div><h1>${c.h}</h1><p class="lede">${esc(c.p)}</p>${c.s.length?`<div class="cite">Source: ${srcLinks(c.s)}</div>`:""}`;
+    body=`${c.art?`<div class="ob-art">${obArt(c.art)}</div>`:""}<div class="eyebrow" style="color:var(--accent)">${c.eye} · ${st} of ${nI}</div><h1>${c.h}</h1>${c.p?`<p class="lede">${esc(c.p)}</p>`:""}${c.rows?`<div class="obrows">${c.rows.map(r=>`<div><b>${r[0]}</b><p>${esc(r[1])}</p></div>`).join("")}</div>`:""}${c.help?`<div class="obhelp">${c.help.map(r=>`<div>${OB_ICON[r[0]]}<span><b>${r[1]}</b><p>${esc(r[2])}</p>${r[3].length?`<small class="cite">${srcLinks(r[3])}</small>`:""}</span></div>`).join("")}</div>`:""}${c.note?`<p class="note obnote">${esc(c.note)}</p>`:""}${c.s.length?`<div class="cite">Source: ${srcLinks(c.s)}</div>`:""}`;
     foot=`<button class="primary" id="obNext">${st===nI?"Set up my plan":"Next"}</button>`;
   }else if(st===nI+1){
     const oz=[8,12,16,20];
-    body=`<div class="eyebrow muted">Your mug · 1 of 7</div><h1>How big is your mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
+    body=`<div class="eyebrow muted">Your mug · 1 of 7</div><h1>How big is&nbsp;your&nbsp;mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
       <div class="ozgrid">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}"><b>${o} oz</b><small>${{8:"Small",12:"Standard",16:"Large",20:"Travel"}[o]}</small></button>`).join("")}</div>
       <div class="inline" style="margin-top:8px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>
       <div class="eyebrow muted" style="margin-top:16px">How will you measure each day?</div>
@@ -2681,6 +2718,7 @@ function renderOnboarding(){
     foot=`<button class="primary" id="obNext">${ob.preview?"Finish preview":"Start my plan"}</button><p class="note">Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>`;
   }
   $("#app").innerHTML=`<div class="ob">${obPv()}${top(skip)}<div class="ob-body">${body}</div><div class="ob-foot">${foot}</div></div>`;
+  noOrphans($("#app"));
   const go=n=>{ob.step=n;renderOnboarding();window.scrollTo(0,0)};
   wirePv();
   $("#obBack").onclick=()=>{if(st===nI+5&&ob.sensPage===1){ob.sensPage=0;renderOnboarding();return}if(st===nI+6)ob.sensPage=1;go(Math.max(0,st-1))};
