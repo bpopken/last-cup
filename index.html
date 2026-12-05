@@ -111,6 +111,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .chartbox{position:relative;touch-action:pan-x pan-y;overflow-x:auto;overflow-y:hidden}
 .chartbox svg{display:block;width:100%;height:auto}
+.amt{background:none;border:0;border-bottom:1.5px dotted currentColor;border-radius:0;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;position:relative;display:inline;line-height:inherit}
+.amt::before{content:"";position:absolute;inset:-12px -4px}
+.amtunit{font-family:var(--display);font-size:12px;color:var(--ink-2)}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12px;line-height:1.35;padding:7px 9px;border-radius:2px;box-sizing:border-box;max-width:100%;width:max-content;text-wrap:balance;opacity:0;transform:translateX(-50%);z-index:2;transition:opacity .12s}
 .tip b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
 details{margin-top:10px;font-size:13px}
@@ -720,7 +723,7 @@ const FACTS=[
  {t:"Performance",s:["james2005"],p:"A review of the controlled research concluded that once withdrawal is accounted for, the mood and performance gains regular users credit to caffeine are almost wholly the reversal of withdrawal effects."},
  {t:"Performance",s:["rogers2013"],p:"Faster, not smarter. In 369 adults, caffeine sped up finger tapping and reaction times, but in light users it raised anxiety and jitteriness enough to cancel out the drop in sleepiness. Frequent use did not leave anyone mentally sharper."},
  {t:"Withdrawal",s:["juliano2004"],p:"Withdrawal runs on a schedule. Symptoms usually start 12 to 24 hours after your last dose, peak at 20 to 51 hours, and last 2 to 9 days. Then they are gone."},
- {t:"Sleep",s:["drake2013"],p:"In a sleep lab study, 400 mg of caffeine taken six hours before bed cut measured sleep by more than an hour. Participants did not report noticing the loss."},
+ {t:"Sleep",s:["drake2013"],p:"In a study of 12 healthy sleepers tracked at home, 400 mg of caffeine taken six hours before bed cut measured sleep by more than an hour. Participants did not report noticing the loss."},
  {t:"Performance",s:["rogers2005"],p:"Even when people were short on sleep, caffeine did not improve their cognitive performance once withdrawal was out of the picture. Overnight withdrawal itself impaired performance and raised headache."},
  {t:"Withdrawal",s:["juliano2004","jhu2004"],p:"About half of people who stop caffeine abruptly get a headache, and 13% have symptoms bad enough to disrupt work or daily life. Griffiths' lab teaches gradual reduction because it can reduce or eliminate those symptoms."},
  {t:"Anxiety",s:["klevebrant2022"],p:"A meta-analysis of placebo-controlled studies found that about half of people with panic disorder had a panic attack after a high dose of caffeine, roughly five cups' worth. None did after placebo. Among healthy adults it was about 2%."},
@@ -937,7 +940,14 @@ function planFor(su,d){
 /* ---------- Helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const mgTxt=v=>Math.round(v)+" mg";
+/* amounts: tap any amount to show it as mg of caffeine, oz or ml of coffee (state.amt) */
+const AMT_U=["mg","oz","ml"],AMT_NAME={mg:"milligrams of caffeine",oz:"ounces of coffee",ml:"milliliters of coffee"};
+const amtU=()=>AMT_U.includes(state.amt)?state.amt:"mg";
+function amtK(su,u=amtU()){su=su||state.setup||(typeof ob!=="undefined"&&ob.su);if(u==="mg"||!su||!su.mg8)return 1;const oz=8/su.mg8;return u==="oz"?oz:oz*29.5735}
+function mgAmt(v,u=amtU(),su){const x=v*amtK(su,u);return u==="mg"?Math.round(x):u==="oz"?Math.round(x*10)/10:Math.round(x/5)*5}
+function amtFmt(v,u=amtU(),su){return mgAmt(v,u,su)+" "+u}
+function amtBtn(vals,su){const u=amtU(),n=AMT_U[(AMT_U.indexOf(u)+1)%3],t=vals.map(v=>mgAmt(v,u,su)).join(" to ")+" "+u;return `<button type="button" class="amt" data-amv="${vals.join(",")}" aria-label="${t}. Tap to show ${AMT_NAME[n]}.">${t}</button>`}
+const mgTxt=(v,su)=>amtBtn([v],su);
 function srcLinks(keys){return keys.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].c)}</a>`).join("; ")}
 
 /* ---------- Mug drawing ---------- */
@@ -1075,7 +1085,7 @@ function render(){
   const pl=[...Array(nW).keys()].map(w=>{
     const e=Math.min(w*7+6,P.total-1),pa=planFor(su,w*7),pb=planFor(su,e),a=cupLbl(pa.mugs,pa.fill),b=cupLbl(pb.mugs,pb.fill);
     const ci=(state.checkins||{})[w];
-    return["Week "+(w+1),(a===b?`Hold at ${a}.`:`From ${a} down to ${b}.`)+` About ${Math.round(planFor(su,w*7).mg)} to ${Math.round(planFor(su,e).mg)} mg a day.`+(ci?` <b style="color:var(--ink)">Check-in: ${esc(ci.title)}${ci.applied?"":" (kept plan)"}.</b>`:""),"Week "+(w+1)];
+    return["Week "+(w+1),(a===b?`Hold at ${a}.`:`From ${a} down to ${b}.`)+` About ${amtBtn([planFor(su,w*7).mg,planFor(su,e).mg],su)} a day.`+(ci?` <b style="color:var(--ink)">Check-in: ${esc(ci.title)}${ci.applied?"":" (kept plan)"}.</b>`:""),"Week "+(w+1)];
   });
   pl.push(isCut(su)?["Your level",`From ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Hold at about ${su.goal.mg} mg a day. Want to go further? Change your goal in the menu.`,"Free"]:["Coffee free",`From ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Keep the mug for herbal tea or hot water.`,"Free"]);
 
@@ -1128,7 +1138,7 @@ function render(){
   ${headacheStatHTML()}
   ${dueW!=null?`<div class="due"><div><div class="eyebrow">Week ${dueW+1} complete</div><b>Check in to tune next week.</b><p>Uses your logged caffeine and symptoms to hold, slow down or keep going.</p></div><button id="ciBtn">Check in</button></div>`:""}
   <section aria-labelledby="chartH">
-    <div class="sec-head"><h2 class="eyebrow" id="chartH">Caffeine per day</h2><span class="muted" style="font-size:12px">mg</span></div>
+    <div class="sec-head"><h2 class="eyebrow" id="chartH">${amtU()==="mg"?"Caffeine":"Coffee"} per day</h2><button type="button" class="amt amtunit" data-amv="" aria-label="Showing ${AMT_NAME[amtU()]}. Tap to switch.">${amtU()==="mg"?"mg":amtU()+" of coffee"}</button></div>
     <div class="legend"><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="#8a8a86" stroke-width="2"/></svg>Plan</span><span><svg width="22" height="10"><line x1="0" x2="22" y1="5" y2="5" stroke="#e8480c" stroke-width="2"/><circle cx="11" cy="5" r="4" fill="#e8480c" stroke="#fff" stroke-width="2"/></svg>Logged</span></div>
     <div class="chartbox" id="chartbox"><div class="tip" id="tip"></div></div>
     <details><summary>Show as table</summary><div id="tbl"></div></details>
@@ -1251,11 +1261,11 @@ function drawChart(su,P,todayIdx){
   const plan=[...Array(N).keys()].map(d=>planFor(su,d).mg);
   const logs=Object.entries(state.logs).map(([k,v])=>({d:diff(su.start,k),mg:mgOf(su,logFill(v),v.mugs)+bgMg(k),date:k})).filter(o=>o.d>=0&&o.d<N).sort((a,b)=>a.d-b.d);
   const rawMax=Math.max(baseMg(su),...plan,...logs.map(l=>l.mg),10);
-  const step=rawMax>400?100:rawMax>200?50:25;
-  const yMax=Math.ceil(rawMax*1.05/step)*step;
+  const K=amtK(su),rawU=rawMax*K*1.05,mag=Math.pow(10,Math.floor(Math.log10(rawU)));
+  const yMax=[1,2,3,4,5,6,8,10].map(m=>m*mag).find(v=>v>=rawU)/K;
   const x=d=>ml+d/(N-1)*(W-ml-mr), y=v=>mt+(1-v/yMax)*(H-mt-mb);
   const ticks=[0,yMax/2,yMax];
-  const grid=ticks.map(v=>`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#dcdcd8" stroke-width="1"/><text x="${ml-6}" y="${y(v)+3.5}" text-anchor="end" font-size="10" fill="#5a5a5a">${Math.round(v)}</text>`).join("");
+  const grid=ticks.map(v=>`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#dcdcd8" stroke-width="1"/><text x="${ml-6}" y="${y(v)+3.5}" text-anchor="end" font-size="10" fill="#5a5a5a">${+(v*K).toFixed(1)}</text>`).join("");
   const bounds=[...Array(Math.ceil(P.total/7)).keys()].map(w=>[w*7,Math.ceil(P.total/7)>7?String(w+1):"Wk "+(w+1)]).filter(([d])=>d===0||P.total-d>=4).concat([[P.total,isCut(su)?"Level":"Free"]]);
   const phaseMarks=bounds.map(([d,n],i)=>i?`<line x1="${x(d)-.5}" x2="${x(d)-.5}" y1="${mt-12}" y2="${H-mb}" stroke="#111" stroke-width="1"/>`:"").join("")+bounds.map(([d,n],i)=>`<text paint-order="stroke" stroke="#fff" stroke-width="4" x="${i?Math.min(x(d)+4,W-34):x(d)}" y="${mt-4}" font-size="10" font-weight="700" letter-spacing=".06em" fill="#111">${n.toUpperCase()}</text>`).join("");
   const planPath=plan.map((v,d)=>(d?"L":"M")+x(d).toFixed(1)+" "+y(v).toFixed(1)).join("");
@@ -1287,7 +1297,7 @@ function drawChart(su,P,todayIdx){
     const d=Math.round((sx-ml)/(W-ml-mr)*(N-1));if(d<0||d>=N)return;
     const dt=addDays(su.start,d);const l=state.logs[dt];
     xh.setAttribute("x1",x(d));xh.setAttribute("x2",x(d));xh.setAttribute("opacity",1);
-    tip.innerHTML=`<b>Day ${d+1} · ${fmt(dt)}</b>${pds[d].fill?cupLbl(pds[d].mugs,pds[d].fill):"No coffee"} · Plan ${mgTxt(plan[d])}${l?` · Logged ${mgTxt(mgOf(su,logFill(l),l.mugs))}`:""}`;
+    tip.innerHTML=`<b>Day ${d+1} · ${fmt(dt)}</b>${pds[d].fill?cupLbl(pds[d].mugs,pds[d].fill):"No coffee"} · Plan ${amtFmt(plan[d])}${l?` · Logged ${amtFmt(mgOf(su,logFill(l),l.mugs))}`:""}`;
     const px=x(d)/W*r.width,bw=box.clientWidth||r.width,tw=Math.min(tip.offsetWidth,bw);tip.style.left=Math.min(bw-tw/2,Math.max(tw/2,px))+"px";tip.style.top=Math.max(2,mt/H*r.height-tip.offsetHeight-4)+"px";tip.style.opacity=1;
   };
   const leave=()=>{tip.style.opacity=0;xh.setAttribute("opacity",0)};
@@ -1330,7 +1340,7 @@ function tomorrowHTML(su,P,ti,log){
     head=`Tomorrow: ${cupLbl(p1.mugs,p1.fill)}.`;
     body=`Same coffee as two smaller cups, poured once. Caffeine barely changes (${mgTxt(p1.mg)}), so this switch shouldn't add symptoms. Make that one cup in the morning to protect your sleep (${srcLinks(["drake2013"])}).`;
   }else if(cut>2){
-    head=`Tomorrow: ${cupLbl(p1.mugs,p1.fill)}, about ${cut} mg less.`;
+    head=`Tomorrow: ${cupLbl(p1.mugs,p1.fill)}, about ${amtFmt(cut)} less.`;
     body=`Symptoms from a cut typically start 12 to 24 hours later and peak 20 to 51 hours out ${J}, so a dull headache, fog or a sleepy afternoon tomorrow is normal and temporary. ${p0.mg<pPrev.mg-2?"Today's cut also lands tomorrow, so this is a two-step day; go easy. ":""}Water, a walk outside, or a 10 minute nap all help.`;
   }else if(cut<-2){
     head=`Tomorrow: ${cupLbl(p1.mugs,p1.fill)}, a little more than today.`;
@@ -1847,6 +1857,12 @@ function surfBed(on){
     const n=c.createBufferSource();n.buffer=noiseBuf(c,4);n.loop=true;const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3800;bp.Q.value=.5;
     const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.035,c.currentTime+2);n.connect(bp).connect(g).connect(c.destination);n.start();SND.bed=n}catch(e){}
 }
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".amt");if(!b)return;e.preventDefault();e.stopPropagation();
+  const su=state.setup||ob.su;state.amt=AMT_U[(AMT_U.indexOf(amtU())+1)%3];save();
+  const u=amtU(),n=AMT_U[(AMT_U.indexOf(u)+1)%3];
+  document.querySelectorAll("#sheet .amt[data-amv]:not(.amtunit),#app .amt[data-amv]:not(.amtunit)").forEach(el=>{const vs=el.dataset.amv.split(",").map(Number),t=vs.map(v=>mgAmt(v,u,su)).join(" to ")+" "+u;el.textContent=t;el.setAttribute("aria-label",`${t}. Tap to show ${AMT_NAME[n]}.`)});
+  if(state.setup&&!$("#sheet").classList.contains("open")){const y=window.scrollY;render();window.scrollTo(0,y)}
+  toast(u==="mg"?"Showing milligrams of caffeine.":`Showing ${AMT_NAME[u]}, at ${su.mg8} mg per 8 oz.`)},true);
 let toastT;function toast(msg){const el=$("#toast");if(!el)return;el.innerHTML=`<i aria-hidden="true">✓</i>${esc(msg)}`;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2800)}
 function logEvent(su,P,d,plan,fill,first){
   const prev=planFor(su,d-1);let ms=null;
@@ -2058,8 +2074,8 @@ function headacheStatHTML(){
   if(pts.length>1)svg+=`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
   pts.forEach(p=>svg+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="currentColor"/>`);
   const fi=rows.findIndex(r=>r.mg!=null),li=rows.map(r=>r.mg!=null).lastIndexOf(true);
-  if(fi>=0){svg+=`<text x="${Math.max(0,fi*dx+dx/2-4).toFixed(1)}" y="${(pts[0][1]-7).toFixed(1)}" font-size="11" font-weight="700" fill="currentColor" font-family="var(--display)" text-anchor="${fi<2?"start":"middle"}">${Math.round(rows[fi].mg)} mg</text>`;
-   if(li>fi)svg+=`<text x="${W}" y="${(pts[pts.length-1][1]-7).toFixed(1)}" font-size="11" font-weight="700" fill="currentColor" font-family="var(--display)" text-anchor="end">${Math.round(rows[li].mg)} mg</text>`}
+  if(fi>=0){svg+=`<text x="${Math.max(0,fi*dx+dx/2-4).toFixed(1)}" y="${(pts[0][1]-7).toFixed(1)}" font-size="11" font-weight="700" fill="currentColor" font-family="var(--display)" text-anchor="${fi<2?"start":"middle"}">${amtFmt(rows[fi].mg)}</text>`;
+   if(li>fi)svg+=`<text x="${W}" y="${(pts[pts.length-1][1]-7).toFixed(1)}" font-size="11" font-weight="700" fill="currentColor" font-family="var(--display)" text-anchor="end">${amtFmt(rows[li].mg)}</text>`}
   rows.forEach((r,i)=>{if(r.h>=1){const x=i*dx+3;svg+=`<rect x="${x.toFixed(1)}" y="${H0-r.h*hp}" width="${(dx-6).toFixed(1)}" height="${r.h*hp}" rx="2" fill="${r.h===3?"var(--accent)":"currentColor"}"/>`;
     if(r.k)svg+=`<g transform="translate(${(i*dx+dx/2-7).toFixed(1)},${H0+4})">${headIc(r.k,14)}</g>`}});
   svg+=`<text x="0" y="192" font-size="10" fill="var(--ink-2)" font-family="var(--display)">2 weeks ago</text><text x="${W}" y="192" font-size="10" fill="var(--ink-2)" text-anchor="end" font-family="var(--display)">Today</text></svg>`;
@@ -2486,7 +2502,7 @@ function keepGoingHTML(su,ti,P){
 let ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};
 const OB_INTRO=[
  {eye:"Why it's hard",h:"You've tried before. <em>And the&nbsp;headaches&nbsp;won.</em>",p:"Of people who sought help with caffeine, 88% had already tried seriously to cut back, 2.7 times on average. Stop suddenly and about half get a headache. Tiredness and a foggy head are well documented too. For 13%, it's bad enough to disrupt work or daily life.",s:["juliano2012","juliano2004"],art:"tried"},
- {eye:"Why it's hard",h:"Your brain argues <em>for the next cup.</em>",p:"That first cup feels like a boost, but in a study of 379 people it mostly undid overnight withdrawal. Then come the excuses. In a study of smokers, excuses like these faded after quitting and came back with a relapse. Coffee drinkers haven't been studied this way.",s:["rogers2010","fotuhi2013"],art:"excuses"},
+ {eye:"Why it's hard",h:"Your brain argues <em>for the next cup.</em>",p:"That first cup feels like a boost, but in a study of 379 people it mostly undid overnight withdrawal. It also costs sleep you don't notice: 400 mg six hours before bed cut sleep by over an hour. Then come the excuses. In a study of smokers, excuses like these faded after quitting and came back with a relapse. Coffee drinkers haven't been studied this way.",s:["rogers2010","drake2013","fotuhi2013"],art:"excuses"},
  {eye:"How Last Cup works",h:"Science sets the pace. <em>You fill to the line.</em>",p:"The plan follows Johns Hopkins trials of gradual reduction. In one, people cut their caffeine by 77% over five weeks, with no significant rebound for up to a year. No guessing and no milligram math. Your line drops a little each day, never more than about 25% a week.",s:["evatt2016","evattNews","webmd"],art:"pace"},
  {eye:"It adapts",h:"It adapts <em>as you go.</em>",rows:[["Every day","Rate headache, focus, mood and tiredness in a few taps."],["Every week","A check-in holds, slows or keeps your plan going."],["Ahead","Three days under the line? Lock in the lower level, or go back later."],["Headaches","Hold for two days, or take smaller steps from there."]],note:"These rules are Last Cup's own, built on the trials. No study has tested these exact numbers.",s:["cwsq2012"],art:"adapts"},
  {eye:"Help on hard days",h:"Hard moment? <em>Help is one tap away.</em>",help:[["what","What helps","Tap what you feel, from headache to fog, and get what to do about it.",[]],["bolt","Break glass","A measured small dose, like green tea, not a full mug. Withdrawal headaches eased within an hour of caffeine in a lab study.",["couturier1997"]],["wave","Surf the urge","Ride out a craving in 60 seconds. Smokers who learned it smoked less that week. It hasn't been tested with coffee yet.",["bowen2009"]]],note:"All of it lives in the Help tab, under the orange bolt.",s:[]}
@@ -2817,9 +2833,9 @@ function assess(w){
     out.options=[{label:"Got it",apply:null}];return out;
   }
   let start=planYest,rebased="";
-  if(over){start=recentFill;rebased=`You averaged ${Math.round(avgLog)} mg a day against a plan of ${Math.round(avgPlan)} mg, so next week starts from where you actually are (${r5(start)}%) instead of forcing a big jump.`}
-  else if(under){start=recentFill;rebased=`You came in under plan (${Math.round(avgLog)} vs ${Math.round(avgPlan)} mg a day), so the plan now starts from your lower level (${r5(start)}%).`}
-  else rebased=`You hit your targets: ${Math.round(avgLog)} mg a day against a plan of ${Math.round(avgPlan)} mg.`;
+  if(over){start=recentFill;rebased=`You averaged ${amtFmt(avgLog)} a day against a plan of ${amtFmt(avgPlan)}, so next week starts from where you actually are (${r5(start)}%) instead of forcing a big jump.`}
+  else if(under){start=recentFill;rebased=`You came in under plan (${amtFmt(avgLog)} vs ${amtFmt(avgPlan)} a day), so the plan now starts from your lower level (${r5(start)}%).`}
+  else rebased=`You hit your targets: ${amtFmt(avgLog)} a day against a plan of ${amtFmt(avgPlan)}.`;
   const sxNote=sxDays.length<3?" You rated symptoms on fewer than 3 days, so this is based mostly on caffeine.":"";
   if(severeDays>=2){
     const nr=Math.max(rate/2,maxRate(su)/4);
@@ -2853,7 +2869,7 @@ function openCheckin(w){
   const bars=A.stats.map(q=>`<div class="sxbar"><span>${q.n}</span><span class="track"><i style="width:${q.mean/3*100}%"></i>${q.cnt?`<em style="left:calc(${q.max/3*100}% - 1px)"></em>`:""}</span><span>${q.cnt?q.mean.toFixed(1)+" avg":"not rated"}</span></div>`).join("");
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>
    <div class="eyebrow muted">Weekly check-in</div><h2 id="sheetTitle">Week ${w+1}</h2>
-   <div class="ci-grid"><div><small>Days logged</small><b class="num">${A.n}/7</b></div><div><small>Avg caffeine vs plan</small><b class="num">${Math.round(A.avgLog)} / ${Math.round(A.avgPlan)} mg</b></div></div>
+   <div class="ci-grid"><div><small>Days logged</small><b class="num">${A.n}/7</b></div><div><small>Avg caffeine vs plan</small><b class="num">${mgAmt(A.avgLog)} / ${amtFmt(A.avgPlan)}</b></div></div>
    <div class="eyebrow muted">Symptoms, 0 to 3 · bar = average, orange tick = worst day</div>
    <div class="sxbars">${bars}</div>
    ${(()=>{const F=focusData();return `<p class="note" style="margin:0 0 4px"><b style="color:var(--ink)">Focus test:</b> ${F.verdict} <button class="linkbtn u" id="ciFocus">See it</button></p>`})()}

@@ -60,6 +60,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - `rawFill(su,day)` gives the target fill as a percentage per mug at the starting mug count. It's floored by `goalRaw` for people cutting back.
 - `planFor(su,day)` returns `{fill, mugs, mg}`. `phases(su)` returns totals, memoized in `_pc`; reset it with `_pc={k:null}` after changing `state.adj`.
 - `applyAdj({start,hold,rate},day)` is how every plan change happens: weekly check-in, a headache hold, smaller steps and lock-ins.
+- **Amounts:** `mgTxt(v)` and `amtBtn([a,b])` draw a tappable amount (`.amt`, dotted underline); `amtFmt(v)` is the plain text version for tooltips and sentences; `mgAmt` and `amtK` do the conversion. A delegated click handler cycles `state.amt`, updates every `.amt` in place, redraws, and shows a toast. The pour measure on Today (`unit`, ↻ button) stays separate. Break-glass drinks and cut-back goals stay in mg. Don't confuse `mgAmt` with the older `amtNum`, which formats pour amounts.
 - `mgOf`, `cupLbl`, `logFill`, `isCut`, `endLabel` and `planNow()` (today's state, whether you're holding, current rate) are helpers.
 
 **State keys:**
@@ -80,7 +81,8 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `lockStack`, `lockAskAfter` | Lock-in history (the `adj` snapshot before each lock) and when to ask again |
 | `headAskUntil`, `zeroAskUntil` | Snooze dates for nudges |
 | `askTriggers` | Whether to ask questions after surfing |
-| `surfIntro`, `onboarded`, `factIdx`, `unit` | Flags, the rotating finding, how you measure (%, ml, oz or cups) |
+| `surfIntro`, `onboarded`, `factIdx`, `unit` | Flags, the rotating finding, how you measure your pour (%, ml, oz or cups) |
+| `amt` | How amounts show: `mg` (caffeine, default), `oz` or `ml` (of coffee, worked out from `setup.mg8`). Tapping any amount cycles it |
 | `snd` | Unused, because sounds are on hold |
 
 **Content arrays**
@@ -186,8 +188,9 @@ Each row of artboards is one feature. The canvas layout file is `project/canvas.
 | 13500 | Ahead of your taper: lock in or go back |
 | 14800 | Craving and Help merged, icon options |
 | 16100 | Onboarding: why it's hard, and how Last Cup helps |
+| 17400 | Tap any amount: mg, oz or ml |
 
-**Next free row:** y = 17400, with its title note at about y = 17100. Boards are 402 × 874, spaced 482 apart.
+**Next free row:** y = 18700, with its title note at about y = 18400. Boards are 402 × 874, spaced 482 apart.
 
 The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the app is the source of truth where they differ.
 
@@ -196,7 +199,7 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 `dev/tests/` holds Playwright scripts. They need Python, `playwright` and Chrome; point the `CHROME` environment variable at the binary if it isn't `/usr/bin/google-chrome`.
 
 - `seed.py` holds `SEED`, which fills in a realistic plan and logs. Use it with `page.evaluate(SEED, "easy"|"mid"|"hard")`.
-- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py` and `test_chart_tip.py` each print what they check and end with `errs []` when there are no page errors.
+- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py` and `test_units.py` each print what they check and end with `errs []` when there are no page errors.
 - **Before shipping:**
   1. Pull the main `<script>` into a file and run `node --check` on it.
   2. Run `grep -c $'\u2014' index.html`, which counts em dashes. It must be 0.
