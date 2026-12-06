@@ -39,6 +39,8 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - Area 17, Edward Tufte and Cole Nussbaumer Knaflic, not a default "house" look: Archivo (display) and Source Serif 4 (body), black ink on white, fine rules, direct labels, no decoration.
 - **One accent, one meaning.** Orange `--accent` `#e8480c` marks today's target, hard-day help, the Help tab bolt and the urge-surf wave, and caffeine-sensitivity flags. It's never used for success states (those use ✓).
 - **Today must never scroll.** It's a calm screen for tired people. Once logged, it becomes "All done for today."
+- **The tab bar is never hidden.** Sheets, urge surfing, the reaction check, the fridge chart, Edit plan, the days before a plan starts and the intro replay all stop above it (`--navh`), and tapping a tab closes whatever is open (`closeOverlays`). Only first-run onboarding has no tab bar, because there is no plan yet.
+- **Drawn text is never under 10 px on screen.** `fitSvgText` grows small SVG labels; the mug's 25/50/75/100 scale hides instead.
 - **Every menu, sheet and tab opens at its top.** Only a redraw of the same screen (same title) keeps its scroll position.
 - iPhone 17 is 402 × 874 pt. 44 px tap targets. Test at 402 × 874, 375 × 667 and 440 × 956.
 
@@ -202,7 +204,7 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 `dev/tests/` holds Playwright scripts. They need Python, `playwright` and Chrome; point the `CHROME` environment variable at the binary if it isn't `/usr/bin/google-chrome`.
 
 - `seed.py` holds `SEED`, which fills in a realistic plan and logs. Use it with `page.evaluate(SEED, "easy"|"mid"|"hard")`.
-- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py`, `test_units.py` and `test_why.py` each print what they check and end with `errs []` when there are no page errors.
+- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py`, `test_units.py`, `test_why.py` and `test_nav_fit.py` (Log fits, tab bar on every screen, no text under 10 px) each print what they check and end with `errs []` when there are no page errors.
 - **Before shipping:**
   1. Pull the main `<script>` into a file and run `node --check` on it.
   2. Run `grep -c $'\u2014' index.html`, which counts em dashes. It must be 0.

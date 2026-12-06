@@ -153,8 +153,27 @@ body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 .sndrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .sndrow button{border:1.5px solid var(--ink);background:var(--paper);padding:9px 12px;border-radius:2px;font-weight:800;font-size:13px;min-height:44px}
 body.has-tabs .wrap{padding-bottom:calc(max(6px,env(safe-area-inset-bottom) - 14px) + 52px)}
-.today .hero{padding:4px 0 10px}
-.today .bigday{font-size:68px}
+/* The tab bar is never hidden: sheets, takeovers and the fridge chart stop at its top edge. Tapping a tab closes them. */
+:root{--navh:0px}
+body.has-tabs{--navh:calc(51.5px + max(6px,env(safe-area-inset-bottom) - 14px))}
+body.has-tabs .sheet{padding-bottom:20px}
+body.has-tabs .surfx,body.has-tabs .rtx,body.has-tabs #fridge{bottom:var(--navh)}
+body.has-tabs .rtx,body.has-tabs #fridge{padding-bottom:16px}
+body.has-tabs .sxin{padding-bottom:20px}
+body.has-tabs .ob{bottom:var(--navh);padding-bottom:12px}
+/* Intro replay sits above the tab bar, so it gives back the bar's height: slimmer banner, smaller drawings */
+body.has-tabs .ob{padding-top:calc(env(safe-area-inset-top) + 8px)}
+body.has-tabs .obpv{margin:0 0 4px;padding:4px 4px 4px 12px}
+body.has-tabs .ob .ob-body{padding:4px 0}
+body.has-tabs .ob .ob-body h1{margin:2px 0 4px}
+body.has-tabs .ob .obhelp>div{padding:min(9px,1.1vh) 0}
+body.has-tabs .ob .ob-art svg{max-height:11vh}
+body.has-tabs .ob .ob-foot{padding-top:4px}
+body.has-tabs .ob .minichart svg{max-height:12vh}
+@media (max-height:700px){body.has-tabs .ob .reveal-date{font-size:40px}body.has-tabs .ob .pre{margin:8px 0 6px!important}}
+body.has-tabs.has-fab .fab{bottom:calc(var(--navh) + 12px)}
+.today .hero{padding:2px 0 6px}
+.today .bigday{font-size:60px}
 .today .hero-side .phase{font-size:19px}
 .today .datenav{margin-bottom:2px}
 .today .datenav button{width:36px;height:36px;font-size:16px}
@@ -162,7 +181,9 @@ body.has-tabs .wrap{padding-bottom:calc(max(6px,env(safe-area-inset-bottom) - 14
 /* Today fills the real screen: the mug flexes to whatever height is left, Log stays just above the tab bar */
 body.today #app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body.today #app>.todaysec{flex:1 0 auto;display:flex;flex-direction:column}
-.today .mugwrap{flex:1 1 0;min-height:110px;max-height:300px;display:flex;align-items:center;justify-content:center;margin:6px 0}
+.today .mugwrap{flex:1 1 0;min-height:96px;max-height:200px;display:flex;align-items:center;justify-content:center;margin:auto 0;padding:2px 0}
+.today .dueline{margin-bottom:8px}
+.today .feelrow{margin-top:6px}
 .today .mugwrap svg{height:100%;width:auto;max-width:100%}
 .logblock{margin-top:auto}
 .donebar{display:flex;justify-content:space-between;gap:10px;border-top:1.5px solid var(--ink);margin-top:12px;padding-top:8px;font-size:12px;font-weight:700;color:var(--ink-2)}
@@ -226,12 +247,26 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
   .today .control{margin:3px 0}
   .today .primary{padding:13px;margin-top:4px}
 }
-.today .control{margin:6px 0}
+/* Small phones with the browser bars showing (about 375 x 550): drop the second-tier lines so Log still fits */
+@media (max-height:600px){
+  .today .mast{padding-bottom:2px}
+  .today .hero{padding:0 0 4px}
+  .today .bigday{font-size:34px}
+  .today .hero-side .eyebrow{display:none}
+  .today .dueline,.today .bgline{min-height:44px;padding:4px 12px;margin-bottom:6px;font-size:13px}
+  .today .instruction{font-size:19px}
+  .today .mugwrap{min-height:56px}
+  body.today #app{padding-top:calc(env(safe-area-inset-top) + 8px)}
+  body.today #app>.todaysec{padding-top:6px;padding-bottom:6px}
+  .today .feelrow{margin-top:4px}
+  .today .primary{padding:11px}
+}
+.today .control{margin:4px 0}
 .logrow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:10px}
 .logrow .stepper{gap:6px}
 .logrow .stepper small{font-size:11px;color:var(--ink-2);font-weight:700;margin-left:2px}
 .logrow .primary{margin-top:0}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto;background:var(--paper);border-top:1.5px solid var(--ink);padding-bottom:max(6px,env(safe-area-inset-bottom) - 14px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:65;display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto;background:var(--paper);border-top:1.5px solid var(--ink);padding-bottom:max(6px,env(safe-area-inset-bottom) - 14px)}
 .tabbar button{position:relative;border:0;background:none;color:var(--ink-2);display:grid;justify-items:center;gap:1px;padding:7px 0 4px;font-size:11px;font-weight:700;min-height:50px}
 .tabbar svg{width:24px;height:24px}
 .tabbar button[data-tab=help]{color:var(--ink);font-weight:900}
@@ -285,12 +320,13 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .bgrules{list-style:none;margin:6px 0 0;padding:0;font-size:14px;font-weight:700}
 .bgrules li{margin:5px 0}
 .bgday{border:1.5px solid var(--ink);padding:12px 14px;margin:0 0 12px}
+.bgline{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);padding:8px 12px;margin:0 0 8px;font-size:14px;text-align:left}
 .bgday b{display:block;font-size:17px;font-weight:800;margin-top:2px}
 .bgday p{font-family:var(--body);font-size:14px;line-height:1.38;margin:4px 0 0}
 .surfx{position:fixed;inset:0;z-index:60;background:var(--paper);overflow:auto;display:none}
 .surfx.open{display:block}
 body.surfing{overflow:hidden}
-.sxin{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column}
+.sxin{max-width:430px;margin:0 auto;min-height:100%;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column}
 .sxtop{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 .sxx{width:44px;height:44px;border:1.5px solid var(--rule);border-radius:50%;background:var(--paper);color:var(--ink-2);font-size:20px}
 .sxh{font-weight:900;font-stretch:85%;font-size:40px;line-height:1;letter-spacing:-.01em;margin:14px 0 0;outline:none}
@@ -409,8 +445,8 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .tool svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tool:active{background:var(--tint)}
 
-.sheet-bg{position:fixed;inset:0;background:rgba(17,17,17,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;background:var(--paper);border-top:2px solid var(--ink);padding:18px max(18px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 20px);max-height:82%;overflow-y:auto;transform:translateY(105%);transition:transform .25s ease;z-index:21}
+.sheet-bg{position:fixed;top:0;left:0;right:0;bottom:var(--navh);background:rgba(17,17,17,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:var(--navh);max-width:430px;margin:0 auto;background:var(--paper);border-top:2px solid var(--ink);padding:18px max(18px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 20px);max-height:calc((100% - var(--navh)) * .86);overflow-y:auto;transform:translateY(calc(100% + var(--navh) + 8px));transition:transform .25s ease;z-index:21}
 .sheet.open{transform:none}
 .sheet-bg.open{opacity:1;pointer-events:auto}
 .sheet h2{font-size:30px;font-weight:900;font-stretch:75%;line-height:1}
@@ -512,7 +548,7 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
   @page{size:letter portrait;margin:.3in}
 }
 /* launch screen */
-#launch{position:fixed;inset:0;background:var(--paper);z-index:50;display:grid;place-items:center;transition:opacity .35s ease}
+#launch{position:fixed;inset:0;background:var(--paper);z-index:80;display:grid;place-items:center;transition:opacity .35s ease}
 #launch.hide{opacity:0;pointer-events:none}
 #launch .lw{font-weight:900;font-stretch:125%;font-size:34px;letter-spacing:-.01em}
 #launch .lw span{color:var(--accent)}
@@ -964,9 +1000,9 @@ function mugSVG(fill,target){
   const top=40,bot=196,H=bot-top;
   const yOf=p=>bot-(p/100)*H;
   const regY=yOf(reg),decY=yOf(reg+dec),tY=yOf(tTot),trY=yOf(tReg);
-  const grads=[25,50,75,100].map(p=>`<line x1="66" x2="74" y1="${yOf(p)}" y2="${yOf(p)}" stroke="#111" stroke-width="1.2"/><text x="58" y="${yOf(p)+3.5}" font-size="10" text-anchor="end" fill="#5a5a5a" font-family="Archivo, sans-serif">${p}</text>`).join("");
+  const grads=[25,50,75,100].map(p=>`<line x1="66" x2="74" y1="${yOf(p)}" y2="${yOf(p)}" stroke="#111" stroke-width="1.2"/><text class="mg" x="58" y="${yOf(p)+4.5}" font-size="13" text-anchor="end" fill="#5a5a5a" font-family="Archivo, sans-serif">${p}</text>`).join("");
   const showSplit=false;
-  return `<svg viewBox="0 0 304 222" role="img" aria-label="Mug filled ${reg}%. Target ${tTot}%.">
+  return `<svg viewBox="30 22 310 186" role="img" aria-label="Mug filled ${reg}%. Target ${tTot}%.">
   <defs>
     <pattern id="pReg" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#111" stroke-width="2.6"/></pattern>
     <pattern id="pDec" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#111" stroke-width="1"/></pattern>
@@ -983,7 +1019,7 @@ function mugSVG(fill,target){
   <line x1="54" x2="224" y1="32" y2="32" stroke="#111" stroke-width="5" stroke-linecap="round"/>
   ${grads}
   ${tTot>0?`<line x1="66" x2="248" y1="${tY}" y2="${tY}" stroke="#e8480c" stroke-width="2.5" stroke-dasharray="7 5"/>
-  <path d="M252 ${tY} l10 -6 v12 z" fill="#e8480c"/><text x="266" y="${tY+4}" font-size="11" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">${mugTag(tTot)}</text>`:`<text x="139" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">Coffee free</text>`}
+  <path d="M252 ${tY} l10 -6 v12 z" fill="#e8480c"/><text class="mt" x="266" y="${tY}" dominant-baseline="central" font-size="15" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">${mugTag(tTot)}</text>`:`<text x="139" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">Coffee free</text>`}
   ${showSplit?`<line x1="66" x2="212" y1="${trY}" y2="${trY}" stroke="#e8480c" stroke-width="1.5" stroke-dasharray="2 4"/>
   <path d="M225 ${trY} l10 -6 v12 z" fill="none" stroke="#e8480c" stroke-width="1.5"/><text x="240" y="${trY+4}" font-size="11" fill="#e8480c" font-family="Archivo, sans-serif">${mugTag(tReg)}</text>`:""}
   </svg>`;
@@ -1022,7 +1058,8 @@ function renderSetup(){
     ${state.setup?`<label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="restart" ${su.restart?"checked":""}> Restart the plan from today</label>`:""}
     <button class="primary" id="build">${state.setup?"Update my plan":"Build my plan"}</button>
     <p class="note">Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>
-  </div>`;
+  </div>${state.setup?tabbarHTML():""}`;
+  if(state.setup){document.body.classList.add("has-tabs");wireTabs()}
   document.querySelectorAll("[data-oz]").forEach(b=>b.onclick=()=>{su.mugOz=+b.dataset.oz;renderSetup()});
   document.querySelectorAll("[data-unitsetup]").forEach(b=>b.onclick=()=>{state.unit=b.dataset.unitsetup;save();draft=null;renderSetup()});
   $("#ozIn").onchange=e=>{const v=Math.min(40,Math.max(2,+e.target.value||12));su.mugOz=v;renderSetup()};
@@ -1043,6 +1080,32 @@ function renderSetup(){
   };
 }
 
+/* Drawn labels are never smaller than 10 px on screen. Most grow to 10 px when a drawing is shown small.
+   The mug's 25/50/75/100 scale hides instead (the line and the instruction already say the target), and the mug's target label grows up to the room it has. */
+function fitSvgText(root){
+  (root||document).querySelectorAll("svg text").forEach(t=>{
+    if(t.closest("#fridge,#launch"))return;
+    const m=t.getScreenCTM&&t.getScreenCTM();if(!m)return;const k=Math.hypot(m.a,m.b);if(!k)return;
+    if(t.dataset.fs==null)t.dataset.fs=parseFloat(getComputedStyle(t).fontSize)||10;
+    const f0=+t.dataset.fs;t.style.display="";t.style.fontSize="";
+    if(t.classList.contains("mg")){if(f0*k<10)t.style.display="none";return}
+    if(t.classList.contains("mt")){let f=Math.min(26,Math.max(f0,11.5/k));t.style.fontSize=f.toFixed(2)+"px";const w=t.getComputedTextLength();if(266+w>338){f*=72/w;t.style.fontSize=f.toFixed(2)+"px"}if(f*k<10)t.style.display="none";return}
+    if(f0*k<10)t.style.fontSize=(10.05/k).toFixed(2)+"px";
+  });
+}
+addEventListener("resize",()=>fitSvgText());
+
+/* ---------- Tab bar: on every screen once there is a plan ---------- */
+function tabbarHTML(){return `<nav class="tabbar" aria-label="Sections">${[["today","Today",TAB_IC.today],["progress","Progress",TAB_IC.progress],["help","Help",TAB_IC.help],["learn","Learn",TAB_IC.learn]].map(([k,n,ic])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':""}>${ic}<span>${n}</span>${k==="learn"&&!learnSeen?'<i class="dot" aria-label="New finding"></i>':""}</button>`).join("")}</nav>`}
+/* Tapping a tab closes whatever sits on top (sheet, urge surf, reaction check, fridge chart, edit plan) and goes there */
+function closeOverlays(){
+  if($("#sheet").classList.contains("open"))closeSheet();
+  if($("#surfx")&&$("#surfx").classList.contains("open"))surfClose();
+  if($("#rtx")&&$("#rtx").classList.contains("open"))rtStop();
+  if($("#fridge").classList.contains("open"))closeFridge();
+}
+function wireTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{closeOverlays();if(ob&&ob.preview)ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};const k=b.dataset.tab;tab=k;editToday=false;setupDraft=null;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)})}
+
 /* ---------- Render: app ---------- */
 function render(){
   showFab(false);document.body.classList.remove("has-tabs","today");
@@ -1050,7 +1113,7 @@ function render(){
   if(setupDraft){renderSetup();return}
   const su=state.setup,P=phases(su),t=todayIso();
   const todayIdx=diff(su.start,t);
-  if(todayIdx<0){renderPre(su,P);return}
+  if(todayIdx<0&&tab==="today"){renderPre(su,P);return}
   if(!viewDate||diff(su.start,viewDate)<0||diff(viewDate,t)<0)viewDate=t;
   const d=diff(su.start,viewDate);
   const plan=planFor(su,d);
@@ -1102,7 +1165,7 @@ function render(){
   const downPct=base?Math.max(0,Math.round((1-pNow.mg/base)*100)):0;
   const sxDone=viewLog&&viewLog.sx&&Object.values(viewLog.sx).some(v=>v!=null);
   const mast=`<div class="mast"><div class="wordmark">LAST<span>/</span>CUP</div>${menuBtn()}</div>`;
-  const tabbar=`<nav class="tabbar" aria-label="Sections">${[["today","Today",TAB_IC.today],["progress","Progress",TAB_IC.progress],["help","Help",TAB_IC.help],["learn","Learn",TAB_IC.learn]].map(([k,n,ic])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':""}>${ic}<span>${n}</span>${k==="learn"&&!learnSeen?'<i class="dot" aria-label="New finding"></i>':""}</button>`).join("")}</nav>`;
+  const tabbar=tabbarHTML();
   let body="";
   const L0=state.logs[t],doneView=tab==="today"&&viewDate===t&&L0&&!editToday;
   if(doneView){
@@ -1113,6 +1176,7 @@ function render(){
     <div class="bigday num">${dayLabel}</div>
     <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?(isCut(su)?"At your level":"Plan complete"):"Day of "+P.total}</div><div class="phase">${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</div></div>
   </div>
+  ${viewDate===t&&!L0&&state.bg&&state.bg[t]?`<button class="bgline" id="bgLine"><span><b>Break-glass day.</b> ${esc(state.bg[t].n.split(",")[0])}, ${state.bg[t].mg}&nbsp;mg, logged.</span><span aria-hidden="true">›</span></button>`:""}
   ${dueW!=null?`<button class="dueline" id="ciBtn"><span><b>Week ${dueW+1} done.</b> Check in to tune next week.</span><span aria-hidden="true">›</span></button>`:""}
   <section aria-labelledby="todayH" class="todaysec">
     <div class="datenav">
@@ -1132,7 +1196,7 @@ function render(){
     ${viewLog?`<p class="feelrow"><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt · edit":"How do you feel today? ›"}</button></p>`:""}
     </div>
   </section>
-  ${viewDate===t&&!L0?bgDayHTML(t):""}`;
+`;
   }else if(tab==="progress"){
     body=`
   <h1 class="tabh">Progress</h1>
@@ -1187,15 +1251,17 @@ function render(){
   </section>`;
   }
   $("#app").innerHTML=mast+body+tabbar;
+  requestAnimationFrame(()=>fitSvgText($("#app")));
   document.body.classList.add("has-tabs");document.body.classList.toggle("today",tab==="today");
   setTimeout(()=>noOrphans($("#app")),0);
 
   // events
   const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
-  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{const k=b.dataset.tab;tab=k;editToday=false;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)});
+  wireTabs();
   wireMenu();
   on("#nextFact",()=>{openFact=(openFact+1)%FACTS.length;state.factIdx=openFact;save();render()});
   on("#ciBtn",()=>openCheckin(dueW));
+  on("#bgLine",()=>{sheetOpen(`<h2 id="sheetTitle" class="sr">Break-glass day</h2>${bgDayHTML(t)}`);$("#closeSheet").focus()});
   on("#ftBtn",()=>openFocusTest());
   on("#crBtn",()=>openCravings());
   on("#hkHelpBtn",()=>openHeadache(null,false));
@@ -1597,7 +1663,7 @@ function forYouHTML(d){
 function wireForYou(){document.querySelectorAll("[data-fy]").forEach(b=>b.onclick=()=>{const a=b.dataset.fy;a==="why"?openWhySheet():a==="focus"?openFocusTest():openPlans()})}
 /* Every new screen opens at its top. A redraw of the same screen (same title, e.g. after tapping a chip) keeps its place. */
 function sheetOpen(html){
-  setTimeout(()=>noOrphans($("#sheet")),0);
+  setTimeout(()=>{noOrphans($("#sheet"));fitSvgText($("#sheet"))},0);
   const sh=$("#sheet"),was=sh.classList.contains("open"),prev=was&&$("#sheetTitle")?$("#sheetTitle").textContent:null;
   if(!was)lastFocus=document.activeElement;
   sh.innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>`+html;
@@ -2174,7 +2240,7 @@ function rtStart(back){
   el.innerHTML=`<div class="rthead"><span id="rtLeft">Reaction check · 0:30 left</span><button class="rtq" id="rtQuit" aria-label="Stop">×</button></div>
    <div class="rtbar"><i id="rtBar"></i></div>
    <div class="rtstage"><div class="rtdot" id="rtDot"></div><div class="rtwait"></div></div>
-   <p class="rtmsg" id="rtMsg" aria-live="polite">Wait for it. Tap anywhere when the dot appears.</p>`;
+   <p class="rtmsg" id="rtMsg" aria-live="polite">Wait for it. Tap anywhere when the&nbsp;dot&nbsp;appears.</p>`;
   $("#rtQuit").onclick=e=>{e.stopPropagation();rtStop();};
   $("#rtQuit").onpointerdown=e=>e.stopPropagation();
   el.onpointerdown=e=>{e.preventDefault();rtTap()};
@@ -2624,7 +2690,7 @@ function obArt(k){
     <line x1="20" x2="280" y1="112.5" y2="112.5" stroke="#dcdcd8"/><path d="M20 24 L280 112" fill="none" stroke="#9a9a96" stroke-width="1.5" stroke-dasharray="5 4"/>
     <path d="M20 24 L120 58 L135 72 L150 77 L165 82 L232 112" fill="none" stroke="#111" stroke-width="2.5"/>
     <circle cx="135" cy="72" r="3.5" fill="#111"/><circle cx="150" cy="77" r="3.5" fill="#111"/><circle cx="165" cy="82" r="3.5" fill="#111"/>
-    <text x="280" y="130" font-size="11" text-anchor="end" fill="#5a5a5a">earlier line</text><text x="112" y="88" font-size="11" font-weight="700" text-anchor="middle" fill="#111">3 days under</text>
+    <text x="280" y="130" font-size="11" text-anchor="end" fill="#5a5a5a">earlier line</text><text x="127" y="90" font-size="11" font-weight="700" text-anchor="end" fill="#111">3 days under</text>
     <text x="176" y="68" font-size="11" font-weight="700" fill="#111">lock in</text><text x="20" y="16" font-size="11" fill="#5a5a5a">your plan</text></svg>`;
   if(k==="crave"){
     return `<svg viewBox="0 0 300 150" aria-hidden="true" font-family="Archivo, sans-serif">
@@ -2679,7 +2745,12 @@ function obArt(k){
   </svg>`;
 }
 function obProgress(){return `<div class="ob-prog" aria-hidden="true">${[...Array(OB_STEPS-1).keys()].map(i=>`<i class="${i<ob.step?"on":""}"></i>`).join("")}</div>`}
+/* Intro replay from the menu keeps the tab bar (there's a plan to go back to). First-run onboarding has none: there's no plan yet, so the tabs would be empty. */
 function renderOnboarding(){
+  document.body.classList.remove("has-tabs");renderOnboardingBody();requestAnimationFrame(()=>fitSvgText($("#app")));
+  if(ob.preview&&state.setup){$("#app").insertAdjacentHTML("beforeend",tabbarHTML());document.body.classList.add("has-tabs");wireTabs()}
+}
+function renderOnboardingBody(){
   showFab(false);
   const su=ob.su,st=ob.step,nI=OB_INTRO.length;
   const top=(skip)=>`<div class="ob-top"><button class="ob-back" id="obBack" aria-label="Back" ${st===0?"hidden":""}>‹</button>${obProgress()}${skip?`<button class="ob-skip" id="obSkip">Skip</button>`:`<span class="ob-skip"></span>`}</div>`;
@@ -2770,7 +2841,7 @@ function renderOnboarding(){
     state.adj=saveAdj;_pc={k:null};
     const end=fmt(addDays(start,N),{month:"short",day:"numeric"});
     body=`<div class="eyebrow" style="color:var(--accent)">Your plan</div>
-      <div class="reveal-date">${isCut(tmp)?`At ${tmp.goal.mg} mg a day by`:"Coffee free by"} <span>${end}.</span></div>
+      <div class="reveal-date">${isCut(tmp)?`At ${tmp.goal.mg} mg a day by`:"Coffee free by"} <span>${end.replace(/ /g,"\u00a0")}.</span></div>
       <p class="lede">${P.total} days (about ${Math.round(P.total/7)} weeks), starting at ${mgTxt(baseMg(su))} a day. Never more than about a 25% cut per week.</p>
       <div class="minichart"><svg viewBox="0 0 300 104" font-family="Archivo, sans-serif" aria-label="Daily coffee falling to zero over ${N} days"><line x1="8" x2="292" y1="84.5" y2="84.5" stroke="#111"/>${bars}<text x="10" y="100" font-size="10" fill="#5a5a5a">${fmt(start,{month:"short",day:"numeric"})}</text><text x="290" y="100" font-size="10" text-anchor="end" fill="#e8480c" font-weight="700">${end}</text></svg></div>
       <div class="pre" style="margin:12px 0 10px"><div class="eyebrow muted">Day 1</div><b>${(ob.unit||"pct")==="pct"?`Fill your mug to ${d0.fill}%`:`Pour ${amtTxt(d0.fill,ob.unit,su.mugOz)} into your mug`}${d0.mugs>1?`, ${d0.mugs} times`:""}, and finish by ${(()=>{const r=sensScore(ob.sens);return r&&r.level==="high"?"10 am":"noon"})()}.</b></div>
@@ -2836,7 +2907,8 @@ function renderPre(su,P){
     <p class="note">${endLabel(su)} by ${fmt(addDays(su.start,P.total),{month:"long",day:"numeric"})}. Want it on the fridge? Print your chart now.</p>
     <button class="secondary" id="fridgeBtn" style="margin-top:8px">Print a fridge chart</button></section>
   <section class="factsec"><div class="sec-head"><h2 class="eyebrow" id="factH">Why quit · finding ${openFact%FACTS.length+1} of ${FACTS.length}</h2></div>
-    <div class="fact"><span class="tag">${esc(f.t)}</span><p>${esc(f.p)}</p></div><div class="cite">Source: ${srcLinks(f.s)}</div></section>`;
+    <div class="fact"><span class="tag">${esc(f.t)}</span><p>${esc(f.p)}</p></div><div class="cite">Source: ${srcLinks(f.s)}</div></section>${tabbarHTML()}`;
+  document.body.classList.add("has-tabs");wireTabs();
   wireMenu();showFab(true);
   $("#fridgeBtn").onclick=openFridge;
 }
