@@ -253,9 +253,12 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
   .today .hero{padding:0 0 4px}
   .today .bigday{font-size:34px}
   .today .hero-side .eyebrow{display:none}
-  .today .dueline,.today .bgline{min-height:36px;padding:6px 12px;margin-bottom:6px;font-size:13px}
+  .today .dueline,.today .bgline{min-height:44px;padding:4px 12px;margin-bottom:6px;font-size:13px}
   .today .instruction{font-size:19px}
-  .today .mugwrap{min-height:72px}
+  .today .mugwrap{min-height:56px}
+  body.today #app{padding-top:calc(env(safe-area-inset-top) + 8px)}
+  body.today #app>.todaysec{padding-top:6px;padding-bottom:6px}
+  .today .feelrow{margin-top:4px}
   .today .primary{padding:11px}
 }
 .today .control{margin:4px 0}

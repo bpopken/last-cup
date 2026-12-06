@@ -1,5 +1,5 @@
 # Log (Today before logging) fits with no scrolling, the tab bar is never hidden or covered, and no text is drawn under 10 px.
-# Part 1: Today in every state (units, break-glass day, check-in due or not, a past day) at the three phone sizes.
+# Part 1: Today in every state (units, break-glass day, check-in due or not, a past day) at the three phone sizes and 375 x 553.
 # Part 2: every button on every tab, every menu row, the urge surf, reaction check, fridge chart, edit plan,
 #         intro replay and the days before a plan starts: the tab bar must be on screen, on top, and tappable.
 # Part 3: tapping a tab while something is open closes it and goes to that tab.
@@ -28,8 +28,8 @@ async def main():
         b=await p.chromium.launch(executable_path=CHROME);errs=[];fails=[]
         def chk(ok,msg):
             if not ok:fails.append(msg)
-        # Part 1: Log fits
-        for vw,vh in SIZES:
+        # Part 1: Log fits, also on a small iPhone with Safari's bars showing (375 x 553)
+        for vw,vh in SIZES+[(375,553)]:
             for name,v in [("pct",{}),("oz",{"unit":"oz"}),("ml",{"unit":"ml"}),("cups",{"unit":"cup"}),("break-glass",{"bg":1}),("no check-in",{"checked":1}),("past day",{"past":1})]:
                 pg=await fresh(b,vw,vh,v);pg.on("pageerror",lambda e:errs.append(str(e)))
                 if v.get("past"):await pg.click("#prev");await pg.wait_for_timeout(200)
