@@ -33,6 +33,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - No em dashes. Use periods, colons or commas.
 - **No one- or two-word last lines** on any wrapped text, mockups included. Reword shorter or bind the last words with `&nbsp;`. The app has a guard (`noOrphans`) for paragraphs and citations: it glues the last three words when the last two are short (30 characters or less). Headings use `text-wrap:balance`, and short heading endings are bound with `&nbsp;`.
 - Spell out acronyms on first use. Lead with the answer. Plain words, short lines.
+- **Mug, not cup,** for servings ("2 mugs at 85%", "Mugs a day"). "Cups" only means the measuring-cup unit. Past days never say "today".
 - Cite every factual claim (see `SRC`). Never invent studies or numbers. Keep health claims modest.
 
 **Design**
@@ -42,7 +43,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - **The tab bar is never hidden.** Sheets, urge surfing, the reaction check, the fridge chart, Edit plan, the days before a plan starts and the intro replay all stop above it (`--navh`), and tapping a tab closes whatever is open (`closeOverlays`). Only first-run onboarding has no tab bar, because there is no plan yet.
 - **Drawn text is never under 10 px on screen.** `fitSvgText` grows small SVG labels; the mug's 25/50/75/100 scale hides instead.
 - **Every menu, sheet and tab opens at its top.** Only a redraw of the same screen (same title) keeps its scroll position.
-- iPhone 17 is 402 × 874 pt. 44 px tap targets. Test at 402 × 874, 375 × 667 and 440 × 956.
+- iPhone 17 is 402 × 874 pt. 44 px tap targets, including details summaries and the range sliders. Only on screens under 600 px tall do Today's round buttons draw at 36 px, with a `::before` that keeps the tap area at 44 px. Test at 402 × 874, 375 × 667 and 440 × 956.
 
 **Git**
 - Commit and push as the user: `git -c user.name="bpopken" -c user.email="ben@bpopken.com" commit ...`
@@ -63,6 +64,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - `planFor(su,day)` returns `{fill, mugs, mg}`. `phases(su)` returns totals, memoized in `_pc`; reset it with `_pc={k:null}` after changing `state.adj`.
 - `applyAdj({start,hold,rate},day)` is how every plan change happens: weekly check-in, a headache hold, smaller steps and lock-ins.
 - **Amounts:** `mgTxt(v)` and `amtBtn([a,b])` draw a tappable amount (`.amt`, dotted underline); `amtFmt(v)` is the plain text version for tooltips and sentences; `mgAmt` and `amtK` do the conversion. A delegated click handler cycles `state.amt`, updates every `.amt` in place, redraws, and shows a toast. The pour measure on Today (`unit`, ↻ button) stays separate. Break-glass drinks and cut-back goals stay in mg. Don't confuse `mgAmt` with the older `amtNum`, which formats pour amounts.
+- **Catch-up:** `needCatchup` is true when 3 or more plan days in a row have no log, break glass or catch-up answer (`lastActive`). Today then shows `catchupHTML` ("How much do you drink now?") instead of Log. `catchupRestart` adds an `adj` entry with `cu:true` and `top` (so a restart can sit above the original fill), at a rate of at most 25% of the new level a week, and closes the missed weekly check-ins. A check-in with 0 logs shows "No logs" and offers the same screen (`catchupForce`).
 - `mgOf`, `cupLbl`, `logFill`, `isCut`, `endLabel` and `planNow()` (today's state, whether you're holding, current rate) are helpers.
 
 **State keys:**
@@ -81,6 +83,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `bg` | Break-glass days |
 | `rt`, `rtNudge` | Reaction checks `{date, med, n, slow, fs, ctx:"before"/"after"/"earlier", taps}` and the nudge toggle |
 | `notes`, `notePrompt` | Evening notes `{date:{text,ts}}` and the after-5 pm prompt toggle |
+| `catchup` | Last catch-up answer `{date, mg, restart}` or `{date, kept}`. Counts as activity, so Today doesn't ask again |
 | `lockStack`, `lockAskAfter` | Lock-in history (the `adj` snapshot before each lock) and when to ask again |
 | `headAskUntil`, `zeroAskUntil` | Snooze dates for nudges |
 | `askTriggers` | Whether to ask questions after surfing |
@@ -204,7 +207,7 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 `dev/tests/` holds Playwright scripts. They need Python, `playwright` and Chrome; point the `CHROME` environment variable at the binary if it isn't `/usr/bin/google-chrome`.
 
 - `seed.py` holds `SEED`, which fills in a realistic plan and logs. Use it with `page.evaluate(SEED, "easy"|"mid"|"hard")`.
-- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py`, `test_units.py`, `test_why.py` and `test_nav_fit.py` (Log fits, tab bar on every screen, no text under 10 px) each print what they check and end with `errs []` when there are no page errors.
+- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py`, `test_units.py`, `test_why.py`, `test_catchup.py` (catch-up, 0-log check-in, symptom rows) and `test_nav_fit.py` (Log fits, tab bar on every screen, no text under 10 px) each print what they check and end with `errs []` when there are no page errors.
 - **Before shipping:**
   1. Pull the main `<script>` into a file and run `node --check` on it.
   2. Run `grep -c $'\u2014' index.html`, which counts em dashes. It must be 0.
@@ -245,4 +248,6 @@ Chrome can't reproduce Safari quirks, so test on a real iPhone when possible.
 - **Urge surfing:** tested in smokers (Bowen and Marlatt 2009), not in coffee drinkers. The app says so.
 - **Excuses:** Fotuhi et al. 2013 (smokers, International Tobacco Control survey) found justifications for smoking faded after quitting and returned with relapse. Confirmed from summaries; the full text wasn't read. Smokers only, and onboarding says so.
 - **Reasons to cut back:** Juliano 2012 (94 treatment seekers): health concerns 59%, not wanting to be dependent 35%, 43% advised by a medical professional to cut back. Rodda 2020 (online survey on cutting back): sleep problems and dependence worries were the harms cited most. Both checked against abstracts, not full text.
-- **77% cut:** from the American University release on Evatt 2016 (`evattNews`), not checked against the paper's own results.
+- **77% cut:** from the American University news release on Evatt 2016 (`evattNews`). The paper's full text couldn't be reached from the cloud session, so the app attributes 77% to the release only, and onboarding no longer states it.
+- **25% a week:** WebMD, "How caffeine may help (and cause) headaches", says experts suggest cutting by no more than 25% a week (checked by web search, Dec 6, 2026). It's consumer guidance, not a trial number, and the app says so.
+- **Top-up study** (`topup2005`): Heatherley, Hayward, Seers and Rogers, Psychopharmacology 2005, PubMed 15696321.

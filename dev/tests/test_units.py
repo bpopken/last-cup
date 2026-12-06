@@ -25,7 +25,7 @@ async def main():
             print(vw,"remembered after reload:",await pg.evaluate("state.amt"),await pg.evaluate("$('#app .amt').textContent"))
             await pg.evaluate("tab='progress';render()");await pg.wait_for_timeout(200)
             print(vw,"progress title:",await pg.evaluate("$('#chartH').textContent"),"| ticks:",await pg.evaluate("[...document.querySelectorAll('#chartbox svg text')].slice(0,3).map(t=>t.textContent)"),"| clipped:",await pg.evaluate(CLIP))
-            print(vw,"fill % row unchanged (expect 85):",await pg.evaluate("[...document.querySelectorAll('#chartbox svg text[transform]')][0].textContent"))
+            print(vw,"fill row unchanged (expect 85% or the day's fill, never mg):",await pg.evaluate("[...document.querySelectorAll('#chartbox svg text.num')].map(t=>t.textContent).join(' ')"))
             print(vw,"plan row:",await pg.evaluate("[...document.querySelectorAll('#app .amt')].map(e=>e.textContent).filter(t=>t.includes(' to '))[0]"))
             await pg.evaluate("document.querySelector('#chartbox').scrollIntoView({block:'center'})")
             bx=await pg.evaluate("(()=>{const r=document.querySelector('#chartbox svg').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
