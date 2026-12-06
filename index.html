@@ -1206,9 +1206,6 @@ function render(){
     <div><small>Target</small><b class="num">${mgTxt(pNow.mg)}</b></div>
     <div><small>vs. start</small><b class="num">${todayMg!=null&&base?"−"+Math.max(0,Math.round((1-todayMg/base)*100))+"%":"−"+downPct+"%"}</b></div>
   </div>
-  ${cravingStatHTML()}
-  ${headacheStatHTML()}
-  ${dueW!=null?`<div class="due"><div><div class="eyebrow">Week ${dueW+1} complete</div><b>Check in to tune next week.</b><p>Uses your logged caffeine and symptoms to hold, slow down or keep going.</p></div><button id="ciBtn">Check in</button></div>`:""}
   <section aria-labelledby="chartH">
     <div class="sec-head"><h2 class="eyebrow" id="chartH">${amtU()==="mg"?"Caffeine":"Coffee"} per day</h2><button type="button" class="amt amtunit" data-amv="" aria-label="Showing ${AMT_NAME[amtU()]}. Tap to switch.">${amtU()==="mg"?"mg":amtU()+" of coffee"}</button></div>
     <div class="legend"><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="#8a8a86" stroke-width="2"/></svg>Plan</span><span><svg width="22" height="10"><line x1="0" x2="22" y1="5" y2="5" stroke="#e8480c" stroke-width="2"/><circle cx="11" cy="5" r="4" fill="#e8480c" stroke="#fff" stroke-width="2"/></svg>Logged</span></div>
@@ -1218,6 +1215,9 @@ function render(){
   </section>
   ${bgDayHTML(t)}
   ${keepGoingHTML(su,todayIdx,P)}
+  ${cravingStatHTML()}
+  ${headacheStatHTML()}
+  ${dueW!=null?`<div class="due"><div><div class="eyebrow">Week ${dueW+1} complete</div><b>Check in to tune next week.</b><p>Uses your logged caffeine and symptoms to hold, slow down or keep going.</p></div><button id="ciBtn">Check in</button></div>`:""}
   <section aria-labelledby="planH">
     <div class="sec-head"><h2 class="eyebrow" id="planH">The plan</h2><span class="muted num" style="font-size:12px">${P.total} days</span></div>
     <ol class="plan">${pl.map((x,i)=>`<li class="${x[2]===phaseNow?"now":""}"><span class="n">${i+1}</span><div><h3>${x[0]}</h3><p>${x[1]}</p></div></li>`).join("")}</ol>
