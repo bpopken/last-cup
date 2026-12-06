@@ -89,13 +89,13 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `snd` | Unused, because sounds are on hold |
 
 **Content arrays**
-- `SRC` has 74 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
+- `SRC` has 75 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
 - **Adding a source** means adding it to all three, or `srcFinding()` falls back to the first sentence it can find.
 - The other content arrays:
   - `FACTS` (42 findings, one rotating on open)
   - `SYMPTOMS` (9 symptom sheets)
   - `HARD` (sleep, travel, deadline)
-  - `BG_OPTS` (break-glass drinks)
+  - `BG_OPTS` (break-glass drinks: decaf first at 7 mg, the top of McCusker 2006's brewed range per 8 oz, then green tea, cola, dark chocolate, black tea)
   - `HEAD_KINDS`
   - `MOTIVES` (6 reasons)
   - `OB_INTRO` (5 onboarding story cards: two on why quitting is hard, three on how Last Cup helps. Cards can carry `rows` or `help` lists instead of a paragraph)
@@ -204,7 +204,7 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 `dev/tests/` holds Playwright scripts. They need Python, `playwright` and Chrome; point the `CHROME` environment variable at the binary if it isn't `/usr/bin/google-chrome`.
 
 - `seed.py` holds `SEED`, which fills in a realistic plan and logs. Use it with `page.evaluate(SEED, "easy"|"mid"|"hard")`.
-- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py`, `test_units.py`, `test_why.py` and `test_nav_fit.py` (Log fits, tab bar on every screen, no text under 10 px) each print what they check and end with `errs []` when there are no page errors.
+- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py`, `test_units.py`, `test_why.py`, `test_break_glass.py` (five choices, decaf first, Log button pinned above the tab bar) and `test_nav_fit.py` (Log fits, tab bar on every screen, no text under 10 px) each print what they check and end with `errs []` when there are no page errors.
 - **Before shipping:**
   1. Pull the main `<script>` into a file and run `node --check` on it.
   2. Run `grep -c $'\u2014' index.html`, which counts em dashes. It must be 0.
@@ -242,6 +242,7 @@ Chrome can't reproduce Safari quirks, so test on a real iPhone when possible.
   - **Phone tests work:** a 3-minute smartphone reaction test was valid against a 10-minute lab test (Grant et al. 2017, not Basner).
   - **Withdrawal slows reactions:** Rogers 2013 found that caffeine withdrawal slows simple reaction time.
   - **Not settled:** the withdrawal-reversal question is debated (James and Rogers 2005; Haskell 2005).
+- **Decaf as break glass:** Mills et al. 2023 (61 heavy coffee drinkers, 24 hours without caffeine): decaf eased withdrawal more than water, even when people were told it was decaf. Short-term only. Brewed decaf measured 8.6 to 13.9 mg per 16 oz (McCusker 2006), so up to about 7 mg per 8 oz.
 - **Urge surfing:** tested in smokers (Bowen and Marlatt 2009), not in coffee drinkers. The app says so.
 - **Excuses:** Fotuhi et al. 2013 (smokers, International Tobacco Control survey) found justifications for smoking faded after quitting and returned with relapse. Confirmed from summaries; the full text wasn't read. Smokers only, and onboarding says so.
 - **Reasons to cut back:** Juliano 2012 (94 treatment seekers): health concerns 59%, not wanting to be dependent 35%, 43% advised by a medical professional to cut back. Rodda 2020 (online survey on cutting back): sleep problems and dependence worries were the harms cited most. Both checked against abstracts, not full text.
