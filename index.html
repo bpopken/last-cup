@@ -1504,7 +1504,7 @@ function openMenu(){
    ${has?menuSummary():""}
    ${has?`<div class="msec">You</div><ul class="menu">
     <li><button data-m="quitwhy">Why you're cutting back <small>${state.quitWhy&&state.quitWhy.k?qwOf(state.quitWhy.k).n:"Pick one"}</small></button></li>
-    <li><button data-m="why">What coffee does for you <small>${state.why&&state.why[0]?MOTIVES.find(m=>m.k===state.why[0]).n:"Pick one"}</small></button></li>
+    <li><button data-m="why">Why you drink coffee <small>${state.why&&state.why[0]?MOTIVES.find(m=>m.k===state.why[0]).n:"Pick one"}</small></button></li>
     <li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"Likely",some:"Some signs",typical:"Typical"}[state.sens.level]:"Take the screener"}</small></button></li>
     <li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?state.plans.length+" saved":"None yet"}</small></button></li>
     <li><button data-m="asktrig">Questions after surfing <small>${state.askTriggers===false?"Off · just surf":"On"}</small></button></li>
@@ -1681,7 +1681,7 @@ function forYouHTML(d){
   if(!w.length)return `<div class="foryou"><div class="eyebrow muted">For you</div><b>What does coffee do for you?</b><p>Pick it and Last Cup will tailor your tips to it.</p><div class="row"><button class="linkbtn u" data-fy="why">Pick my reason</button></div></div>`;
   const m=MOTIVES.find(x=>x.k===w[0])||MOTIVES[0];
   const act=m.act==="focus"?`<button class="linkbtn u" data-fy="focus">See my focus test</button>`:m.act==="plans"?`<button class="linkbtn u" data-fy="plans">Make an if-then plan</button>`:"";
-  return `<div class="foryou"><div class="eyebrow muted">What coffee does for you · ${esc(m.n)}</div><b>${m.h}</b><p>${m.p}</p><div class="cite">${srcLinks(m.s)}</div><div class="row">${act}<button class="linkbtn u" data-fy="why">Change it</button></div></div>`;
+  return `<div class="foryou"><div class="eyebrow muted">Why you drink coffee · ${esc(m.n)}</div><b>${m.h}</b><p>${m.p}</p><div class="cite">${srcLinks(m.s)}</div><div class="row">${act}<button class="linkbtn u" data-fy="why">Change it</button></div></div>`;
 }
 function wireForYou(){document.querySelectorAll("[data-fy]").forEach(b=>b.onclick=()=>{const a=b.dataset.fy;a==="why"?openWhySheet():a==="focus"?openFocusTest():openPlans()})}
 /* Every new screen opens at its top. A redraw of the same screen (same title, e.g. after tapping a chip) keeps its place. */
@@ -1698,7 +1698,7 @@ function openWhySheet(){
   const sel=[...(state.why||[])];
   const draw=()=>{
     const y=$("#sheet").scrollTop;
-    sheetOpen(`<div class="eyebrow muted">You</div><h2 id="sheetTitle">What coffee does for you</h2>
+    sheetOpen(`<div class="eyebrow muted">You</div><h2 id="sheetTitle">Why you drink coffee</h2>
     <p class="why">Pick the one that pulls hardest. Researchers found these six reasons people drink caffeine <span class="cite">(${srcLinks(["mccq2018"])})</span>.</p>
     ${whyPickHTML(sel)}
     ${sel[0]?reasonFindingHTML(sel[0]):""}
@@ -2630,11 +2630,8 @@ function keepGoingHTML(su,ti,P){
 /* ---------- First-run onboarding ---------- */
 let ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};
 const OB_INTRO=[
- {eye:"Why it's hard",h:"You've tried before. <em>And the&nbsp;headaches&nbsp;won.</em>",p:"Of people who sought help with caffeine, 88% had already tried seriously to cut back, 2.7 times on average. Stop suddenly and about half get a headache. Tiredness and a foggy head are well documented too. For 13%, it's bad enough to disrupt work or daily life.",s:["juliano2012","juliano2004"],art:"tried"},
- {eye:"Why it's hard",h:"Your brain argues <em>for the next cup.</em>",p:"That first cup feels like a boost, but in a study of 379 people it mostly undid overnight withdrawal. It also costs sleep you don't notice: 400 mg six hours before bed cut sleep by over an hour. Then come the excuses. In a study of smokers, excuses like these faded after quitting and came back with a relapse. Coffee drinkers haven't been studied this way.",s:["rogers2010","drake2013","fotuhi2013"],art:"excuses"},
- {eye:"How Last Cup works",h:"Science sets the pace. <em>You fill to the line.</em>",p:"The plan follows Johns Hopkins trials of gradual reduction. In one, people stepped their caffeine down each week for five weeks, with no significant rebound for up to a year. No guessing and no milligram math. Your line drops a little each day, never more than about 25% a week, a common guideline.",s:["evatt2016","webmd"],art:"pace"},
- {eye:"It adapts",h:"It adapts <em>as you go.</em>",rows:[["Every day","Rate headache, focus, mood and tiredness in a few taps."],["Every week","A check-in holds, slows or keeps your plan going."],["Ahead","Three days under the line? Lock in the lower level, or go back later."],["Headaches","Hold for two days, or take smaller steps from there."]],note:"These rules are Last Cup's own, built on the trials. No study has tested these exact numbers.",s:["cwsq2012"],art:"adapts"},
- {eye:"Help on hard days",h:"Hard moment? <em>Help is one tap away.</em>",help:[["what","What helps","Tap what you feel, from headache to fog, and get what to do about it.",[]],["bolt","Break glass","A measured small dose, like green tea, not a full mug. Withdrawal headaches eased within an hour of caffeine in a lab study.",["couturier1997"]],["wave","Surf the urge","Ride out a craving in 60 seconds. Smokers who learned it smoked less that week. It hasn't been tested with coffee yet.",["bowen2009"]]],note:"All of it lives in the Help tab, under the orange bolt.",s:[]}
+ {eye:"Why it's hard",h:"You've tried before. <em>And the&nbsp;headaches&nbsp;won.</em>",rows:[["Headaches","Stop suddenly and about half get one. Fog and tiredness are common too."],["Tried before","Of people who sought help, 88% had already tried seriously to cut back."],["First cup","In 379 people, the first cup mostly undid overnight withdrawal."],["Excuses","In smokers, excuses faded after quitting and came back with a relapse. Not yet studied in coffee."]],s:["juliano2004","juliano2012","rogers2010","fotuhi2013"]},
+ {eye:"How Last Cup works",h:"Science sets the&nbsp;pace. <em>It&nbsp;adapts as&nbsp;you&nbsp;go.</em>",rows:[["The pace","Your line drops a little each day, never more than about 25% a week, following Johns Hopkins taper trials."],["Every day","Rate headache, focus, mood and tiredness in a few taps."],["Every week","A check-in holds, slows or keeps your plan going."],["Hard days","Break glass or surf the urge, in the Help tab under the orange bolt."]],note:"The adapt rules are Last Cup's own. Urge surfing was tested in smokers, not yet with coffee.",s:["evatt2016","webmd","couturier1997","bowen2009"]}
 ];
 const OB_STEPS=1+OB_INTRO.length+8+1; // welcome, intro, 4 plan questions, sensitivity, goal, why cut back, why you drink it, reveal
 /* back up and restore: a JSON copy of state that survives deleting the app */
@@ -2788,7 +2785,7 @@ function renderOnboardingBody(){
         <h1>Your last cup&nbsp;starts&nbsp;<em>here.</em></h1>
         <p class="lede">You've tried before, and withdrawal won. This time a line on your mug drops a little each day, the plan adapts to how you feel, and help is one tap away on hard days.</p>
       </div>
-      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">A short story, then 8 quick questions · Your data stays on this device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">Moving from another device? <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">Restore a backup</button></p>`}</div>
+      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">2 short cards, then 8 quick questions · Your data stays on this device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">Moving from another device? <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">Restore a backup</button></p>`}</div>
     </div>`;
     wirePv();
     if($("#obRestore"))$("#obRestore").onclick=bkSheet;

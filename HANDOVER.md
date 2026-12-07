@@ -76,7 +76,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `logs` | Per-day log: `{fill, mugs, sx:{head,focus,mood,tired}, hk}`. `hk` is the headache kind: `fuzzy`, `throb` or `eyes` |
 | `checkins` | Weekly check-ins |
 | `sens` | Caffeine sensitivity screener result |
-| `why` | Main reason for drinking coffee |
+| `why` | Why you drink coffee (menu: "Why you drink coffee") |
 | `quitWhy` | Main reason to cut back `{k, own}`: `k` from `QUIT_WHY` (health, sleep, depend, anxious, doctor, other), `own` is their own words, up to 80 characters. Shown on Help, the urge-surf start and Menu › You |
 | `plans` | If-then plans |
 | `cravings`, `surfs` | Craving log and urge-surf history |
@@ -101,13 +101,13 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
   - `BG_OPTS` (break-glass drinks: decaf first at 7 mg, the top of McCusker 2006's brewed range per 8 oz, then green tea, cola, dark chocolate, black tea)
   - `HEAD_KINDS`
   - `MOTIVES` (6 reasons)
-  - `OB_INTRO` (5 onboarding story cards: two on why quitting is hard, three on how Last Cup helps. Cards can carry `rows` or `help` lists instead of a paragraph)
+  - `OB_INTRO` (2 onboarding story cards, each a list of `rows`: why quitting is hard, and how Last Cup works and adapts. Skip jumps to the plan questions. Cards can also carry `help` lists or a paragraph)
   - `TRIGS` and `WHERES` (craving log)
 - `SOUND_ON=false` turns the sound feature off.
 
 ## What's built (as of this handover)
 
-**Onboarding:** welcome, then 5 story cards: you've tried before, your brain argues for the next cup, science sets the pace, it adapts as you go, help on hard days. Then:
+**Onboarding:** welcome, then 2 story cards (skippable): why it's hard (headaches, tried before, first cup, excuses) and how Last Cup works (pace, daily and weekly tuning, hard days). Then:
 - mug, with measuring options
 - pour
 - mugs per day
