@@ -58,13 +58,14 @@ section{border-top:2px solid var(--ink);padding:14px 0 22px}
 .tmrw a{color:inherit}
 .factsec .fact{font-size:17.5px}
 .phasebar{grid-column:1/-1;display:flex;gap:2px;margin-top:12px;height:22px;position:relative}
-.phasebar div{background:var(--tint);position:relative;overflow:hidden}
-.phasebar div i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
-.phasebar div b{position:absolute;left:5px;top:3px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;mix-blend-mode:difference;color:#fff}
+.phasebar div{background:linear-gradient(var(--tint),var(--tint)) left bottom/100% 6px no-repeat;position:relative;overflow:hidden}
+.phasebar div i{position:absolute;left:0;bottom:0;height:6px;background:var(--ink)}
+.phasebar div b{position:absolute;left:0;top:0;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ink-2)}
+.phasebar div.now b{color:var(--ink)}
 
 /* today */
 .datenav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.datenav button{width:40px;height:40px;border:1.5px solid var(--ink);background:var(--paper);border-radius:50%;font-size:18px;line-height:1}
+.datenav button{width:44px;height:44px;border:1.5px solid var(--ink);background:var(--paper);border-radius:50%;font-size:18px;line-height:1}
 .datenav button:disabled{opacity:.2;cursor:default}
 .datenav .d{text-align:center;font-weight:700}
 .instruction{font-weight:800;font-stretch:85%;font-size:26px;line-height:1.05;letter-spacing:-.01em;margin:6px 0 2px}
@@ -84,13 +85,13 @@ section{border-top:2px solid var(--ink);padding:14px 0 22px}
 .control{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:10px;margin:10px 0}
 .control label{font-weight:700;font-size:14px}
 .control output{text-align:right;font-weight:700}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent}
 input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink)}
 input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);margin-top:-12px}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
 .stepper{display:flex;align-items:center;gap:10px}
-.stepper button{width:36px;height:36px;border:1.5px solid var(--ink);background:var(--paper);border-radius:50%;font-size:18px;line-height:1}
+.stepper button{width:44px;height:44px;border:1.5px solid var(--ink);background:var(--paper);border-radius:50%;font-size:18px;line-height:1}
 .stepper .v{min-width:34px;text-align:center;font-weight:800;font-size:18px}
 .primary{width:100%;border:0;background:var(--ink);color:var(--paper);padding:16px;font-weight:800;font-size:16px;letter-spacing:.01em;margin-top:8px;border-radius:2px}
 .primary:disabled{opacity:.35;cursor:default}
@@ -112,12 +113,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .chartbox{position:relative;touch-action:pan-x pan-y;overflow-x:auto;overflow-y:hidden}
 .chartbox svg{display:block;width:100%;height:auto}
 .amt{background:none;border:0;border-bottom:1.5px dotted currentColor;border-radius:0;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;position:relative;display:inline;line-height:inherit}
-.amt::before{content:"";position:absolute;inset:-12px -4px}
+.amt::before{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
 .amtunit{font-family:var(--display);font-size:12px;color:var(--ink-2)}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12px;line-height:1.35;padding:7px 9px;border-radius:2px;box-sizing:border-box;max-width:100%;width:max-content;text-wrap:balance;opacity:0;transform:translateX(-50%);z-index:2;transition:opacity .12s}
 .tip b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
 details{margin-top:10px;font-size:13px}
-summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:13px 0;line-height:18px}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:4px 0;border-bottom:1px solid var(--rule)}
 th:first-child,td:first-child{text-align:left}
@@ -145,7 +146,7 @@ body.has-fab .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 .sensc ul{margin:6px 0 0;padding-left:18px;font-family:var(--body);font-size:14px;line-height:1.4}
 .sensc li{margin:4px 0}
 .sensc details{margin-top:4px}
-.sensc summary{font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.sensc summary{font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,12px);opacity:0;z-index:30;background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:2px;font-weight:800;font-size:15px;max-width:340px;width:max-content;transition:opacity .25s,transform .25s;pointer-events:none}
 .toast i{font-style:normal;margin-right:8px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -176,7 +177,7 @@ body.has-tabs.has-fab .fab{bottom:calc(var(--navh) + 12px)}
 .today .bigday{font-size:60px}
 .today .hero-side .phase{font-size:19px}
 .today .datenav{margin-bottom:2px}
-.today .datenav button{width:36px;height:36px;font-size:16px}
+.today .datenav button{width:44px;height:44px;font-size:16px}
 .today .instruction{font-size:24px;margin-top:2px}
 /* Today fills the real screen: the mug flexes to whatever height is left, Log stays just above the tab bar */
 body.today #app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
@@ -249,13 +250,19 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 }
 /* Small phones with the browser bars showing (about 375 x 550): drop the second-tier lines so Log still fits */
 @media (max-height:600px){
+  /* Tight screens: buttons draw at 36 px, but each still takes taps across 44 px */
+  .today .datenav button,.today .stepper button{width:36px;height:36px;position:relative}
+  .today .datenav button::before,.today .stepper button::before{content:"";position:absolute;inset:-5px}
+  .today .unitcyc{min-height:36px;position:relative}
+  .today .unitcyc::before{content:"";position:absolute;inset:-5px 0}
+  .today input[type=range]{height:36px}
   .today .mast{padding-bottom:2px}
   .today .hero{padding:0 0 4px}
   .today .bigday{font-size:34px}
   .today .hero-side .eyebrow{display:none}
   .today .dueline,.today .bgline{min-height:44px;padding:4px 12px;margin-bottom:6px;font-size:13px}
   .today .instruction{font-size:19px}
-  .today .mugwrap{min-height:56px}
+  .today .mugwrap{min-height:50px}
   body.today #app{padding-top:calc(env(safe-area-inset-top) + 8px)}
   body.today #app>.todaysec{padding-top:6px;padding-bottom:6px}
   .today .feelrow{margin-top:4px}
@@ -289,7 +296,7 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .feelrow{text-align:center;margin:10px 0 0}
 #sheet .sx{margin-top:6px}
 .subrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.unitcyc{flex:none;border:1.5px solid var(--ink);background:var(--paper);min-width:64px;min-height:36px;padding:0 10px;border-radius:999px;font-weight:800;font-size:13px}
+.unitcyc{flex:none;border:1.5px solid var(--ink);background:var(--paper);min-width:64px;min-height:44px;padding:0 10px;border-radius:999px;font-weight:800;font-size:13px}
 .unitcyc span{font-weight:400;margin-left:2px}
 .unitsw{display:flex;align-items:center;gap:6px;margin:10px 0 2px;font-size:12px}
 .unitsw span{font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-right:4px;color:var(--ink-2)}
@@ -433,7 +440,7 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .sensq .q{font-weight:800;font-size:15px;margin-bottom:8px;line-height:1.25}
 .sensq .q small{display:block;font-weight:400;font-size:12.5px;color:var(--ink-2);margin-top:2px}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);border-radius:2px;overflow:hidden}
-.seg3 button{border:0;background:var(--paper);padding:10px 0;font-weight:800;font-size:13px}
+.seg3 button{border:0;background:var(--paper);padding:10px 0;min-height:44px;font-weight:800;font-size:13px}
 .seg3 button+button{border-left:1px solid var(--ink)}
 .seg3 button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .sensres{border-left:4px solid var(--accent);background:var(--tint);padding:12px 14px;margin:12px 0 4px}
@@ -478,7 +485,7 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .remedy h3{font-size:16px;font-weight:800;display:flex;gap:8px;align-items:baseline}
 .remedy h3 span{color:var(--accent);font-stretch:62%;font-size:18px}
 .remedy p{font-family:var(--body);margin:4px 0;font-size:15px;line-height:1.4}
-.close{position:sticky;top:0;float:right;width:38px;height:38px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);font-size:18px}
+.close{position:sticky;top:0;float:right;width:44px;height:44px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);font-size:18px}
 
 /* setup */
 .setup h1{font-weight:900;font-stretch:62%;font-size:64px;line-height:.86;letter-spacing:-.01em;margin:10px 0 12px}
@@ -494,7 +501,7 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .summary b{font-size:28px;font-weight:900;font-stretch:75%}
 .foot{font-size:12px;color:var(--ink-2)}
 .foot ol{padding-left:18px;margin:8px 0}
-.srcs summary{font-weight:700;color:var(--ink);font-size:13px;padding:6px 0}
+.srcs summary{font-weight:700;color:var(--ink);font-size:13px;padding:13px 0}
 .foot li{margin:3px 0}
 .foot a{color:var(--ink-2)}
 .danger{border:1.5px solid var(--ink);background:var(--paper);padding:8px 12px;font-size:13px;font-weight:700;border-radius:2px}
@@ -505,7 +512,7 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .sx-row{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;margin:6px 0}
 .sx-l{font-size:13px;font-weight:700}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--ink);border-radius:2px;overflow:hidden}
-.seg button{border:0;background:var(--paper);padding:8px 0;font-size:11.5px;font-weight:700}
+.seg button{border:0;background:var(--paper);padding:8px 0;min-height:44px;font-size:11.5px;font-weight:700}
 .seg button+button{border-left:1px solid var(--ink)}
 .seg button[aria-checked=true]{background:var(--ink);color:var(--paper)}
 .seg button[data-v="3"][aria-checked=true]{background:var(--accent);color:#fff}
@@ -520,11 +527,13 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .ci-grid b{display:block;font-size:22px;font-weight:800;font-stretch:85%}
 .ci-grid small{font-size:11px;color:var(--ink-2)}
 .sxbars{margin:6px 0 12px}
-.sxbar{display:grid;grid-template-columns:96px 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
-.sxbar .track{height:10px;background:var(--tint);position:relative}
-.sxbar .track i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
-.sxbar .track em{position:absolute;top:-3px;width:2px;height:16px;background:var(--accent)}
-.sxbar span:last-child{text-align:right;color:var(--ink-2);font-size:12px}
+.cisx{display:grid;grid-template-columns:96px 1fr 64px;gap:8px;align-items:center;font-size:13px;line-height:1.2;min-height:22px;margin:4px 0}
+.cisx .track{height:10px;background:var(--tint);position:relative}
+.cisx .track i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.cisx .track em{position:absolute;top:-3px;width:2px;height:16px;background:var(--accent)}
+.cisx span:last-child{text-align:right;color:var(--ink-2);font-size:12px}
+.cisx.none .track{background:repeating-linear-gradient(90deg,var(--tint) 0 4px,transparent 4px 8px)}
+.note a,.why a{color:inherit}
 .verdict{border:2px solid var(--ink);padding:14px;margin:12px 0}
 .verdict h3{font-size:22px;font-weight:900;font-stretch:80%;line-height:1.05;margin:2px 0 6px}
 .verdict a,.cite a{color:inherit}
@@ -639,7 +648,7 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 .pre{background:var(--tint);padding:16px;margin:0 0 16px}
 .pre b{display:block;font-size:20px;font-weight:800;font-stretch:85%}
 /* menu + install */
-.menubtn{width:40px;height:40px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);display:grid;place-items:center;padding:0}
+.menubtn{width:44px;height:44px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);display:grid;place-items:center;padding:0}
 .menubtn svg{width:18px;height:18px}
 .menu{list-style:none;margin:14px 0 0;padding:0}
 .menu li{border-top:1px solid var(--rule)}
@@ -694,7 +703,7 @@ const SRC={
   dga2020:{c:"Dietary Guidelines for Americans 2020 to 2025, coffee excerpts",u:"https://dailycoffeenews.com/2020/12/31/here-is-every-mention-of-coffee-in-the-new-dietary-guidelines-for-americans"},
   dpp2002:{c:"Diabetes Prevention Program, N Engl J Med, 2002",u:"https://pubmed.ncbi.nlm.nih.gov/11832527/"},
   kaplan1997:{c:"Kaplan et al., J Clin Pharmacol, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9378841/"},
-  topup2005:{c:"Caffeine after 4, 6 and 8 h abstinence, 2005 (PubMed 15696321)",u:"https://pubmed.ncbi.nlm.nih.gov/15696321/"},
+  topup2005:{c:"Heatherley, Hayward, Seers & Rogers, Psychopharmacology, 2005",u:"https://pubmed.ncbi.nlm.nih.gov/15696321/"},
   light2006:{c:"Study of 102 light caffeine users (PubMed 16541243)",u:"https://pubmed.ncbi.nlm.nih.gov/16541243/"},
   haskell2005:{c:"Haskell et al., Psychopharmacology, 2005",u:"https://pubmed.ncbi.nlm.nih.gov/15678363/"},
   caffeq2012:{c:"Huntley & Juliano, Caffeine Expectancy Questionnaire, 2012",u:"https://api.isr.umich.edu/?p=188440"},
@@ -725,7 +734,7 @@ const SRC={
   lara2010:{c:"Lara, J Alzheimers Dis, 2010",u:"https://pubmed.ncbi.nlm.nih.gov/20164571/"},
   okla2004:{c:"Caffeine and psychiatric symptoms: a review, J Okla State Med Assoc, 2004",u:"https://pubmed.ncbi.nlm.nih.gov/15732884/"},
   evatt2016:{c:"Evatt, Juliano & Griffiths, J Consult Clin Psychol, 2016",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC4737992"},
-  evattNews:{c:"American University release on Evatt et al., 2015",u:"https://www.news-medical.net/news/20151110/Brief-manualized-treatment-helps-people-with-problematic-caffeine-use-lower-caffeine-consumption.aspx"},
+  evattNews:{c:"American University news release on Evatt et al., 2015",u:"https://www.news-medical.net/news/20151110/Brief-manualized-treatment-helps-people-with-problematic-caffeine-use-lower-caffeine-consumption.aspx"},
   sweeney2019:{c:"Sweeney et al., Drug Alcohol Depend, 2019",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6563338"},
   mccusker2006:{c:"McCusker et al., J Anal Toxicol, 2006",u:"https://doi.org/10.1093/jat/30.8.611"},
   mccusker2003:{c:"McCusker et al., J Anal Toxicol, 2003",u:"https://typeset.io/pdf/caffeine-content-of-specialty-coffees-6fs0cam6uw.pdf"},
@@ -736,7 +745,7 @@ const SRC={
   light2021:{c:"Bright light vs caffeine in young drivers, Transp Res Part F, 2021",u:"https://www.sciencegate.app/document/10.1016/j.trf.2021.09.006"},
   juliano2012:{c:"Juliano et al., Characterization of individuals seeking treatment for caffeine dependence, Psychol Addict Behav, 2012",u:"https://pubmed.ncbi.nlm.nih.gov/22369218/"},
   cwsq2012:{c:"Juliano et al., Caffeine Withdrawal Symptom Questionnaire, Drug Alcohol Depend, 2012",u:"https://api.isr.umich.edu/?p=188599"},
-  webmd:{c:"WebMD, Caffeine and headaches (expert guidance on 25% weekly cuts)",u:"https://www.webmd.com/migraines-headaches/triggers-caffeine"},
+  webmd:{c:"WebMD, How caffeine may help (and cause) headaches",u:"https://www.webmd.com/migraines-headaches/triggers-caffeine"},
   dsm5:{c:"American Psychiatric Association, DSM-5 criteria for caffeine intoxication (summary, PsychDB)",u:"https://psychdb.com/addictions/caffeine/intoxication"},
   greden1974:{c:"Greden, Anxiety or caffeinism: a diagnostic dilemma, Am J Psychiatry, 1974 (case summary)",u:"https://learninglink.oup.com/access/content/meyer4e-student-resources/meyer4e-web-box-13-2-case-study-caffeine-intoxication-caffeinism-in-an-army-officer"},
   stein1989:{c:"Stein & Uhde, Depersonalization disorder: effects of caffeine, Biol Psychiatry, 1989",u:"https://zenodo.org/records/1253828/files/article.pdf"},
@@ -779,7 +788,7 @@ const FACTS=[
  {t:"ADHD",s:["lara2010","drake2013"],p:"Caffeine is not an established ADHD treatment. A psychiatric review found its effects on ADHD have been insufficiently studied. What is well documented is that it costs sleep, and lost sleep makes attention harder. If you take a stimulant medication, it lists overlapping side effects such as a fast heart rate, anxiety and insomnia, so tell your prescriber how much caffeine you use."},
  {t:"Depression",s:["lara2010","juliano2004"],p:"An honest read on depression: population studies link moderate coffee to fewer depressive symptoms. But depressed mood and reduced contentment are validated withdrawal symptoms, so the daily cycle of dip and relief can feel like coffee is lifting you. If your mood sags after a step down, that is expected and temporary."},
  {t:"Mental health",s:["okla2004"],p:"A clinical review found caffeine can cause anxiety symptoms in healthy people, especially those with anxiety disorders, is associated with depressive symptoms, and can alter sleep and ADHD symptoms. Its recommended prevention is a tapering approach."},
- {t:"Tapering",s:["evatt2016","evattNews"],p:"In a Johns Hopkins randomized trial, people averaging 666 mg a day stepped their caffeine down each week for five weeks. On average they cut intake by 77%, and there was no significant rebound for up to a year. This app's taper uses the same gradual approach."},
+ {t:"Tapering",s:["evatt2016","evattNews"],p:"In a Johns Hopkins randomized trial, people averaging 666 mg a day stepped their caffeine down each week for five weeks. The university's news release reports they cut intake by 77% on average. The paper found no significant rebound for up to a year. This app's taper uses the same gradual approach."},
  {t:"Decaf",s:["mccusker2006"],p:"Decaf is not zero. Coffee shop decaf measured 0 to 13.9 mg per 16 oz cup, and decaf espresso 3 to 15.8 mg per shot. Shrinking the pour gets you all the way to zero."},
  {t:"Dose",s:["mccusker2003"],p:"The same coffee bought from the same shop on different days ranged from 259 to 564 mg per 16 oz. Measuring your own mug gives you far more control than ordering by size."},
  {t:"Anxiety",s:["hoppe2025"],p:"Even an everyday 150 mg dose made both people with panic disorder and healthy adults more likely to avoid uncomfortable situations at a cost to themselves, though it did not trigger panic attacks at that dose."},
@@ -909,7 +918,7 @@ function goalRaw(su){return isCut(su)?Math.min(su.fill,su.goal.mg/(su.mugs*su.mu
 const endLabel=su=>isCut(su)?"At your level":"Coffee free";
 function rawFill(su,d){
   const S=segs(su);let g=S[0];for(const x of S)if(x.day<=d)g=x;
-  return Math.max(goalRaw(su),Math.min(su.fill,g.fill-g.rate*(d-g.day)));
+  return Math.max(goalRaw(su),Math.min(g.top?Math.max(su.fill,g.top):su.fill,g.fill-g.rate*(d-g.day)));
 }
 function rateAt(su,d){
   const S=segs(su);let r=S[0].rate;for(const x of S)if(x.day<=d&&x.rate>0)r=x.rate;return r;
@@ -933,7 +942,7 @@ function cupsFor(su,raw){
 }
 /* ---------- Measuring: percent of mug, or a kitchen measuring cup ---------- */
 const ML_OZ=29.5735,ML_CUP=236.588;
-const UNIT_OPTS=[["pct","Percent of my mug","Eyeball it, or use the Last Cup mug's lines"],["ml","Milliliters","Measuring cup with 25 ml marks"],["oz","Ounces","Measuring cup with 1 oz marks"],["cup","Cups","Measuring cup with ¼, ⅓, ½, ⅔ and ¾ marks"]];
+const UNIT_OPTS=[["pct","Percent of my mug","Eyeball it against the mug on screen"],["ml","Milliliters","Measuring cup with 25 ml marks"],["oz","Ounces","Measuring cup with 1 oz marks"],["cup","Cups","Measuring cup with ¼, ⅓, ½, ⅔ and ¾ marks"]];
 const UNIT_SHORT={pct:"%",ml:"ml",oz:"oz",cup:"cups"};
 const curUnit=()=>state.unit||"pct";
 const mugOzNow=()=>(state.setup&&state.setup.mugOz)||12;
@@ -960,7 +969,7 @@ function splitHint(fill,u=curUnit(),oz=mugOzNow()){
   return `Measure ${lim} ${u==="cup"?"cup":u}, then ${restTxt}.`;
 }
 const mugTag=v=>amtShort(v);
-const cupLbl=(c,f)=>{const u=curUnit();if(u==="pct")return c>1?`${c} cups at ${f}%`:`1 cup at ${f}%`;const n=u==="cup"?(c>1?`${c} mugs`:"1 mug"):(c>1?`${c} cups`:"1 cup");return `${n} of ${amtTxt(f,u)}`};
+const cupLbl=(c,f)=>{const u=curUnit(),n=c>1?`${c} mugs`:"1 mug";return u==="pct"?`${n} at ${f}%`:`${n} of ${amtTxt(f,u)}`};
 const UNIT_ORDER=["pct","ml","oz","cup"];
 const nextUnit=u=>UNIT_ORDER[(UNIT_ORDER.indexOf(u)+1)%UNIT_ORDER.length];
 function unitSwitchHTML(){const u=curUnit(),n=nextUnit(u);return `<button class="unitcyc" data-unit="${n}" aria-label="Measuring in ${UNIT_OPTS.find(o=>o[0]===u)[1].toLowerCase()}. Tap to switch to ${UNIT_OPTS.find(o=>o[0]===n)[1].toLowerCase()}.">${UNIT_SHORT[u]} <span aria-hidden="true">↻</span></button>`}
@@ -997,7 +1006,7 @@ const mgTxt=(v,su)=>amtBtn([v],su);
 function srcLinks(keys){return keys.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].c)}</a>`).join("; ")}
 
 /* ---------- Mug drawing ---------- */
-function mugSVG(fill,target){
+function mugSVG(fill,target,noTarget){
   const reg=fill,dec=0,tReg=target,tTot=target;
   const top=40,bot=196,H=bot-top;
   const yOf=p=>bot-(p/100)*H;
@@ -1021,7 +1030,7 @@ function mugSVG(fill,target){
   <line x1="54" x2="224" y1="32" y2="32" stroke="#111" stroke-width="5" stroke-linecap="round"/>
   ${grads}
   ${tTot>0?`<line x1="66" x2="248" y1="${tY}" y2="${tY}" stroke="#e8480c" stroke-width="2.5" stroke-dasharray="7 5"/>
-  <path d="M252 ${tY} l10 -6 v12 z" fill="#e8480c"/><text class="mt" x="266" y="${tY}" dominant-baseline="central" font-size="15" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">${mugTag(tTot)}</text>`:`<text x="139" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">Coffee free</text>`}
+  <path d="M252 ${tY} l10 -6 v12 z" fill="#e8480c"/><text class="mt" x="266" y="${tY}" dominant-baseline="central" font-size="15" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">${mugTag(tTot)}</text>`:noTarget?"":`<text x="139" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#e8480c" font-family="Archivo, sans-serif">Coffee free</text>`}
   ${showSplit?`<line x1="66" x2="212" y1="${trY}" y2="${trY}" stroke="#e8480c" stroke-width="1.5" stroke-dasharray="2 4"/>
   <path d="M225 ${trY} l10 -6 v12 z" fill="none" stroke="#e8480c" stroke-width="1.5"/><text x="240" y="${trY+4}" font-size="11" fill="#e8480c" font-family="Archivo, sans-serif">${mugTag(tReg)}</text>`:""}
   </svg>`;
@@ -1130,23 +1139,24 @@ function render(){
   const nW=Math.ceil(P.total/7);
   const wk=[...Array(nW).keys()].map(w=>["Wk "+(w+1),Math.min(7,P.total-w*7)]);
   let acc=0;
-  const bar=wk.map(([n,len])=>{const done=Math.max(0,Math.min(len,todayIdx+1-acc));acc+=len;return`<div style="flex:${len}"><i style="width:${done/len*100}%"></i><b>${n}</b></div>`}).join("");
+  const bar=wk.map(([n,len])=>{const done=Math.max(0,Math.min(len,todayIdx+1-acc));acc+=len;return`<div style="flex:${len}"${done>0&&done<len?' class="now"':""}><i style="width:${done/len*100}%"></i><b>${n}</b></div>`}).join("");
   const wDone=Math.floor(todayIdx/7);
   const dueW=(wDone>=1&&todayIdx<P.total+7&&!(state.checkins||{})[wDone-1])?wDone-1:null;
   const dayLabel=todayIdx>=P.total?(isCut(su)?"✓":"Done"):todayIdx+1;
   const phaseNow=planFor(su,todayIdx).phase;
   const nowFill=planFor(su,todayIdx).fill;
   const pNow=planFor(su,todayIdx);
-  const phaseLine=phaseNow==="Free"?"Coffee free":cupLbl(pNow.mugs,nowFill)+", down from "+cupLbl(su.mugs,su.fill).replace("1 cup","1 cup");
+  const phaseLine=phaseNow==="Free"?"Coffee free":cupLbl(pNow.mugs,nowFill)+", down from "+cupLbl(su.mugs,su.fill);
 
   // instruction
   let instr;
-  if(plan.fill===0)instr=`No coffee today. <em>You're done.</em> Keep the mug for tea or hot water.`;
+  const isT=viewDate===t,tw=isT?" today":"";
+  if(plan.fill===0)instr=isT?`No coffee today. <em>You're done.</em> Keep the mug for tea or hot water.`:`No coffee that day.`;
   else{
     const prev=planFor(su,d-1);
-    instr=curUnit()==="pct"?`Fill your mug to <em>${plan.fill}%</em>${plan.mugs>1?`, <em>${plan.mugs}</em> times today`:`, once today`}.`
-      :`Pour <em>${amtTxt(plan.fill)}</em> into your mug${plan.mugs>1?`, <em>${plan.mugs}</em> times today`:`, once today`}.`;
-    if(d>0&&prev.mugs>plan.mugs)instr+=`<span class="switch">New today: ${plan.mugs} fuller ${plan.mugs===1?"cup":"cups"} instead of ${prev.mugs} smaller ones. Same coffee, fewer pours.</span>`;
+    instr=curUnit()==="pct"?`${isT?"Fill":"Target: fill"} your mug to <em>${plan.fill}%</em>${plan.mugs>1?`, <em>${plan.mugs}</em> times${tw}`:`, once${tw}`}.`
+      :`${isT?"Pour":"Target: pour"} <em>${amtTxt(plan.fill)}</em> into your mug${plan.mugs>1?`, <em>${plan.mugs}</em> times${tw}`:`, once${tw}`}.`;
+    if(isT&&d>0&&prev.mugs>plan.mugs&&!(state.catchup&&state.catchup.restart&&state.catchup.date===t))instr+=`<span class="switch">New today: ${plan.mugs} fuller ${plan.mugs===1?"mug":"mugs"} instead of ${prev.mugs} smaller ones. Same coffee, fewer pours.</span>`;
   }
 
   // fact: a new one on every open
@@ -1170,7 +1180,12 @@ function render(){
   const tabbar=tabbarHTML();
   let body="";
   const L0=state.logs[t],doneView=tab==="today"&&viewDate===t&&L0&&!editToday;
-  if(doneView){
+  const cuView=tab==="today"&&viewDate===t&&!L0&&!editToday&&(catchupForce||needCatchup(su,P,todayIdx));
+  if(cuView){
+    if(!cuDraft){const ks=Object.keys(state.logs).filter(k=>k<t).sort(),lk=ks.length?state.logs[ks[ks.length-1]]:null;cuDraft=lk?{fill:logFill(lk)||su.fill,mugs:lk.mugs||su.mugs}:{fill:su.fill,mugs:su.mugs}}
+    if(MK)cuDraft.fill=fillOfMl(MK[markIdx(cuDraft.fill,curUnit(),su.mugOz)][0],su.mugOz);
+    body=catchupHTML(su,P,todayIdx,MK);
+  }else if(doneView){
     body=doneHTML(su,P,todayIdx,L0,dueW,downPct,phaseNow);
   }else if(tab==="today"){
     body=`
@@ -1187,7 +1202,7 @@ function render(){
       <button id="next" aria-label="Next day" ${viewDate===t?"disabled":""}>›</button>
     </div>
     <p class="instruction">${instr}</p>
-    <div class="subrow"><p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${curUnit()==="cup"?(plan.mugs===1?"mug":"mugs"):(plan.mugs===1?"cup":"cups")} · `:""}${mgTxt(plan.mg)}${bgMg(viewDate)?` + ${bgMg(viewDate)} mg break glass`:""}${plan.fill?` · finish by ${sensCutoff()}`:""}</p>${plan.fill?unitSwitchHTML():""}</div>
+    <div class="subrow"><p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${plan.mugs===1?"mug":"mugs"} · `:""}${mgTxt(plan.mg)}${bgMg(viewDate)?` + ${bgMg(viewDate)} mg break glass`:""}${plan.fill?` · finish by ${sensCutoff()}`:""}</p>${plan.fill?unitSwitchHTML():""}</div>
     ${splitHint(plan.fill)?`<p class="muted" style="margin:2px 0 0;font-size:13px">${splitHint(plan.fill)}</p>`:""}
     <div class="mugwrap" id="mug">${mugSVG(draft.fill,plan.fill)}</div>
     <div class="logblock">
@@ -1195,7 +1210,7 @@ function render(){
       :`<div class="control wide"><label for="regIn">I poured</label><input type="range" id="regIn" min="0" max="${MK.length-1}" step="1" value="${markIdx(draft.fill,curUnit(),su.mugOz)}" aria-valuetext="${amtTxt(draft.fill)}"><output class="num" id="regOut">${amtTxt(draft.fill)}</output></div>`}
     <div class="control"><label>Mugs</label><div class="stepper"><button id="dMinus" aria-label="Fewer mugs">−</button><span class="v num" id="dMugs">${draft.mugs}</span><button id="dPlus" aria-label="More mugs">+</button></div><span></span></div>
     <button class="primary ${viewLog?"done":""}" id="logBtn">${viewLog?"Logged · update":"Log "+(viewDate===t?"today":fmt(viewDate))}</button>
-    ${viewLog?`<p class="feelrow"><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt · edit":"How do you feel today? ›"}</button></p>`:""}
+    ${viewLog?`<p class="feelrow"><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt · edit":viewDate===t?"How do you feel today? ›":"How did you feel? ›"}</button></p>`:""}
     </div>
   </section>
 `;
@@ -1275,7 +1290,9 @@ function render(){
   on("#kgYes",()=>{switchToQuit();draft=null;render()});
   on("#kgNo",()=>{state.zeroAskUntil=addDays(todayIso(),7);save();render()});
   if(tab==="help")wireHelp();
-  if(doneView){
+  if(cuView){
+    wireCatchup(su,MK);
+  }else if(doneView){
     on("#editLog",()=>{editToday=true;render();window.scrollTo(0,0)});
     on("#feelBtn",()=>openFeel(t));
     on("#tmBtn",()=>sheetOpen(`<div class="eyebrow muted">What to expect</div><h2 id="sheetTitle">Tomorrow</h2>${tomorrowHTML(su,P,todayIdx,L0)}`));
@@ -1287,7 +1304,7 @@ function render(){
     $("#prev").onclick=()=>{viewDate=addDays(viewDate,-1);draft=null;render()};
     $("#next").onclick=()=>{viewDate=addDays(viewDate,1);draft=null;render()};
     const upd=()=>{
-      $("#mug").innerHTML=mugSVG(draft.fill,plan.fill);
+      $("#mug").innerHTML=mugSVG(draft.fill,plan.fill);requestAnimationFrame(()=>fitSvgText($("#mug")));
       $("#regOut").textContent=amtTxt(draft.fill);if(MK)$("#regIn").setAttribute("aria-valuetext",amtTxt(draft.fill));$("#dMugs").textContent=draft.mugs;
     };
     $("#regIn").oninput=e=>{draft.fill=MK?fillOfMl(MK[+e.target.value][0],su.mugOz):+e.target.value;upd()};
@@ -1312,12 +1329,12 @@ const TAB_IC={
 function openFeel(day){
   const L=state.logs[day];if(!L)return;
   const sx={...(L.sx||{})};let hk=L.hk||null;
-  const draw=()=>{sheetOpen(`<div class="eyebrow muted">Logged</div><h2 id="sheetTitle">How do you feel today?</h2>
+  const draw=()=>{sheetOpen(`<div class="eyebrow muted">Logged${day===todayIso()?"":" · "+fmt(day)}</div><h2 id="sheetTitle">${day===todayIso()?"How do you feel today?":"How did you feel?"}</h2>
     <p class="why">Optional. Your answers tune the weekly check-in and your focus test.</p>
     <div class="sx" role="group" aria-label="Symptoms">${SX.map(q=>`<div class="sx-row"><span class="sx-l">${q.n}</span><div class="seg" role="radiogroup" aria-label="${q.n}">${SXL.map((l,v)=>`<button role="radio" data-sx="${q.k}" data-v="${v}" aria-checked="${sx[q.k]===v}">${l}</button>`).join("")}</div></div>${q.k==="head"&&sx.head>=1?`<div class="hkchips" role="radiogroup" aria-label="What kind of headache?"><span class="eyebrow muted">What kind?</span>${HEAD_KINDS.map(x=>`<button role="radio" data-hkc="${x.k}" aria-checked="${hk===x.k}">${headIc(x.k,24)}${x.short}</button>`).join("")}</div>`:""}`).join("")}</div>
     ${sx.head>=1&&hk?`<p style="margin:6px 0 0"><button class="linkbtn u" id="feelHk">What helps ${HK(hk).n.toLowerCase()} ›</button></p>`:""}
     <button class="primary" id="feelSave" style="margin-top:14px">Save</button>
-    <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="feelSkip">Skip for today</button></p>`);
+    <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="feelSkip">${day===todayIso()?"Skip for today":"Skip"}</button></p>`);
     const keep=f=>()=>{const y=$("#sheet").scrollTop;f();draw();$("#sheet").scrollTop=y};
     document.querySelectorAll("#sheet [data-sx]").forEach(b=>b.onclick=keep(()=>{const k=b.dataset.sx,v=+b.dataset.v;sx[k]=sx[k]===v?undefined:v}));
     document.querySelectorAll("#sheet [data-hkc]").forEach(b=>b.onclick=keep(()=>{hk=hk===b.dataset.hkc?null:b.dataset.hkc}));
@@ -1351,8 +1368,12 @@ function drawChart(su,P,todayIdx){
   const dots=logs.map(l=>`<circle cx="${x(l.d)}" cy="${y(l.mg)}" r="4" fill="#e8480c" stroke="#fff" stroke-width="2"/>`).join("");
   const last=logs[logs.length-1];
   const tIdx=Math.min(N-1,Math.max(0,todayIdx));
-  const fillRow=fills.map((f,d)=>d>=P.total&&d>P.total?"":`<text transform="translate(${x(d)+3} ${H-mb+44}) rotate(-90)" font-size="8.5" ${d===tIdx?'font-weight="800" fill="#e8480c"':'fill="#5a5a5a"'} class="num">${f?amtNum(f):0}</text>`).join("")+`<text x="0" y="${H-mb+36}" font-size="7.5" font-weight="700" fill="#111">${curUnit()==="pct"?"FILL %":UNIT_SHORT[curUnit()].toUpperCase()}</text><text x="0" y="${H-mb+15}" font-size="7.5" font-weight="700" fill="#111">CUPS</text><line x1="${ml}" x2="${W-mr}" y1="${H-mb+48}" y2="${H-mb+48}" stroke="#dcdcd8"/>`;
-  let cupRow="";{let s0=0;for(let d=1;d<=P.total;d++){if(d===P.total||pds[d].mugs!==pds[s0].mugs){const c=pds[s0].mugs,x0=x(s0)-1,x1=x(d-1)+5;cupRow+=`<path d="M${x0} ${H-mb+6} v4 H${x1} v-4" fill="none" stroke="#111" stroke-width="1"/><text x="${(x0+x1)/2}" y="${H-mb+21}" text-anchor="middle" font-size="9" font-weight="700" fill="#111">${c} ${c===1?"cup":"cups"}</text>`;s0=d}}}
+  /* Fill row: a few horizontal labels (start, each week, each change in mugs, today), never two closer than a label's width */
+  const fillRow=(()=>{const want=[tIdx,0];for(let d=1;d<P.total;d++)if(pds[d].mugs!==pds[d-1].mugs)want.push(d);for(let d=7;d<P.total;d+=7)want.push(d);
+    const put=[],gap=curUnit()==="pct"?28:40,out=[];for(const d of want){if(d>=P.total&&d!==tIdx)continue;if(put.some(q=>Math.abs(x(q)-x(d))<gap)||x(d)+gap/2>W)continue;put.push(d)}
+    for(const d of put){const f=fills[d],now=d===tIdx;out.push(`<text x="${d===0?x(d)-2:x(d)}" y="${H-mb+38}" font-size="10" text-anchor="${d===0?"start":"middle"}" ${now?'font-weight="800" fill="#e8480c"':'fill="#5a5a5a"'} class="num">${f?amtShort(f):"0"}</text>`)}
+    return out.join("")+`<text x="0" y="${H-mb+38}" font-size="10" font-weight="700" fill="#111">${curUnit()==="pct"?"FILL":"POUR"}</text><text x="0" y="${H-mb+21}" font-size="10" font-weight="700" fill="#111">MUGS</text><line x1="${ml}" x2="${W-mr}" y1="${H-mb+46}" y2="${H-mb+46}" stroke="#dcdcd8"/>`})();
+  let cupRow="";{let s0=0;for(let d=1;d<=P.total;d++){if(d===P.total||pds[d].mugs!==pds[s0].mugs){const c=pds[s0].mugs,x0=x(s0)-1,x1=x(d-1)+5;cupRow+=`<path d="M${x0} ${H-mb+6} v4 H${x1} v-4" fill="none" stroke="#111" stroke-width="1"/><text x="${(x0+x1)/2}" y="${H-mb+21}" text-anchor="middle" font-size="10" font-weight="700" fill="#111">${c} ${c===1?"mug":"mugs"}</text>`;s0=d}}}
   const xl=(d)=>`<text x="${x(d)}" y="${H-mb+62}" font-size="10" fill="#5a5a5a" text-anchor="${d===0?"start":d>=N-1?"end":"middle"}">${fmt(addDays(su.start,d),{month:"short",day:"numeric"})}</text>`;
   box.querySelector("svg")?.remove();
   box.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${W} ${H}" style="width:${W>cw?W+"px":"100%"}" font-family="Archivo, sans-serif" role="img" aria-label="Line chart of daily caffeine, plan versus logged">
@@ -1414,7 +1435,7 @@ function tomorrowHTML(su,P,ti,log){
     body=`Today's cup was small, so the last drop-off is small too. Symptoms, if any, usually start 12 to 24 hours after your last dose and fade within 2 to 9 days ${J}. Have a walk or a 10 minute nap ready for the afternoon.`;
   }else if(p1.mugs<p0.mugs){
     head=`Tomorrow: ${cupLbl(p1.mugs,p1.fill)}.`;
-    body=`Same coffee as two smaller cups, poured once. Caffeine barely changes (${mgTxt(p1.mg)}), so this switch shouldn't add symptoms. Make that one cup in the morning to protect your sleep (${srcLinks(["drake2013"])}).`;
+    body=`Same coffee as two smaller mugs, poured once. Caffeine barely changes (${mgTxt(p1.mg)}), so this switch shouldn't add symptoms. Make that one mug in the morning to protect your sleep (${srcLinks(["drake2013"])}).`;
   }else if(cut>2){
     head=`Tomorrow: ${cupLbl(p1.mugs,p1.fill)}, about ${amtFmt(cut)} less.`;
     body=`Symptoms from a cut typically start 12 to 24 hours later and peak 20 to 51 hours out ${J}, so a dull headache, fog or a sleepy afternoon tomorrow is normal and temporary. ${p0.mg<pPrev.mg-2?"Today's cut also lands tomorrow, so this is a two-step day; go easy. ":""}Water, a walk outside, or a 10 minute nap all help.`;
@@ -1469,9 +1490,9 @@ function openInfoSheet(title,eyebrow,html){
 }
 function menuSummary(){
   const su=state.setup,P=phases(su),t=todayIso(),d=Math.max(0,diff(su.start,t)),end=addDays(su.start,P.total);
-  const m=state.why&&state.why[0]?MOTIVES.find(x=>x.k===state.why[0]):null,sv=state.sens&&state.sens.level!=="typical";
+  const qw=state.quitWhy&&state.quitWhy.k?qwOf(state.quitWhy.k):null,sv=state.sens&&state.sens.level!=="typical";
   return `<div class="msum"><div class="big num">${d>=P.total?"✓":d+1}</div><div><div class="eyebrow muted">${d>=P.total?endLabel(su):"Day of "+P.total+" · "+endLabel(su).toLowerCase()+" "+fmt(end,{month:"short",day:"numeric"})}</div>
-   <p>${m?"Main reason: "+esc(m.n.toLowerCase()):"No main reason picked"}${sv?`<br><span class="tri" aria-hidden="true">▲</span> ${state.sens.level==="high"?"Likely":"Somewhat"} caffeine sensitive`:""}</p></div></div>`;
+   <p>${qw?"Cutting back for: "+esc(qw.n.toLowerCase()):"No reason to cut back picked"}${sv?`<br><span class="tri" aria-hidden="true">▲</span> ${state.sens.level==="high"?"Likely":"Somewhat"} caffeine sensitive`:""}</p></div></div>`;
 }
 const MENU_ICON='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>';
 function menuBtn(){return `<button class="menubtn" id="menuBtn" aria-label="Menu" aria-haspopup="dialog">${MENU_ICON}</button>`}
@@ -1482,9 +1503,9 @@ function openMenu(){
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><h2 id="sheetTitle">Menu</h2>
    ${has?menuSummary():""}
    ${has?`<div class="msec">You</div><ul class="menu">
-    <li><button data-m="why">Your main reason <small>${state.why&&state.why[0]?MOTIVES.find(m=>m.k===state.why[0]).n:"Pick one"}</small></button></li>
-    <li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"Likely",some:"Some signs",typical:"Typical"}[state.sens.level]:"Take the screener"}</small></button></li>
     <li><button data-m="quitwhy">Why you're cutting back <small>${state.quitWhy&&state.quitWhy.k?qwOf(state.quitWhy.k).n:"Pick one"}</small></button></li>
+    <li><button data-m="why">What coffee does for you <small>${state.why&&state.why[0]?MOTIVES.find(m=>m.k===state.why[0]).n:"Pick one"}</small></button></li>
+    <li><button data-m="sens">Caffeine sensitivity <small>${state.sens?{high:"Likely",some:"Some signs",typical:"Typical"}[state.sens.level]:"Take the screener"}</small></button></li>
     <li><button data-m="plans">If-then plans <small>${(state.plans||[]).length?state.plans.length+" saved":"None yet"}</small></button></li>
     <li><button data-m="asktrig">Questions after surfing <small>${state.askTriggers===false?"Off · just surf":"On"}</small></button></li>
     <li><button data-m="notes">Your notes <small>${Object.keys(state.notes||{}).length?Object.keys(state.notes).length+" saved":"After 5 pm"}</small></button></li>
@@ -1492,7 +1513,7 @@ function openMenu(){
    </ul>
    <div class="msec">Your plan</div><ul class="menu">
     <li><button data-m="goal">Your goal <small>${isCut(state.setup)?"Cut back to "+state.setup.goal.mg+" mg":"Quit"}</small></button></li>
-    <li><button data-m="edit">Edit plan <small>${state.setup.mugOz} oz mug · ${state.setup.mugs} ${state.setup.mugs===1?"cup":"cups"}</small></button></li>
+    <li><button data-m="edit">Edit plan <small>${state.setup.mugOz} oz mug · ${state.setup.mugs} ${state.setup.mugs===1?"mug":"mugs"} a day</small></button></li>
     <li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1].replace(" of my mug","")}</small></button></li>
     <li><button data-m="rt">Reaction check <small>${(state.rt||[]).length?(state.rt.length)+" checks":"30 seconds"}</small></button></li>
     <li><button data-m="rtnudge">Reaction check nudge <small>${state.rtNudge===false?"Off":"On · after you log"}</small></button></li>
@@ -1657,10 +1678,10 @@ function openQuitWhySheet(){
 }
 function forYouHTML(d){
   const w=state.why||[];
-  if(!w.length)return `<div class="foryou"><div class="eyebrow muted">For you</div><b>What's your main reason for coffee?</b><p>Pick it and Last Cup will tailor your tips to it.</p><div class="row"><button class="linkbtn u" data-fy="why">Pick my reason</button></div></div>`;
+  if(!w.length)return `<div class="foryou"><div class="eyebrow muted">For you</div><b>What does coffee do for you?</b><p>Pick it and Last Cup will tailor your tips to it.</p><div class="row"><button class="linkbtn u" data-fy="why">Pick my reason</button></div></div>`;
   const m=MOTIVES.find(x=>x.k===w[0])||MOTIVES[0];
   const act=m.act==="focus"?`<button class="linkbtn u" data-fy="focus">See my focus test</button>`:m.act==="plans"?`<button class="linkbtn u" data-fy="plans">Make an if-then plan</button>`:"";
-  return `<div class="foryou"><div class="eyebrow muted">Your reason · ${esc(m.n)}</div><b>${m.h}</b><p>${m.p}</p><div class="cite">${srcLinks(m.s)}</div><div class="row">${act}<button class="linkbtn u" data-fy="why">Change reason</button></div></div>`;
+  return `<div class="foryou"><div class="eyebrow muted">What coffee does for you · ${esc(m.n)}</div><b>${m.h}</b><p>${m.p}</p><div class="cite">${srcLinks(m.s)}</div><div class="row">${act}<button class="linkbtn u" data-fy="why">Change it</button></div></div>`;
 }
 function wireForYou(){document.querySelectorAll("[data-fy]").forEach(b=>b.onclick=()=>{const a=b.dataset.fy;a==="why"?openWhySheet():a==="focus"?openFocusTest():openPlans()})}
 /* Every new screen opens at its top. A redraw of the same screen (same title, e.g. after tapping a chip) keeps its place. */
@@ -1677,7 +1698,7 @@ function openWhySheet(){
   const sel=[...(state.why||[])];
   const draw=()=>{
     const y=$("#sheet").scrollTop;
-    sheetOpen(`<div class="eyebrow muted">Your reason</div><h2 id="sheetTitle">Your main reason</h2>
+    sheetOpen(`<div class="eyebrow muted">You</div><h2 id="sheetTitle">What coffee does for you</h2>
     <p class="why">Pick the one that pulls hardest. Researchers found these six reasons people drink caffeine <span class="cite">(${srcLinks(["mccq2018"])})</span>.</p>
     ${whyPickHTML(sel)}
     ${sel[0]?reasonFindingHTML(sel[0]):""}
@@ -1975,7 +1996,7 @@ function logEvent(su,P,d,plan,fill,first){
   if(first){
     if(d===P.total)ms=isCut(su)?"You reached your level.":"Your first coffee-free day.";
     else if(d===P.total+6)ms=isCut(su)?"A full week at your level.":"A full week coffee free.";
-    else if(d>0&&prev.mugs>plan.mugs&&plan.fill>0)ms=plan.mugs===1?"One cup now. Same coffee, fewer pours.":`${plan.mugs} cups now. Fewer pours.`;
+    else if(d>0&&prev.mugs>plan.mugs&&plan.fill>0)ms=plan.mugs===1?"One mug now. Same coffee, fewer pours.":`${plan.mugs} mugs now. Fewer pours.`;
     else if(d===Math.floor(P.total/2))ms="Halfway there.";
   }
   const step=first&&!ms&&d>0&&plan.fill<prev.fill-.5;
@@ -2526,7 +2547,7 @@ const SRC_KEY={
  webmdchoc:"Dark chocolate has about 23 mg of caffeine per ounce.",
  mccq2018:"People drink caffeine for six main reasons: alertness, habit, mood, social, taste and symptom management.",
  cwsq2012:"A validated questionnaire for measuring caffeine withdrawal symptoms.",
- webmd:"Expert guidance: cut by about 25% a week to limit withdrawal headaches.",
+ webmd:"Consumer health guidance: cut by no more than about 25% a week to limit withdrawal headaches. No trial has tested that exact number.",
  brice2002:"Spreading caffeine over a few hours worked as well as taking it in one dose.",
  cues:"The sight and smell of coffee raised craving and heart rate, even on placebo."
 };
@@ -2569,7 +2590,7 @@ function openResearch(){
 /* ---------- Goal: quit (default) or cut back to a level ---------- */
 function goalTargets(su){
   const base=baseMg(su),one=Math.round(mgOf(su,su.fill,1)/5)*5,out=[];
-  [[one,`1 cup a day · about ${one} mg`],[200,"200 mg a day"],[100,"100 mg a day"]].forEach(t=>{if(t[0]<base*.85&&t[0]>=50&&!out.some(o=>Math.abs(o[0]-t[0])<15))out.push(t)});
+  [[one,`1 mug a day · about ${one} mg`],[200,"200 mg a day"],[100,"100 mg a day"]].forEach(t=>{if(t[0]<base*.85&&t[0]>=50&&!out.some(o=>Math.abs(o[0]-t[0])<15))out.push(t)});
   return out;
 }
 function goalPickHTML(g,T,flag){
@@ -2611,7 +2632,7 @@ let ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};
 const OB_INTRO=[
  {eye:"Why it's hard",h:"You've tried before. <em>And the&nbsp;headaches&nbsp;won.</em>",p:"Of people who sought help with caffeine, 88% had already tried seriously to cut back, 2.7 times on average. Stop suddenly and about half get a headache. Tiredness and a foggy head are well documented too. For 13%, it's bad enough to disrupt work or daily life.",s:["juliano2012","juliano2004"],art:"tried"},
  {eye:"Why it's hard",h:"Your brain argues <em>for the next cup.</em>",p:"That first cup feels like a boost, but in a study of 379 people it mostly undid overnight withdrawal. It also costs sleep you don't notice: 400 mg six hours before bed cut sleep by over an hour. Then come the excuses. In a study of smokers, excuses like these faded after quitting and came back with a relapse. Coffee drinkers haven't been studied this way.",s:["rogers2010","drake2013","fotuhi2013"],art:"excuses"},
- {eye:"How Last Cup works",h:"Science sets the pace. <em>You fill to the line.</em>",p:"The plan follows Johns Hopkins trials of gradual reduction. In one, people cut their caffeine by 77% over five weeks, with no significant rebound for up to a year. No guessing and no milligram math. Your line drops a little each day, never more than about 25% a week.",s:["evatt2016","evattNews","webmd"],art:"pace"},
+ {eye:"How Last Cup works",h:"Science sets the pace. <em>You fill to the line.</em>",p:"The plan follows Johns Hopkins trials of gradual reduction. In one, people stepped their caffeine down each week for five weeks, with no significant rebound for up to a year. No guessing and no milligram math. Your line drops a little each day, never more than about 25% a week, a common guideline.",s:["evatt2016","webmd"],art:"pace"},
  {eye:"It adapts",h:"It adapts <em>as you go.</em>",rows:[["Every day","Rate headache, focus, mood and tiredness in a few taps."],["Every week","A check-in holds, slows or keeps your plan going."],["Ahead","Three days under the line? Lock in the lower level, or go back later."],["Headaches","Hold for two days, or take smaller steps from there."]],note:"These rules are Last Cup's own, built on the trials. No study has tested these exact numbers.",s:["cwsq2012"],art:"adapts"},
  {eye:"Help on hard days",h:"Hard moment? <em>Help is one tap away.</em>",help:[["what","What helps","Tap what you feel, from headache to fog, and get what to do about it.",[]],["bolt","Break glass","A measured small dose, like green tea, not a full mug. Withdrawal headaches eased within an hour of caffeine in a lab study.",["couturier1997"]],["wave","Surf the urge","Ride out a craving in 60 seconds. Smokers who learned it smoked less that week. It hasn't been tested with coffee yet.",["bowen2009"]]],note:"All of it lives in the Help tab, under the orange bolt.",s:[]}
 ];
@@ -2767,7 +2788,7 @@ function renderOnboardingBody(){
         <h1>Your last cup&nbsp;starts&nbsp;<em>here.</em></h1>
         <p class="lede">You've tried before, and withdrawal won. This time a line on your mug drops a little each day, the plan adapts to how you feel, and help is one tap away on hard days.</p>
       </div>
-      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">Takes about a minute · Your data stays on this device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">Moving from another device? <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">Restore a backup</button></p>`}</div>
+      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">A short story, then 8 quick questions · Your data stays on this device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">Moving from another device? <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">Restore a backup</button></p>`}</div>
     </div>`;
     wirePv();
     if($("#obRestore"))$("#obRestore").onclick=bkSheet;
@@ -2928,6 +2949,57 @@ function showLaunch(){
 
 /* ---------- Weekly check-in ---------- */
 function effFill(su,mg){const full=su.mugs*su.mugOz*su.mg8/8;return full?mg/full*100:0}
+/* ---------- Catch-up: after about 3 days with nothing logged, ask what they drink now and restart from there ---------- */
+let catchupForce=false,cuDraft=null;
+function lastActive(su){
+  const t=todayIso();let a=addDays(su.start,-1);
+  for(const k of Object.keys(state.logs||{}))if(k<t&&k>a)a=k;
+  for(const k of Object.keys(state.bg||{}))if(k<t&&k>a)a=k;
+  if(state.catchup&&state.catchup.date>a&&state.catchup.date<=t)a=state.catchup.date;
+  return a;
+}
+function needCatchup(su,P,ti){return ti>=3&&ti<P.total&&!state.logs[todayIso()]&&diff(lastActive(su),todayIso())>=4}
+function catchupRestart(su,fill,mugs){
+  const t=todayIso(),cur=Math.max(0,diff(su.start,t)),mg=mgOf(su,fill,mugs),start=effFill(su,mg);
+  const rate=Math.min(rateAt(su,Math.max(0,cur-1))||maxRate(su),0.25*start/7);
+  state.adj=(state.adj||[]).filter(x=>x.day<cur);
+  state.adj.push({day:cur,fill:start-rate,rate,top:start,cu:true});
+  state.checkins=state.checkins||{};
+  for(let w=0;w<Math.floor(cur/7);w++)if(!state.checkins[w])state.checkins[w]={title:"Restarted from your level",applied:true,date:t};
+  state.catchup={date:t,mg:Math.round(mg),restart:true};
+  _pc={k:null};save();
+  return mg;
+}
+function catchupHTML(su,P,ti,MK){
+  const gap=diff(lastActive(su),todayIso())-1,cu=cuDraft,mg=mgOf(su,cu.fill,cu.mugs);
+  return `
+  <div class="hero">
+    <div class="bigday num">${ti+1}</div>
+    <div class="hero-side"><div class="eyebrow muted">Day of ${P.total}</div><div class="phase">Welcome back</div></div>
+  </div>
+  <section aria-labelledby="cuH" class="todaysec">
+    <div class="eyebrow muted" style="margin-top:4px">${gap>=1?(gap===1?"1 day":gap+" days")+" with nothing logged":"Check where you are"}</div>
+    <p class="instruction" id="cuH">How much do you drink <em>now?</em></p>
+    <div class="subrow"><p class="muted" style="margin:0;font-size:13px" id="cuMg">About ${mgTxt(mg)} a day. Your plan restarts from here.</p>${unitSwitchHTML()}</div>
+    <div class="mugwrap" id="mug">${mugSVG(cu.fill,0,true)}</div>
+    <div class="logblock">
+    ${MK?`<div class="control wide"><label for="cuIn">Each mug</label><input type="range" id="cuIn" min="0" max="${MK.length-1}" step="1" value="${markIdx(cu.fill,curUnit(),su.mugOz)}" aria-valuetext="${amtTxt(cu.fill)}"><output class="num" id="cuOut">${amtTxt(cu.fill)}</output></div>`
+      :`<div class="control"><label for="cuIn">Each mug</label><input type="range" id="cuIn" min="0" max="100" step="5" value="${cu.fill}"><output class="num" id="cuOut">${cu.fill}%</output></div>`}
+    <div class="control"><label>Mugs a day</label><div class="stepper"><button id="cuMinus" aria-label="Fewer mugs">−</button><span class="v num" id="cuMugs">${cu.mugs}</span><button id="cuPlus" aria-label="More mugs">+</button></div><span></span></div>
+    <button class="primary" id="cuGo">Restart my plan from here</button>
+    <p class="feelrow"><button class="linkbtn u" id="cuKeep">I kept to the plan, I just didn't log</button></p>
+    </div>
+  </section>`;
+}
+function wireCatchup(su,MK){
+  const t=todayIso(),upd=()=>{const mg=mgOf(su,cuDraft.fill,cuDraft.mugs);$("#mug").innerHTML=mugSVG(cuDraft.fill,0,true);$("#cuOut").textContent=amtTxt(cuDraft.fill);if(MK)$("#cuIn").setAttribute("aria-valuetext",amtTxt(cuDraft.fill));$("#cuMugs").textContent=cuDraft.mugs;$("#cuMg").innerHTML=`About ${mgTxt(mg)} a day. Your plan restarts from here.`;requestAnimationFrame(()=>fitSvgText($("#mug")))};
+  $("#cuIn").oninput=e=>{cuDraft.fill=MK?fillOfMl(MK[+e.target.value][0],su.mugOz):+e.target.value;upd()};
+  $("#cuMinus").onclick=()=>{cuDraft.mugs=Math.max(0,cuDraft.mugs-.5);upd()};
+  $("#cuPlus").onclick=()=>{cuDraft.mugs=Math.min(10,cuDraft.mugs+.5);upd()};
+  document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{state.unit=b.dataset.unit;save();render()});
+  $("#cuGo").onclick=()=>{const mg=catchupRestart(su,cuDraft.fill,cuDraft.mugs);catchupForce=false;cuDraft=null;draft=null;render();window.scrollTo(0,0);toast(mg>0?`Plan restarted from ${amtFmt(mg)} a day`:"You're coffee free. Nice work.")};
+  $("#cuKeep").onclick=()=>{state.catchup={date:t,kept:true};save();catchupForce=false;cuDraft=null;render();toast("Plan kept. Tap ‹ to fill in missed days.")};
+}
 function assess(w){
   const su=state.setup,P=phases(su),cur=Math.max(diff(su.start,todayIso()),(w+1)*7);
   const days=[...Array(7).keys()].map(i=>w*7+i);
@@ -2950,9 +3022,17 @@ function assess(w){
   const out={w,n,avgPlan,avgLog,ratio,stats,sxN:sxDays.length,severeDays,modDays,cur,options:[]};
   const S=k=>"("+srcLinks(k)+")";
   if(n<4){
-    out.title="Keep going as planned";out.kind="need-data";
-    out.why=`You logged ${n} of 7 days, which is not enough to judge this week. Your plan stays the same. Logging daily was part of the Johns Hopkins programs that worked. ${S(["evattNews"])}`;
-    out.options=[{label:"Got it",apply:null}];return out;
+    out.kind="need-data";
+    if(n===0){
+      out.title="Nothing logged this week";
+      out.why=`With no days logged, there's nothing to judge, and the plan may have moved past where you are. Tell Last Cup what you drink now and it restarts from there, never cutting more than about 25% a week. Logging daily was part of the Johns Hopkins programs that worked. ${S(["evattNews"])}`;
+      out.options=[{label:"Tell us what you drink now",catchup:true},{label:"Keep my plan as it is",apply:null}];
+    }else{
+      out.title="Not enough logged to judge";
+      out.why=`You logged ${n} of 7 days. That's too few to judge this week, so your plan stays the same. Logging daily was part of the Johns Hopkins programs that worked. ${S(["evattNews"])}`;
+      out.options=[{label:"Got it",apply:null},{label:"My amount has changed",catchup:true}];
+    }
+    return out;
   }
   let start=planYest,rebased="";
   if(over){start=recentFill;rebased=`You averaged ${amtFmt(avgLog)} a day against a plan of ${amtFmt(avgPlan)}, so next week starts from where you actually are (${r5(start)}%) instead of forcing a big jump.`}
@@ -2988,10 +3068,10 @@ function openCheckin(w){
   const su=state.setup,A=assess(w);lastFocus=document.activeElement;
   const P0=phases(su);
   const preview=A.options.map(o=>{if(!o.apply)return"";const save=state.adj;state.adj=JSON.parse(JSON.stringify(save||[]));applyAdj(o.apply,A.cur);_pc={k:null};const t=phases(su).total;state.adj=save;_pc={k:null};return t});
-  const bars=A.stats.map(q=>`<div class="sxbar"><span>${q.n}</span><span class="track"><i style="width:${q.mean/3*100}%"></i>${q.cnt?`<em style="left:calc(${q.max/3*100}% - 1px)"></em>`:""}</span><span>${q.cnt?q.mean.toFixed(1)+" avg":"not rated"}</span></div>`).join("");
+  const bars=A.stats.map(q=>`<div class="cisx${q.cnt?"":" none"}"><span>${q.n}</span><span class="track"><i style="width:${q.mean/3*100}%"></i>${q.cnt?`<em style="left:calc(${q.max/3*100}% - 1px)"></em>`:""}</span><span>${q.cnt?q.mean.toFixed(1)+" avg":"not rated"}</span></div>`).join("");
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>
    <div class="eyebrow muted">Weekly check-in</div><h2 id="sheetTitle">Week ${w+1}</h2>
-   <div class="ci-grid"><div><small>Days logged</small><b class="num">${A.n}/7</b></div><div><small>Avg caffeine vs plan</small><b class="num">${mgAmt(A.avgLog)} / ${amtFmt(A.avgPlan)}</b></div></div>
+   <div class="ci-grid"><div><small>Days logged</small><b class="num">${A.n}/7</b></div><div><small>Avg caffeine vs plan</small><b class="num">${A.n?`${mgAmt(A.avgLog)} / ${amtFmt(A.avgPlan)}`:"No logs"}</b></div></div>
    <div class="eyebrow muted">Symptoms, 0 to 3 · bar = average, orange tick = worst day</div>
    <div class="sxbars">${bars}</div>
    ${(()=>{const F=focusData();return `<p class="note" style="margin:0 0 4px"><b style="color:var(--ink)">Focus test:</b> ${F.verdict} <button class="linkbtn u" id="ciFocus">See it</button></p>`})()}
@@ -3003,6 +3083,7 @@ function openCheckin(w){
   $("#ciFocus").onclick=()=>openFocusTest(w);
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
     const o=A.options[+b.dataset.opt];
+    if(o.catchup){closeSheet();catchupForce=true;cuDraft=null;tab="today";viewDate=null;editToday=false;render();window.scrollTo(0,0);return}
     if(o.apply)applyAdj(o.apply,A.cur);
     sfx("click");
     state.checkins=state.checkins||{};
@@ -3025,7 +3106,7 @@ function fridgeSVG(su){
   g+=t(R,64,`${startD} to ${endD} · ${endLabel(su).toLowerCase()} ${endD}`,'font-size="12" text-anchor="end" fill="#5a5a5a"');
   g+=`<line x1="${L}" x2="${R}" y1="76" y2="76" stroke="#111" stroke-width="2.5"/>`;
   g+=t(L,140,"Fill line.",'font-size="62" font-weight="900" letter-spacing="-1.5"');
-  g+=t(L,170,curUnit()==="pct"?`Fill your ${su.mugOz} oz mug to the day's line. One box per cup: tick each one as you drink it.`:`Measure the day's amount in ${{ml:"milliliters",oz:"ounces",cup:"cups"}[curUnit()]}, pour it in your mug. One box per cup: tick each one.`,'font-size="14" fill="#333"');
+  g+=t(L,170,curUnit()==="pct"?`Fill your ${su.mugOz} oz mug to the day's line. One box per mug: tick each one as you drink it.`:`Measure the day's amount in ${{ml:"milliliters",oz:"ounces",cup:"cups"}[curUnit()]}, pour it in your mug. One box per cup: tick each one.`,'font-size="14" fill="#333"');
   // bar chart
   const cT=214,cB=340,cL=L+30,cR=R,bw=(cR-cL)/N;
   const vMax=Math.max(100,Math.ceil(Math.max(...pds.map(p=>p.fill*p.mugs))/100)*100);
@@ -3034,7 +3115,7 @@ function fridgeSVG(su){
   pds.forEach((p,d)=>{for(let c=0;c<p.mugs;c++){const y0=yv(p.fill*c),y1=yv(p.fill*(c+1));g+=`<rect x="${(cL+d*bw+bw*.15).toFixed(1)}" y="${(y1+(c?0:0)).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${Math.max(0,y0-y1-(c<p.mugs-1||c?1.5:0)).toFixed(1)}" fill="#111"/>`}});
   for(let w=0;w*7<P.total;w++){const x0=cL+w*7*bw;if(w)g+=`<line x1="${x0}" x2="${x0}" y1="${cT-22}" y2="${cB}" stroke="#111" stroke-width="1"/>`;g+=t(x0+4,cT-10,`WK ${w+1} · ${pds[w*7].mugs>1?pds[w*7].mugs+"×":""}${amtShort(fills[w*7])}`,'font-size="10" font-weight="700" letter-spacing=".5"')}
   g+=t(Math.min(cL+P.total*bw+bw/2,cR-12),yv(14),isCut(su)?"LEVEL":"FREE",'font-size="10" font-weight="800" fill="#e8480c" text-anchor="middle"');
-  g+=t(L,cB+22,"Coffee per day, one block per cup. Withdrawal peaks 20 to 51 hours after a cut, so day 2 of a step is usually the hardest.",'font-size="11" fill="#5a5a5a"');
+  g+=t(L,cB+22,"Coffee per day, one block per mug. Withdrawal peaks 20 to 51 hours after a cut, so day 2 of a step is usually the hardest.",'font-size="11" fill="#5a5a5a"');
   // calendar
   const gT=392,gB=948,rows=Math.ceil(N/7),cwid=(R-L)/7,ch=Math.min(96,(gB-gT)/rows);
   const fs=ch>70?26:ch>52?20:15,mh=Math.min(34,ch-30-fs),mw=mh*.82;
@@ -3047,8 +3128,8 @@ function fridgeSVG(su){
     g+=t(x+cwid-9,y+18+fs,curUnit()==="pct"?f+"%":amtNum(f),`font-size="${fs}" font-weight="900" text-anchor="end" letter-spacing="-.5"`);
     if(curUnit()!=="pct")g+=t(x+cwid-9,y+18+fs+(nc0=>nc0>1||(d>0&&pds[d-1].mugs>nc0)?24:12)(pds[d].mugs),UNIT_SHORT[curUnit()],'font-size="10" font-weight="700" text-anchor="end" fill="#5a5a5a"');
     const nc=pds[d].mugs;for(let k=0;k<nc;k++)g+=`<rect x="${x+cwid-21-k*17}" y="${y+ch-21}" width="12" height="12" fill="none" stroke="#111" stroke-width="1.5"/>`;
-    if(nc>1)g+=t(x+cwid-9,y+18+fs+12,`× ${nc} ${curUnit()==="cup"?"mugs":"cups"}`,'font-size="10" font-weight="700" text-anchor="end" fill="#5a5a5a"');
-    else if(d>0&&pds[d-1].mugs>nc)g+=t(x+cwid-9,y+18+fs+12,curUnit()==="cup"?"1 mug now":"1 cup now",'font-size="10" font-weight="800" text-anchor="end" fill="#e8480c"');
+    if(nc>1)g+=t(x+cwid-9,y+18+fs+12,`× ${nc} mugs`,'font-size="10" font-weight="700" text-anchor="end" fill="#5a5a5a"');
+    else if(d>0&&pds[d-1].mugs>nc)g+=t(x+cwid-9,y+18+fs+12,"1 mug now",'font-size="10" font-weight="800" text-anchor="end" fill="#e8480c"');
     if(mh<12)continue;
     const mx=x+9,my=y+ch-7-mh,inH=mh-4,lh=inH*f/100;
     g+=`<clipPath id="mc${d}"><rect x="${mx+2}" y="${my+2}" width="${mw-4}" height="${inH}" rx="3"/></clipPath>`;
