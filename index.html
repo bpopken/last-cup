@@ -321,11 +321,12 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .bgband h2{color:#111}
 .bgband p{font-family:var(--body);font-size:15px;line-height:1.4;margin:8px 0 0;color:#111}
 .bgband .cite,.bgband .cite a{color:#111}
-.bgopt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:800;margin-bottom:6px;text-align:left}
+.bgopt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:800;margin-bottom:5px;text-align:left}
 .bgopt[aria-checked=true]{background:var(--ink);color:var(--paper)}
 .bgopt span+span{font-weight:700}
 .bgrules{list-style:none;margin:6px 0 0;padding:0;font-size:14px;font-weight:700}
-.bgrules li{margin:5px 0}
+.bgrules li{margin:3px 0}
+.bgfoot{position:sticky;bottom:-20px;z-index:1;background:var(--paper);border-top:1px solid var(--rule);margin:12px calc(-1 * max(18px,env(safe-area-inset-left))) -20px;padding:2px max(18px,env(safe-area-inset-left)) 12px}
 .bgday{border:1.5px solid var(--ink);padding:12px 14px;margin:0 0 12px}
 .bgline{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);padding:8px 12px;margin:0 0 8px;font-size:14px;text-align:left}
 .bgday b{display:block;font-size:17px;font-weight:800;margin-top:2px}
@@ -688,6 +689,7 @@ const SRC={
   emaguilt:{c:"Stevens et al., JMIR mHealth, 2024 (smoking diary perceptions)",u:"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10837109/"},
   reyner1997:{c:"Reyner & Horne, Psychophysiology, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9401427/"},
   hayashi2003:{c:"Short nap plus bright light or face washing, 2003 (PubMed 14652086)",u:"https://pubmed.ncbi.nlm.nih.gov/14652086/"},
+  mills2023:{c:"Mills et al., J Psychopharmacol, 2023",u:"https://doi.org/10.1177/02698811221147152"},
   smit2000:{c:"Caffeine doses of 12.5 to 100 mg, Psychopharmacology, 2000",u:"https://doi.org/10.1007/s002130000506"},
   evans1999:{c:"Evans & Griffiths, J Pharmacol Exp Ther, 1999",u:"https://pubmed.ncbi.nlm.nih.gov/10087016/"},
   marlatt1999:{c:"Larimer, Palmer & Marlatt, relapse prevention, Alcohol Res Health, 1999",u:"https://pubmed.ncbi.nlm.nih.gov/10890810/"},
@@ -2061,7 +2063,7 @@ function openHard(i){
   $("#hardGlass").onclick=()=>openBreakGlass(i);
   $("#closeSheet").focus();
 }
-const BG_OPTS=[{n:"Green tea, 12 oz",mg:37,t:"about 37 mg",s:"fdacaf"},{n:"Cola, 1 can",mg:41,t:"36 to 46 mg",s:"hccaf"},{n:"Dark chocolate, 1 oz",mg:23,t:"about 23 mg",s:"webmdchoc"},{n:"Black tea, 12 oz",mg:71,t:"about 71 mg",s:"fdacaf"}];
+const BG_OPTS=[{n:"Decaf coffee, 8 oz",mg:7,t:"up to 7 mg",s:"mccusker2006"},{n:"Green tea, 12 oz",mg:37,t:"about 37 mg",s:"fdacaf"},{n:"Cola, 1 can",mg:41,t:"36 to 46 mg",s:"hccaf"},{n:"Dark chocolate, 1 oz",mg:23,t:"about 23 mg",s:"webmdchoc"},{n:"Black tea, 12 oz",mg:71,t:"about 71 mg",s:"fdacaf"}];
 function bgLast(){const k=Object.keys(state.bg||{}).sort();return k.length?k[k.length-1]:null}
 function pastCutoff(){const c=sensCutoff()==="10 am"?10:12;return new Date().getHours()>=c}
 function openBreakGlass(from){
@@ -2071,16 +2073,16 @@ function openBreakGlass(from){
     const block=usedToday?"Already used today. One serving only.":yest?"Used yesterday. Never two days in a row, so not today.":pastCutoff()?`It's past your ${sensCutoff()} cutoff. Caffeine now would cost you tonight's sleep.`:"";
     sheetOpen(`<div class="bgband"><button class="backlink" id="bgBack" style="color:#111">‹ ${from&&from.back?from.n:HARD[from]?HARD[from].n:"Hard day"}</button>
       <div class="eyebrow">Break glass${ago!=null?` · last used ${ago===0?"today":ago===1?"yesterday":ago+" days ago"}`:""}</div>
-      <h2 id="sheetTitle">One small dose. Not coffee.</h2>
-      <p>Small works: 12.5 to 100 mg improved performance about equally. Skipping coffee keeps the old habit from resurfacing. <span class="cite">(${srcLinks(["smit2000"])})</span></p></div>
+      <h2 id="sheetTitle">One small dose. Not regular coffee.</h2>
+      <p>Small works: 12.5 to 100 mg improved performance about equally. Decaf eased withdrawal even when people knew it was decaf. <span class="cite">(${srcLinks(["smit2000","mills2023"])})</span></p></div>
       <div role="radiogroup" aria-label="Pick one">${BG_OPTS.map((o,j)=>`<button class="bgopt" role="radio" aria-checked="${j===sel}" data-bg="${j}"><span>${o.n}</span><span>${o.t}</span></button>`).join("")}</div>
-      <div class="cite">${srcLinks(["fdacaf","hccaf","webmdchoc"])}</div>
+      <div class="cite">${srcLinks(["mccusker2006","fdacaf","hccaf","webmdchoc"])}</div>
       <div class="eyebrow muted" style="margin-top:12px">The rules</div>
       <ul class="bgrules"><li>✓ One serving</li><li>✓ Before your ${sensCutoff()} cutoff</li><li>✓ Never two days in a row</li><li>✓ Logged, so it counts toward today</li></ul>
       <p class="note">Why the rules: even 100 mg a day caused withdrawal when it stopped. Occasional doses don't build that. <span class="cite">(${srcLinks(["evans1999"])})</span></p>
       ${block?`<p class="note" style="color:var(--ink);font-weight:700">${block}</p>`:""}
-      <button class="primary" id="bgLog" ${block?"disabled":""}>Log ${BG_OPTS[sel].n.split(",")[0].toLowerCase()}</button>
-      <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="bgNot">Not today</button></p>`);
+      <div class="bgfoot"><button class="primary" id="bgLog" ${block?"disabled":""}>Log ${BG_OPTS[sel].n.split(",")[0].toLowerCase()}</button>
+      <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="bgNot">Not today</button></p></div>`);
     $("#closeSheet").style.background="transparent";
     $("#bgBack").onclick=()=>from&&from.back?from.back():HARD[from]?openHard(from):openHelp();
     document.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{sel=+b.dataset.bg;const y=$("#sheet").scrollTop;draw();$("#sheet").scrollTop=y});
@@ -2514,7 +2516,7 @@ function openCravings(){
 
 /* ---------- Research page: intro + topics ---------- */
 const SRC_GROUPS=[
- ["Withdrawal and tapering","Why gradual beats cold turkey, and how long symptoms last.",{ichd3:"Guidance",couturier1997:"Lab study",alstadhaug2020:"Trial",evans1999:"Trial",juliano2004:"Review",sigmon2009:"Trial",evatt2016:"Trial",evattNews:"News release",sweeney2019:"Survey",juliano2012:"Observational",cwsq2012:"Questionnaire study",webmd:"Guidance",jhu2004:"Guidance"}],
+ ["Withdrawal and tapering","Why gradual beats cold turkey, and how long symptoms last.",{ichd3:"Guidance",couturier1997:"Lab study",alstadhaug2020:"Trial",evans1999:"Trial",juliano2004:"Review",sigmon2009:"Trial",evatt2016:"Trial",mills2023:"Trial",evattNews:"News release",sweeney2019:"Survey",juliano2012:"Observational",cwsq2012:"Questionnaire study",webmd:"Guidance",jhu2004:"Guidance"}],
  ["Performance, focus and sleep","Whether coffee really sharpens you, and what it costs at night.",{grant2017:"Validation study",rogers2010:"Trial",james2005:"Review",rogers2013:"Trial",rogers2005:"Trial",roehrs2008:"Review",sleepdiary:"Observational",haskell2005:"Trial",kaplan1997:"Trial",topup2005:"Trial",light2006:"Trial",smit2000:"Trial",brice2002:"Trial",drake2013:"Trial",abernethy1985:"Trial"}],
  ["Anxiety and sensitivity","Who reacts more, and what too much looks like.",{klevebrant2022:"Review",hoppe2025:"Trial",liu2024:"Review",okla2004:"Review",dsm5:"Guidance",greden1974:"Case report",stein1989:"Case report",genetics2023:"Review",rogers2010gene:"Trial",cyp1a2meds:"Review",hpsens:"Guidance"}],
  ["Why we drink it","Beliefs, motives and the cues that keep the habit going.",{caffeq2012:"Questionnaire study",mccq2018:"Questionnaire study",rodda2020:"Survey",juliano2008exp:"Trial",context2009:"Trial",cues:"Trial"}],
@@ -2536,6 +2538,7 @@ const SRC_KEY={
  ema2015:"Smokers trying to quit who checked in more often reported lower craving. It's not yet clear whether that raised quit rates.",
  smartquit:"Using a coping strategy during a craving went with a lower risk of a lapse.",
  emaguilt:"A smoking diary raised awareness for some people but brought guilt for others.",
+ mills2023:"After a day without caffeine, decaf eased withdrawal symptoms more than water did, even for people told it was decaf.",
  smit2000:"Doses from 12.5 to 100 mg improved performance about equally.",
  evans1999:"Even 100 mg a day produced withdrawal when caffeine stopped.",
  marlatt1999:"How people explain a slip to themselves shapes whether it turns into a full relapse.",
