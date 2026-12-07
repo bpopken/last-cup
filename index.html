@@ -2226,7 +2226,7 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
   const kg=keepGoingHTML(su,ti,P)!=="",LC=lockCheck(),lkIc=`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6 4-4 6 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 16h5v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
   const head=L.sx&&L.sx.head>=1,eve=new Date().getHours()>=17&&state.notePrompt!==false&&!(state.notes&&state.notes[t]);
   const nudge=kg?`<div class="donenudge">You reached your level.<br>Keep going to zero?<div class="row"><button class="linkbtn u" id="kgYes">Keep going</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`
-    :LC&&LC.drop?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">Down to ${mugN(LC.drop)}.<br>Make that your&nbsp;plan&nbsp;›</span></button>`
+    :LC&&LC.drop?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">Down to ${({1:"one mug",2:"two mugs",3:"three mugs"})[LC.drop]||mugN(LC.drop)}?<br>Make that your&nbsp;plan&nbsp;›</span></button>`
     :head?`<button class="donenudge box" id="dnHead">${headIc(L.hk||"throb",26)}Headache today? What&nbsp;helps&nbsp;›</button>`
     :LC?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">3 days under target.<br>Lock in the lower&nbsp;level&nbsp;›</span></button>`
     :eve?`<button class="donenudge box" id="dnNote"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>How did today go? Add a&nbsp;note&nbsp;›</button>`
