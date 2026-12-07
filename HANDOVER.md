@@ -122,7 +122,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 Every screen fits without scrolling, with Next pinned.
 
 **Today**
-- **Before logging:** the mug with today's orange fill line and a Log button on its own line.
+- **Before logging:** the mug with today's orange fill line and a Log button on its own line. Today never mentions break glass (Ben, Dec 7, 2026): break glass lives in Help (Hard day, Headache) and its day card on Progress.
 - **After logging:** "All done for today."
   - **What it shows:** what you had, "You got this. Come back tomorrow." and a one-line tomorrow summary that opens the details.
   - **At most one nudge**, in this order:
@@ -215,6 +215,8 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
   3. Look at screenshots at the three phone sizes, checking for orphans and overflow.
 
 `test_mug_drop.py` logs 1 mug against a 2-mug plan and checks the 2-day offer, the sheet, the plan after accepting, and the menu's What you drink now (pass an output folder and a size).
+
+`test_today_no_bg.py` checks that Today never mentions break glass, even on a break-glass day, and that the Progress card still shows.
 
 `test_catchup.py` checks the catch-up screen after missed days, a check-in with 0 logs, and that the check-in symptom rows never overlap.
 

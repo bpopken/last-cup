@@ -260,7 +260,7 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
   .today .hero{padding:0 0 4px}
   .today .bigday{font-size:34px}
   .today .hero-side .eyebrow{display:none}
-  .today .dueline,.today .bgline{min-height:44px;padding:4px 12px;margin-bottom:6px;font-size:13px}
+  .today .dueline{min-height:44px;padding:4px 12px;margin-bottom:6px;font-size:13px}
   .today .instruction{font-size:19px}
   .today .mugwrap{min-height:50px}
   body.today #app{padding-top:calc(env(safe-area-inset-top) + 8px)}
@@ -328,7 +328,6 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .bgrules li{margin:3px 0}
 .bgfoot{position:sticky;bottom:-20px;z-index:1;background:var(--paper);border-top:1px solid var(--rule);margin:12px calc(-1 * max(18px,env(safe-area-inset-left))) -20px;padding:2px max(18px,env(safe-area-inset-left)) 12px}
 .bgday{border:1.5px solid var(--ink);padding:12px 14px;margin:0 0 12px}
-.bgline{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);padding:8px 12px;margin:0 0 8px;font-size:14px;text-align:left}
 .bgday b{display:block;font-size:17px;font-weight:800;margin-top:2px}
 .bgday p{font-family:var(--body);font-size:14px;line-height:1.38;margin:4px 0 0}
 .surfx{position:fixed;inset:0;z-index:60;background:var(--paper);overflow:auto;display:none}
@@ -1194,7 +1193,6 @@ function render(){
     <div class="bigday num">${dayLabel}</div>
     <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?(isCut(su)?"At your level":"Plan complete"):"Day of "+P.total}</div><div class="phase">${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</div></div>
   </div>
-  ${viewDate===t&&!L0&&state.bg&&state.bg[t]?`<button class="bgline" id="bgLine"><span><b>Break-glass day.</b> ${esc(state.bg[t].n.split(",")[0])}, ${state.bg[t].mg}&nbsp;mg, logged.</span><span aria-hidden="true">›</span></button>`:""}
   ${dueW!=null?`<button class="dueline" id="ciBtn"><span><b>Week ${dueW+1} done.</b> Check in to tune next week.</span><span aria-hidden="true">›</span></button>`:""}
   <section aria-labelledby="todayH" class="todaysec">
     <div class="datenav">
@@ -1203,7 +1201,7 @@ function render(){
       <button id="next" aria-label="Next day" ${viewDate===t?"disabled":""}>›</button>
     </div>
     <p class="instruction">${instr}</p>
-    <div class="subrow"><p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${plan.mugs===1?"mug":"mugs"} · `:""}${mgTxt(plan.mg)}${bgMg(viewDate)?` + ${bgMg(viewDate)} mg break glass`:""}${plan.fill?` · finish by ${sensCutoff()}`:""}</p>${plan.fill?unitSwitchHTML():""}</div>
+    <div class="subrow"><p class="muted" style="margin:0;font-size:13px">${plan.fill?`${plan.mugs} ${plan.mugs===1?"mug":"mugs"} · `:""}${mgTxt(plan.mg)}${plan.fill?` · finish by ${sensCutoff()}`:""}</p>${plan.fill?unitSwitchHTML():""}</div>
     ${splitHint(plan.fill)?`<p class="muted" style="margin:2px 0 0;font-size:13px">${splitHint(plan.fill)}</p>`:""}
     <div class="mugwrap" id="mug">${mugSVG(draft.fill,plan.fill)}</div>
     <div class="logblock">
@@ -1279,7 +1277,6 @@ function render(){
   wireMenu();
   on("#nextFact",()=>{openFact=(openFact+1)%FACTS.length;state.factIdx=openFact;save();render()});
   on("#ciBtn",()=>openCheckin(dueW));
-  on("#bgLine",()=>{sheetOpen(`<h2 id="sheetTitle" class="sr">Break-glass day</h2>${bgDayHTML(t)}`);$("#closeSheet").focus()});
   on("#ftBtn",()=>openFocusTest());
   on("#crBtn",()=>openCravings());
   on("#hkHelpBtn",()=>openHeadache(null,false));
