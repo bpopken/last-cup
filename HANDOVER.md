@@ -65,6 +65,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - `applyAdj({start,hold,rate},day)` is how every plan change happens: weekly check-in, a headache hold, smaller steps and lock-ins.
 - **Amounts:** `mgTxt(v)` and `amtBtn([a,b])` draw a tappable amount (`.amt`, dotted underline); `amtFmt(v)` is the plain text version for tooltips and sentences; `mgAmt` and `amtK` do the conversion. A delegated click handler cycles `state.amt`, updates every `.amt` in place, redraws, and shows a toast. The pour measure on Today (`unit`, ↻ button) stays separate. Break-glass drinks and cut-back goals stay in mg. Don't confuse `mgAmt` with the older `amtNum`, which formats pour amounts.
 - **Catch-up:** `needCatchup` is true when 3 or more plan days in a row have no log, break glass or catch-up answer (`lastActive`). Today then shows `catchupHTML` ("How much do you drink now?") instead of Log. `catchupRestart` adds an `adj` entry with `cu:true` and `top` (so a restart can sit above the original fill), at a rate of at most 25% of the new level a week, and closes the missed weekly check-ins. A check-in with 0 logs shows "No logs" and offers the same screen (`catchupForce`).
+- **Mug drop:** `lockCheck` uses a 2-day window (not 3) when today and yesterday were both logged with fewer mugs than planned. The done screen then shows "Down to 1 mug. Make that your plan" ahead of the headache nudge, and the lock-in sheet is worded for mugs. Menu › Your plan › What you drink now opens the catch-up screen any time (`catchupForce="menu"`): it restarts from tomorrow if today is logged and leaves check-ins alone.
 - `mgOf`, `cupLbl`, `logFill`, `isCut`, `endLabel` and `planNow()` (today's state, whether you're holding, current rate) are helpers.
 
 **State keys:**
@@ -212,6 +213,8 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
   1. Pull the main `<script>` into a file and run `node --check` on it.
   2. Run `grep -c $'\u2014' index.html`, which counts em dashes. It must be 0.
   3. Look at screenshots at the three phone sizes, checking for orphans and overflow.
+
+`test_mug_drop.py` logs 1 mug against a 2-mug plan and checks the 2-day offer, the sheet, the plan after accepting, and the menu's What you drink now (pass an output folder and a size).
 
 `test_catchup.py` checks the catch-up screen after missed days, a check-in with 0 logs, and that the check-in symptom rows never overlap.
 

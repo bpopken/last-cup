@@ -969,6 +969,7 @@ function splitHint(fill,u=curUnit(),oz=mugOzNow()){
   return `Measure ${lim} ${u==="cup"?"cup":u}, then ${restTxt}.`;
 }
 const mugTag=v=>amtShort(v);
+const mugN=n=>n===1?"1 mug":n+" mugs";
 const cupLbl=(c,f)=>{const u=curUnit(),n=c>1?`${c} mugs`:"1 mug";return u==="pct"?`${n} at ${f}%`:`${n} of ${amtTxt(f,u)}`};
 const UNIT_ORDER=["pct","ml","oz","cup"];
 const nextUnit=u=>UNIT_ORDER[(UNIT_ORDER.indexOf(u)+1)%UNIT_ORDER.length];
@@ -1115,7 +1116,7 @@ function closeOverlays(){
   if($("#rtx")&&$("#rtx").classList.contains("open"))rtStop();
   if($("#fridge").classList.contains("open"))closeFridge();
 }
-function wireTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{closeOverlays();if(ob&&ob.preview)ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};const k=b.dataset.tab;tab=k;editToday=false;setupDraft=null;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)})}
+function wireTabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{closeOverlays();if(ob&&ob.preview)ob={step:0,su:{mugOz:12,fill:90,mugs:2,mg8:95},startTomorrow:false,sens:{}};const k=b.dataset.tab;tab=k;editToday=false;if(catchupForce==="menu")catchupForce=false;setupDraft=null;if(k==="learn")learnSeen=true;render();window.scrollTo(0,0)})}
 
 /* ---------- Render: app ---------- */
 function render(){
@@ -1180,9 +1181,9 @@ function render(){
   const tabbar=tabbarHTML();
   let body="";
   const L0=state.logs[t],doneView=tab==="today"&&viewDate===t&&L0&&!editToday;
-  const cuView=tab==="today"&&viewDate===t&&!L0&&!editToday&&(catchupForce||needCatchup(su,P,todayIdx));
+  const cuView=tab==="today"&&viewDate===t&&(catchupForce==="menu"||!L0&&!editToday&&(catchupForce||needCatchup(su,P,todayIdx)));
   if(cuView){
-    if(!cuDraft){const ks=Object.keys(state.logs).filter(k=>k<t).sort(),lk=ks.length?state.logs[ks[ks.length-1]]:null;cuDraft=lk?{fill:logFill(lk)||su.fill,mugs:lk.mugs||su.mugs}:{fill:su.fill,mugs:su.mugs}}
+    if(!cuDraft){const ks=Object.keys(state.logs).filter(k=>catchupForce==="menu"?k<=t:k<t).sort(),lk=ks.length?state.logs[ks[ks.length-1]]:null;cuDraft=lk?{fill:logFill(lk)||su.fill,mugs:lk.mugs||su.mugs}:{fill:su.fill,mugs:su.mugs}}
     if(MK)cuDraft.fill=fillOfMl(MK[markIdx(cuDraft.fill,curUnit(),su.mugOz)][0],su.mugOz);
     body=catchupHTML(su,P,todayIdx,MK);
   }else if(doneView){
@@ -1514,6 +1515,7 @@ function openMenu(){
    <div class="msec">Your plan</div><ul class="menu">
     <li><button data-m="goal">Your goal <small>${isCut(state.setup)?"Cut back to "+state.setup.goal.mg+" mg":"Quit"}</small></button></li>
     <li><button data-m="edit">Edit plan <small>${state.setup.mugOz} oz mug · ${state.setup.mugs} ${state.setup.mugs===1?"mug":"mugs"} a day</small></button></li>
+    <li><button data-m="level">What you drink now <small>Restart from your level</small></button></li>
     <li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1].replace(" of my mug","")}</small></button></li>
     <li><button data-m="rt">Reaction check <small>${(state.rt||[]).length?(state.rt.length)+" checks":"30 seconds"}</small></button></li>
     <li><button data-m="rtnudge">Reaction check nudge <small>${state.rtNudge===false?"Off":"On · after you log"}</small></button></li>
@@ -1536,6 +1538,7 @@ function openMenu(){
     const m=b.dataset.m;
     if(m==="edit"){closeSheet();setupDraft={...state.setup};render();window.scrollTo(0,0)}
     else if(m==="fridge"){closeSheet();openFridge()}
+    else if(m==="level"){closeSheet();catchupForce="menu";cuDraft=null;tab="today";viewDate=null;editToday=false;render();window.scrollTo(0,0)}
     else if(m==="sens")openSensSheet();
     else if(m==="why")openWhySheet();
     else if(m==="quitwhy")openQuitWhySheet();
@@ -2219,12 +2222,13 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
   const t=todayIso(),f=logFill(L),bg=state.bg&&state.bg[t];
   const sum=(f===0||!L.mugs?"No coffee today.":cupLbl(L.mugs,f)+".")+(bg?` Plus ${esc(bg.n.split(",")[0].toLowerCase())}.`:"");
   const p0=planFor(su,ti),p1=planFor(su,ti+1);
-  const tm=ti>=P.total?(isCut(su)?"same, at your level":"coffee free"):ti+1>=P.total?(isCut(su)?"you reach your level":"no coffee"):(p1.fill===p0.fill&&p1.mugs===p0.mugs?"same as today":cupLbl(p1.mugs,p1.fill));
-  const kg=keepGoingHTML(su,ti,P)!=="";
+  const tm=ti>=P.total?(isCut(su)?"same, at your level":"coffee free"):ti+1>=P.total?(isCut(su)?"you reach your level":"no coffee"):(p1.fill===p0.fill&&p1.mugs===p0.mugs&&L.mugs===p0.mugs?"same as today":cupLbl(p1.mugs,p1.fill));
+  const kg=keepGoingHTML(su,ti,P)!=="",LC=lockCheck(),lkIc=`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6 4-4 6 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 16h5v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
   const head=L.sx&&L.sx.head>=1,eve=new Date().getHours()>=17&&state.notePrompt!==false&&!(state.notes&&state.notes[t]);
   const nudge=kg?`<div class="donenudge">You reached your level.<br>Keep going to zero?<div class="row"><button class="linkbtn u" id="kgYes">Keep going</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`
+    :LC&&LC.drop?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">Down to ${mugN(LC.drop)}.<br>Make that your&nbsp;plan&nbsp;›</span></button>`
     :head?`<button class="donenudge box" id="dnHead">${headIc(L.hk||"throb",26)}Headache today? What&nbsp;helps&nbsp;›</button>`
-    :lockCheck()?`<button class="donenudge box" id="dnLock"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6 4-4 6 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 16h5v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span style="text-align:left">3 days under target.<br>Lock in the lower&nbsp;level&nbsp;›</span></button>`
+    :LC?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">3 days under target.<br>Lock in the lower&nbsp;level&nbsp;›</span></button>`
     :eve?`<button class="donenudge box" id="dnNote"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>How did today go? Add a&nbsp;note&nbsp;›</button>`
     :state.rtNudge!==false?`<p class="donenudge"><button class="linkbtn u" id="dnRT" style="font-size:15px;font-weight:800">Got 30 seconds? Check your reaction&nbsp;time&nbsp;›</button></p>`:"";
   const sxDone=L.sx&&Object.values(L.sx).some(v=>v!=null);
@@ -2396,9 +2400,12 @@ function withAdj(adj,f){const sv=state.adj;state.adj=adj;_pc={k:null};try{return
 function lockApply(raw,ti){const su=state.setup;applyAdj({start:raw,hold:0,rate:rateAt(su,ti)},ti+1);state.adj[state.adj.length-1].lock=true;_pc={k:null}}
 function lockCheck(){
   const su=state.setup;if(!su)return null;const t=todayIso(),ti=diff(su.start,t),P=phases(su);
-  if(ti<2||ti>=P.total-1)return null;
-  const days=[0,1,2].map(i=>addDays(t,-i));
-  if(state.lockAskAfter&&days[2]<=state.lockAskAfter)return null;
+  if(ti<1||ti>=P.total-1)return null;
+  /* fewer mugs than planned on 2 days in a row is a clear signal: offer after 2 days, not 3 */
+  const fewer=d=>{const L=state.logs[d];return !!(L&&L.mugs>0&&L.mugs<planFor(su,diff(su.start,d)).mugs)};
+  const n=fewer(t)&&fewer(addDays(t,-1))?2:3;if(ti<n-1)return null;
+  const days=[...Array(n).keys()].map(i=>addDays(t,-i));
+  if(state.lockAskAfter&&days[n-1]<=state.lockAskAfter)return null;
   let v=0,mg=0;
   for(const d of days){const L=state.logs[d];if(!L||(state.bg&&state.bg[d])||(L.sx&&L.sx.head>=2))return null;
     const p=planFor(su,diff(su.start,d)),lm=mgOf(su,logFill(L),L.mugs);if(!(p.mg>0&&lm<p.mg*0.95))return null;
@@ -2406,7 +2413,7 @@ function lockCheck(){
   const raw=v/su.mugs;if(raw>=rawFill(su,ti+1)-1e-6)return null;
   const pv=withAdj(cloneAdj(),()=>{lockApply(raw,ti);return{total:phases(su).total,p1:planFor(su,ti+1),adj:state.adj}});
   const p0=planFor(su,ti+1),tgt=planFor(su,ti);
-  return{raw,ti,mg,tgt,p0,P,...pv};
+  return{raw,ti,mg,tgt,p0,P,n,drop:n===2?state.logs[t].mugs:0,...pv};
 }
 function lockBase(){return state.lockStack&&state.lockStack.length?state.lockStack[0]:null}
 function lockMini(su,ti,origAdj,newAdj){
@@ -2432,15 +2439,17 @@ function openLock(){
   const C=lockCheck();if(!C){closeSheet();return}
   const su=state.setup,soon=C.P.total-C.total,dt=n=>fmt(addDays(su.start,n),{month:"short",day:"numeric"});
   const amt=(m,f)=>m&&f?cupLbl(m,f):"no coffee";
-  sheetOpen(`<div class="eyebrow muted">You're ahead</div><h2 id="sheetTitle">Lock in your lower level?</h2>
-   <p class="why" style="color:var(--ink)">For 3 days you've had about ${mgTxt(C.mg)} a day, under your target of ${mgTxt(C.tgt.mg)}. Locking in starts your plan from where you already are, at the same pace.</p>
+  const D=C.drop;
+  sheetOpen(`<div class="eyebrow muted">You're ahead</div><h2 id="sheetTitle">${D?`Make ${mugN(D)} your&nbsp;plan?`:"Lock in your lower level?"}</h2>
+   <p class="why" style="color:var(--ink)">${D?`For 2 days you've had ${mugN(D)}, about ${mgTxt(C.mg)} a day, under your target of ${cupLbl(C.tgt.mugs,C.tgt.fill)}. Your plan starts from where you already are, at the same pace.`
+     :`For 3 days you've had about ${mgTxt(C.mg)} a day, under your target of ${mgTxt(C.tgt.mg)}. Locking in starts your plan from where you already are, at the same pace.`}</p>
    ${lockMini(su,C.ti,cloneAdj(),C.adj)}
    <div class="lkstats"><div><span class="eyebrow muted">Tomorrow</span><b>${amt(C.p1.mugs,C.p1.fill)}</b><small>was ${amt(C.p0.mugs,C.p0.fill)}</small></div><div><span class="eyebrow muted">${endLabel(su)}</span><b>${dt(C.total)}</b><small>${soon>=7?Math.round(soon/7)+(Math.round(soon/7)===1?" week":" weeks"):soon+(soon===1?" day":" days")} sooner</small></div></div>
    <p class="note">Steps stay the same size, so this doesn't make the taper harder. You can go back to your earlier line anytime from Progress or the menu.</p>
-   <button class="primary" id="lkYes" style="margin-top:14px">Lock in · ${endLabel(su).toLowerCase()} ${dt(C.total)}</button>
+   <button class="primary" id="lkYes" style="margin-top:14px">${D?"Plan from "+mugN(D):"Lock in"} · ${endLabel(su).toLowerCase()} ${dt(C.total)}</button>
    <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="lkNo">Not now</button></p>
-   <p class="note" style="text-align:center;margin-top:2px">We'll ask again after your next 3 days under target.</p>`);
-  $("#lkYes").onclick=()=>{state.lockStack=[...(state.lockStack||[]),{adj:cloneAdj(),day:C.ti+1,date:todayIso()}];lockApply(C.raw,C.ti);state.lockAskAfter=todayIso();save();closeSheet();draft=null;render();toast("Locked in")};
+   <p class="note" style="text-align:center;margin-top:2px">${D?`We'll ask again after 2 more days at ${mugN(D)}.`:"We'll ask again after your next 3 days under target."}</p>`);
+  $("#lkYes").onclick=()=>{state.lockStack=[...(state.lockStack||[]),{adj:cloneAdj(),day:C.ti+1,date:todayIso()}];lockApply(C.raw,C.ti);state.lockAskAfter=todayIso();save();closeSheet();draft=null;render();toast(D?"Your plan now starts from "+mugN(D):"Locked in")};
   $("#lkNo").onclick=()=>{state.lockAskAfter=todayIso();save();closeSheet();render()};
 }
 function revertAdj(){
@@ -2956,46 +2965,46 @@ function lastActive(su){
   return a;
 }
 function needCatchup(su,P,ti){return ti>=3&&ti<P.total&&!state.logs[todayIso()]&&diff(lastActive(su),todayIso())>=4}
-function catchupRestart(su,fill,mugs){
-  const t=todayIso(),cur=Math.max(0,diff(su.start,t)),mg=mgOf(su,fill,mugs),start=effFill(su,mg);
+function catchupRestart(su,fill,mugs,menu){
+  const t=todayIso(),cur=Math.max(0,diff(su.start,t))+(menu&&state.logs[t]?1:0),mg=mgOf(su,fill,mugs),start=effFill(su,mg);
   const rate=Math.min(rateAt(su,Math.max(0,cur-1))||maxRate(su),0.25*start/7);
   state.adj=(state.adj||[]).filter(x=>x.day<cur);
   state.adj.push({day:cur,fill:start-rate,rate,top:start,cu:true});
   state.checkins=state.checkins||{};
-  for(let w=0;w<Math.floor(cur/7);w++)if(!state.checkins[w])state.checkins[w]={title:"Restarted from your level",applied:true,date:t};
+  if(!menu)for(let w=0;w<Math.floor(cur/7);w++)if(!state.checkins[w])state.checkins[w]={title:"Restarted from your level",applied:true,date:t};
   state.catchup={date:t,mg:Math.round(mg),restart:true};
   _pc={k:null};save();
   return mg;
 }
 function catchupHTML(su,P,ti,MK){
-  const gap=diff(lastActive(su),todayIso())-1,cu=cuDraft,mg=mgOf(su,cu.fill,cu.mugs);
+  const gap=catchupForce==="menu"?0:diff(lastActive(su),todayIso())-1,cu=cuDraft,mg=mgOf(su,cu.fill,cu.mugs),mn=catchupForce==="menu",fromT=mn&&state.logs[todayIso()]?"tomorrow":"here";
   return `
   <div class="hero">
     <div class="bigday num">${ti+1}</div>
-    <div class="hero-side"><div class="eyebrow muted">Day of ${P.total}</div><div class="phase">Welcome back</div></div>
+    <div class="hero-side"><div class="eyebrow muted">Day of ${P.total}</div><div class="phase">${mn?"Your level":"Welcome back"}</div></div>
   </div>
   <section aria-labelledby="cuH" class="todaysec">
     <div class="eyebrow muted" style="margin-top:4px">${gap>=1?(gap===1?"1 day":gap+" days")+" with nothing logged":"Check where you are"}</div>
     <p class="instruction" id="cuH">How much do you drink <em>now?</em></p>
-    <div class="subrow"><p class="muted" style="margin:0;font-size:13px" id="cuMg">About ${mgTxt(mg)} a day. Your plan restarts from here.</p>${unitSwitchHTML()}</div>
+    <div class="subrow"><p class="muted" style="margin:0;font-size:13px" id="cuMg">About ${mgTxt(mg)} a day. Your plan restarts from ${fromT}.</p>${unitSwitchHTML()}</div>
     <div class="mugwrap" id="mug">${mugSVG(cu.fill,0,true)}</div>
     <div class="logblock">
     ${MK?`<div class="control wide"><label for="cuIn">Each mug</label><input type="range" id="cuIn" min="0" max="${MK.length-1}" step="1" value="${markIdx(cu.fill,curUnit(),su.mugOz)}" aria-valuetext="${amtTxt(cu.fill)}"><output class="num" id="cuOut">${amtTxt(cu.fill)}</output></div>`
       :`<div class="control"><label for="cuIn">Each mug</label><input type="range" id="cuIn" min="0" max="100" step="5" value="${cu.fill}"><output class="num" id="cuOut">${cu.fill}%</output></div>`}
     <div class="control"><label>Mugs a day</label><div class="stepper"><button id="cuMinus" aria-label="Fewer mugs">−</button><span class="v num" id="cuMugs">${cu.mugs}</span><button id="cuPlus" aria-label="More mugs">+</button></div><span></span></div>
-    <button class="primary" id="cuGo">Restart my plan from here</button>
-    <p class="feelrow"><button class="linkbtn u" id="cuKeep">I kept to the plan, I just didn't log</button></p>
+    <button class="primary" id="cuGo">Restart my plan from ${fromT}</button>
+    <p class="feelrow"><button class="linkbtn u" id="cuKeep">${mn?"Never mind, keep my plan":"I kept to the plan, I just didn't log"}</button></p>
     </div>
   </section>`;
 }
 function wireCatchup(su,MK){
-  const t=todayIso(),upd=()=>{const mg=mgOf(su,cuDraft.fill,cuDraft.mugs);$("#mug").innerHTML=mugSVG(cuDraft.fill,0,true);$("#cuOut").textContent=amtTxt(cuDraft.fill);if(MK)$("#cuIn").setAttribute("aria-valuetext",amtTxt(cuDraft.fill));$("#cuMugs").textContent=cuDraft.mugs;$("#cuMg").innerHTML=`About ${mgTxt(mg)} a day. Your plan restarts from here.`;requestAnimationFrame(()=>fitSvgText($("#mug")))};
+  const t=todayIso(),upd=()=>{const mg=mgOf(su,cuDraft.fill,cuDraft.mugs);$("#mug").innerHTML=mugSVG(cuDraft.fill,0,true);$("#cuOut").textContent=amtTxt(cuDraft.fill);if(MK)$("#cuIn").setAttribute("aria-valuetext",amtTxt(cuDraft.fill));$("#cuMugs").textContent=cuDraft.mugs;$("#cuMg").innerHTML=`About ${mgTxt(mg)} a day. Your plan restarts from ${catchupForce==="menu"&&state.logs[t]?"tomorrow":"here"}.`;requestAnimationFrame(()=>fitSvgText($("#mug")))};
   $("#cuIn").oninput=e=>{cuDraft.fill=MK?fillOfMl(MK[+e.target.value][0],su.mugOz):+e.target.value;upd()};
   $("#cuMinus").onclick=()=>{cuDraft.mugs=Math.max(0,cuDraft.mugs-.5);upd()};
   $("#cuPlus").onclick=()=>{cuDraft.mugs=Math.min(10,cuDraft.mugs+.5);upd()};
   document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{state.unit=b.dataset.unit;save();render()});
-  $("#cuGo").onclick=()=>{const mg=catchupRestart(su,cuDraft.fill,cuDraft.mugs);catchupForce=false;cuDraft=null;draft=null;render();window.scrollTo(0,0);toast(mg>0?`Plan restarted from ${amtFmt(mg)} a day`:"You're coffee free. Nice work.")};
-  $("#cuKeep").onclick=()=>{state.catchup={date:t,kept:true};save();catchupForce=false;cuDraft=null;render();toast("Plan kept. Tap ‹ to fill in missed days.")};
+  $("#cuGo").onclick=()=>{const mg=catchupRestart(su,cuDraft.fill,cuDraft.mugs,catchupForce==="menu");catchupForce=false;cuDraft=null;draft=null;render();window.scrollTo(0,0);toast(mg>0?`Plan restarted from ${amtFmt(mg)} a day`:"You're coffee free. Nice work.")};
+  $("#cuKeep").onclick=()=>{if(catchupForce==="menu"){catchupForce=false;cuDraft=null;render();return}state.catchup={date:t,kept:true};save();catchupForce=false;cuDraft=null;render();toast("Plan kept. Tap ‹ to fill in missed days.")};
 }
 function assess(w){
   const su=state.setup,P=phases(su),cur=Math.max(diff(su.start,todayIso()),(w+1)*7);
