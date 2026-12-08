@@ -95,6 +95,8 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `reminder` | Calendar reminder `{time, set}` |
 | `ms`, `msInit` | Milestones `{key: date}` and the one-time backfill flag |
 | `lastBackup` | Date of the last backup or plan copy |
+| `sensMeds` | The setup answer to the medicine and pregnancy question |
+| `share`, `gcDay` | Anonymous counts (`false` = off) and the last day an active count was sent |
 
 **Content arrays**
 - `SRC` has 75 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
@@ -112,16 +114,17 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 
 ## What's built (as of this handover)
 
-**Onboarding (10 screens, Dec 8, 2026):** welcome (promise line "Quit coffee by the line on your mug."), then 2 story cards (skippable): why it's hard and how Last Cup works. Then:
+**Onboarding (11 screens, Dec 8, 2026):** welcome (promise line "Quit coffee by the line on your mug."), then 2 story cards (skippable): why it's hard and how Last Cup works. Then:
 - mug, with measuring options
 - pour
 - mugs per day
 - strength
+- one safety question: the medicine and pregnancy question (`SENS_Q` key `meds`), kept in setup by Ben's choice on Dec 8. It's saved as `state.sensMeds` and prefills the full screener later
 - goal: quit, or cut back to 1 cup, 200 mg or 100 mg
 - why cut back now (`QUIT_WHY`, pick one, with a finding and optional own words)
 - the plan reveal (no "finish by" rule on day 1; Today still shows it)
 
-There is no install step and no sensitivity screener or why-you-drink question in first run any more. They come back as done-screen nudges (see Growth). `renderInstallStep` is kept but unused.
+There is no install step, no full sensitivity screener and no why-you-drink question in first run any more. They come back as done-screen nudges (see Growth). `renderInstallStep` is kept but unused.
 
 Every screen fits without scrolling, with Next pinned.
 
@@ -201,6 +204,7 @@ From the product and growth review. Everything is free: no server, no paid servi
 - **Share cards:** `drawCard` draws a 1080 × 1350 PNG on a canvas; `shareCanvas` uses the share sheet on phones, else shows the image with Copy the link. `sharePlan` from Progress, the menu and the fridge chart (which now prints the link too).
 - **Life after the plan (quit users):** `freeHTML` replaces the log screen: "Still coffee free today?" Yes logs zero, "I had some" opens the normal log (`freeLogOpen`). Every 7th day it shows the excuses watch with if-then plans.
 - **Learn:** `FACTS` now opens with quit findings (first cup mostly reverses withdrawal, the Hopkins taper, sleep). The 5 Benefits findings moved to the end; they're still there.
+- **Anonymous counts (Ben, Dec 8):** GoatCounter, free for non-commercial sites, cookieless, on by default, with an off switch at Menu › App and data › Anonymous counts (`state.share=false`). It uses the no-JavaScript pixel (`gc(path)`). Only fixed paths are sent: `/active/day-0`, `day-1`, `day-2-3`, `day-4-7`, `day-8-14`, `day-15-30`, `day-31-plus` (once a day), `/active/home-screen`, and `/event/plan-started`, `logged`, `milestone-<key>`, `reminder`, `share-plan`, `share-milestone`. **`GC_CODE` is empty until Ben creates the account**; while it's empty nothing is sent and the menu row is hidden. Never sent inside the artifact frame or off https.
 - **Later (Ben, Dec 8):** a "Coffee free by February" campaign in late December. Not built.
 
 ## Mockup canvas

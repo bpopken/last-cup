@@ -1144,7 +1144,7 @@ function render(){
   showFab(false);document.body.classList.remove("has-tabs","today");
   if(!state.setup){renderOnboarding();return}
   if(setupDraft){renderSetup();return}
-  msBackfill();
+  msBackfill();gcDaily();
   const su=state.setup,P=phases(su),t=todayIso();
   const todayIdx=diff(su.start,t);
   if(todayIdx<0&&tab==="today"){renderPre(su,P);return}
@@ -1349,7 +1349,7 @@ function render(){
     document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{const y=window.scrollY;state.unit=b.dataset.unit;save();if(!viewLog)draft=null;render();window.scrollTo(0,y)});
     $("#dMinus").onclick=()=>{draft.mugs=Math.max(0,draft.mugs-.5);upd()};
     $("#dPlus").onclick=()=>{draft.mugs=Math.min(10,draft.mugs+.5);upd()};
-    $("#logBtn").onclick=()=>{editToday=false;freeLogOpen=false;const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();msCheck(day);if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
+    $("#logBtn").onclick=()=>{editToday=false;freeLogOpen=false;const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();{const g=msCheck(day);if(g)gc("/event/milestone-"+g)}if(first)gc("/event/logged");if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
     on("#feelBtn",()=>openFeel(viewDate));
   }
   if(tab==="progress")drawChart(su,P,todayIdx);
@@ -1518,7 +1518,7 @@ function installSteps(){
   return `<div class="callout"><b>On a computer there's no Home Screen.</b>Bookmark this page and always open it in the same browser. For daily logging, install it on your phone instead: open ${APP_URL.replace("https://","")} there.</div>`;
 }
 function dataInfoHTML(){
-  return `<p class="why">Last Cup is a web app. Everything you enter stays on this device, in this browser or Home Screen app. Nothing is sent to a server, and no one else can see it.</p>
+  return `<p class="why">Last Cup is a web app. Everything you enter stays on this device, in this browser or Home Screen app. ${gcOn()?"Your plan and logs are never sent anywhere, and no one else can see them. Anonymous counts send only fixed labels like \"logged a day\" to GoatCounter, with no cookies. Turn them off in the menu under Anonymous counts.":"Nothing is sent to a server, and no one else can see it."}</p>
   <div class="remedy"><h3>Why the Home Screen matters</h3><p>${ENV.ios?"On iPhone, Safari can erase a website's saved data after 7 days of using Safari without visiting it. Home Screen apps are exempt and keep their own data.":"Browsers can clear website data when storage runs low or when you clear your history. A Home Screen app is the safest place to keep your log."}</p></div>
   <div class="remedy"><h3>Things that erase your data</h3><p>Deleting the Home Screen icon, clearing browser or website data, using private browsing, or tapping Reset all data.</p></div>
   ${ENV.ios?`<div class="remedy"><h3>Safari and the Home Screen app are separate</h3><p>On iPhone, a Home Screen app doesn't share data with Safari. A plan started in Safari won't appear in the Home Screen app, so set up from the icon.</p></div>`:""}`;
@@ -1567,6 +1567,7 @@ function openMenu(){
     <li><button data-m="install">Save to Home Screen <small>${ENV.standalone?"Done":"Keeps your data safe"}</small></button></li>
     <li><button data-m="backup">Back up or restore <small>${has?"Save or load a copy":"Load a backup"}</small></button></li>
     <li><button data-m="data">Your data and privacy <small>On this device</small></button></li>
+    ${gcAvail()?`<li><button data-m="counts">Anonymous counts <small>${state.share!==false?"On · no personal data":"Off"}</small></button></li>`:""}
    </ul>
    <div class="msec">About</div><ul class="menu">
     <li><button data-m="sources">Sources and studies <small>${Object.keys(SRC).length} references</small></button></li>
@@ -1580,6 +1581,7 @@ function openMenu(){
     if(m==="edit"){closeSheet();setupDraft={...state.setup};render();window.scrollTo(0,0)}
     else if(m==="fridge"){closeSheet();openFridge()}
     else if(m==="rem")openReminder();
+    else if(m==="counts")openShareCounts();
     else if(m==="shareplan"){closeSheet();sharePlan()}
     else if(m==="level"){closeSheet();catchupForce="menu";cuDraft=null;tab="today";viewDate=null;editToday=false;render();window.scrollTo(0,0)}
     else if(m==="sens")openSensSheet();
@@ -1661,7 +1663,7 @@ function wireSens(a,onChange){
   document.querySelectorAll("[data-sq]").forEach(b=>b.onclick=()=>{a[b.dataset.sq]=b.dataset.sv;onChange()});
 }
 function openSensSheet(){
-  const a={...((state.sens&&state.sens.a)||{})};
+  const a={...((state.sens&&state.sens.a)||{})};if(!a.meds&&state.sensMeds)a.meds=state.sensMeds;
   const draw=()=>{
     $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><div class="eyebrow muted">Screener</div><h2 id="sheetTitle">Caffeine sensitivity</h2>
     ${sensQuestionsHTML(a)}<div id="sensRes">${sensResultHTML(sensScore(a))}</div>
@@ -2274,7 +2276,7 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
     :null;
   const lateN=!state.reminder&&nudgeOk("rem")?G("rem",bell,"Want a nudge each morning?<br>Add a daily&nbsp;reminder&nbsp;›")
     :ti>=1&&ENV.mobile&&!ENV.standalone&&!ENV.framed&&nudgeOk("inst")?G("inst",home,"Keep your plan safe.<br>Add it to your Home&nbsp;Screen&nbsp;›")
-    :ti>=1&&!state.sens&&nudgeOk("sens")?G("sens",qm,"How does caffeine hit you?<br>4 questions tailor your&nbsp;tips&nbsp;›")
+    :ti>=1&&!state.sens&&nudgeOk("sens")?G("sens",qm,"How does caffeine hit you?<br>A few questions tailor your&nbsp;tips&nbsp;›")
     :ti>=2&&!(state.why&&state.why[0])&&nudgeOk("why")?G("why",qm,"What keeps you reaching for it?<br>Pick one for better&nbsp;tips&nbsp;›")
     :Object.keys(state.logs||{}).length>=7&&(!state.lastBackup||diff(state.lastBackup,t)>=14)&&nudgeOk("bk")?G("bk",disk,"A week of logs.<br>Back them up in 10&nbsp;seconds&nbsp;›")
     :null;
@@ -2308,6 +2310,25 @@ function skippedMg(su){const base=baseMg(su),t=todayIso();let s=0;for(const k of
 function skipTxt(v){const n=mgAmt(v);return (n>=1000?n.toLocaleString("en-US"):n)+" "+amtU()}
 function freeRun(su,dt){let n=0;for(let i=0;i<400;i++){const m=dayMg(su,addDays(dt,-i));if(m===0)n++;else break}return n}
 
+/* Anonymous counts (Ben, Dec 8, 2026: GoatCounter, free and cookieless, on by default; Menu › Anonymous counts turns them off). Uses GoatCounter's no-JavaScript pixel (free for non-commercial sites).
+   GC_CODE is the GoatCounter site code; while it's empty, nothing is ever sent and the menu row stays hidden.
+   Only fixed paths are sent: no plan numbers, logs, notes or reasons. GoatCounter itself sees the request's IP and browser, which it doesn't store. */
+const GC_CODE="";
+const gcAvail=()=>!!GC_CODE&&location.protocol==="https:"&&!ENV.framed;
+const gcOn=()=>gcAvail()&&state.share!==false;
+function gc(path){if(!gcOn())return;try{new Image().src=`https://${GC_CODE}.goatcounter.com/count?p=${encodeURIComponent(path)}&t=Last%20Cup&rnd=${Math.random().toString(36).slice(2,8)}`}catch(e){}}
+function gcDaily(){if(!gcOn()||!state.setup)return;const t=todayIso();if(state.gcDay===t)return;state.gcDay=t;save();
+  const d=diff(state.setup.start,t),b=d<=0?"0":d===1?"1":d<=3?"2-3":d<=7?"4-7":d<=14?"8-14":d<=30?"15-30":"31-plus";
+  gc("/active/day-"+b);if(ENV.standalone)gc("/active/home-screen")}
+function openShareCounts(){
+  sheetOpen(`<div class="eyebrow muted">Your data</div><h2 id="sheetTitle">Anonymous&nbsp;counts</h2>
+   <p class="why">Last Cup sends a tally mark, never your data, so we can see how many people stick with it. You can turn it off here.</p>
+   <div class="remedy"><h3>What's sent</h3><p>Only fixed labels, such as "opened on day 4 to 7", "logged a day", "started a plan" or "reached a milestone", to GoatCounter, a privacy-friendly counter. No mugs, milligrams, symptoms, notes, reasons or dates.</p></div>
+   <div class="remedy"><h3>What isn't</h3><p>Your plan and logs stay on this device. No cookies, no account, no ads, no selling.</p></div>
+   <div class="seg2" role="group" aria-label="Share anonymous counts"><button id="shOn" aria-pressed="${state.share!==false}">On</button><button id="shOff" aria-pressed="${state.share===false}">Off</button></div>`);
+  const set=v=>{state.share=v;save();if(v){state.gcDay=null;gcDaily()}openShareCounts()};
+  $("#shOn").onclick=()=>set(true);$("#shOff").onclick=()=>set(false)}
+
 /* Daily reminder. A web app can't send its own alerts without a push server, so the reminder lives in the person's calendar. */
 const pad2=n=>String(n).padStart(2,"0");
 function remUntil(su){return addDays(su.start,phases(su).total+30)}
@@ -2335,7 +2356,7 @@ function openReminder(){
    <p class="note" id="remMsg" aria-live="polite">It repeats daily until ${fmt(until,{month:"long",day:"numeric"})}, a month after your plan ends. Delete it in your calendar any time.</p>
    ${r.set?`<p class="note">You added one on ${fmt(r.set,{month:"short",day:"numeric"})}. Adding again makes a second event.</p>`:""}`);
   const cur=()=>$("#remTime").value||"08:00";
-  const mark=()=>{state.reminder={time:cur(),set:todayIso()};save()};
+  const mark=()=>{state.reminder={time:cur(),set:todayIso()};save();gc("/event/reminder")};
   $("#remTime").onchange=()=>{$("#remG").href=gcalUrl(cur(),until)};
   $("#remIcs").onclick=async()=>{const ok=await remIcs(cur(),until);if(ok){mark();$("#remMsg").innerHTML="<b>Calendar file made.</b> Open it and tap Add (on iPhone it may land in Downloads first). Then you're set."}else $("#remMsg").textContent="Couldn't make the file here. Try Google Calendar."};
   $("#remG").onclick=mark;
@@ -2416,11 +2437,11 @@ async function shareCanvas(c,name,text){
    <p class="note">Press and hold the image to save or share it (on a computer, right-click it). Add the link so friends can make their own&nbsp;plan.</p>
    <div class="bkbtns"><button class="secondary" id="shCopy">Copy the link</button></div><p class="note" id="shMsg" aria-live="polite"></p>`);
   $("#shCopy").onclick=()=>{const v=text+" "+APP_URL;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>{$("#shMsg").textContent="Link copied."}).catch(()=>{$("#shMsg").textContent=v});else $("#shMsg").textContent=v}}
-async function shareMilestone(k){
+async function shareMilestone(k){gc("/event/share-milestone");
   const su=state.setup,m=msWhat(k,su);if(!m)return;const d=state.ms[k],l=d&&state.logs[d];
   const c=await drawCard("Milestone",m.h,m.s,l?logFill(l):0);
   shareCanvas(c,"last-cup-"+k+".png",m.h.replace(/\.$/,"")+" on my way off coffee. Make your own plan:")}
-async function sharePlan(){
+async function sharePlan(){gc("/event/share-plan");
   const su=state.setup,P=phases(su),end=fmt(addDays(su.start,P.total),{month:"long",day:"numeric"});
   const c=await drawCard("My plan",isCut(su)?`At ${su.goal.mg} mg by ${end}.`:`Coffee free by ${end}.`,`${P.total} days, starting at ${Math.round(baseMg(su))} mg a day. A little less each day, never more than about 25% a week.`,planFor(su,Math.max(0,Math.min(P.total,diff(su.start,todayIso())))).fill);
   shareCanvas(c,"last-cup-plan.png",(isCut(su)?"Cutting back on coffee":"Quitting coffee")+` by ${end}, by the line on my mug. Make your own plan:`)}
@@ -2845,7 +2866,7 @@ const OB_INTRO=[
  {eye:"Why it's hard",h:"You've tried before. <em>And the&nbsp;headaches&nbsp;won.</em>",rows:[["Headaches","Stop suddenly and about half get one. Fog and tiredness are common too."],["Tried before","Of people who sought help, 88% had already tried seriously to cut back."],["First cup","In 379 people, the first cup mostly undid overnight withdrawal."],["Excuses","In smokers, excuses faded after quitting and came back with a relapse. Not yet studied in coffee."]],s:["juliano2004","juliano2012","rogers2010","fotuhi2013"]},
  {eye:"How Last Cup works",h:"Science sets the&nbsp;pace. <em>It&nbsp;adapts as&nbsp;you&nbsp;go.</em>",rows:[["The pace","Your line drops a little each day, never more than about 25% a week, following Johns Hopkins taper trials."],["Every day","Rate headache, focus, mood and tiredness in a few taps."],["Every week","A check-in holds, slows or keeps your plan going."],["Hard days","Break glass or surf the urge, in the Help tab under the orange bolt."]],note:"The adapt rules are Last Cup's own. Urge surfing was tested in smokers, not yet with coffee.",s:["evatt2016","webmd","couturier1997","bowen2009"]}
 ];
-const OB_STEPS=1+OB_INTRO.length+6+1; // welcome, intro, 4 plan questions, goal, why cut back, reveal. The sensitivity screener and why-you-drink-it come later, as nudges on days 2 and 3.
+const OB_STEPS=1+OB_INTRO.length+7+1; // welcome, intro, 4 plan questions, the medicine and pregnancy question (kept in setup for safety, Ben Dec 8), goal, why cut back, reveal. The rest of the sensitivity screener and why-you-drink-it come later, as nudges on days 2 and 3.
 /* back up and restore: a JSON copy of state that survives deleting the app */
 const bkText=()=>JSON.stringify({app:"last-cup",v:1,exported:new Date().toISOString(),data:state});
 const bkName=()=>"last-cup-backup-"+todayIso()+".json";
@@ -2998,7 +3019,7 @@ function renderOnboardingBody(){
         <h1>Your last cup&nbsp;starts&nbsp;<em>here.</em></h1>
         <p class="lede"><b>Quit coffee by the line on your mug.</b> No milligram math. It drops a little each day, the plan adapts to how you feel, and help is one tap away on hard&nbsp;days.</p>
       </div>
-      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">2 short cards, then 6 quick questions · Free, no account, your data stays on&nbsp;this&nbsp;device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">${ENV.standalone?"Started in the browser first?":"Moving from another device?"} <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">${ENV.standalone?"Bring your plan over":"Restore a backup"}</button></p>`}</div>
+      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">2 short cards, then 7 quick questions · Free, no account, your data stays on&nbsp;this&nbsp;device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">${ENV.standalone?"Started in the browser first?":"Moving from another device?"} <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">${ENV.standalone?"Bring your plan over":"Restore a backup"}</button></p>`}</div>
     </div>`;
     wirePv();
     if($("#obRestore"))$("#obRestore").onclick=bkSheet;
@@ -3011,7 +3032,7 @@ function renderOnboardingBody(){
     foot=`<button class="primary" id="obNext">${st===nI?"Set up my plan":"Next"}</button>`;
   }else if(st===nI+1){
     const oz=[8,12,16,20];
-    body=`<div class="eyebrow muted">Your mug · 1 of 6</div><h1>How big is&nbsp;your&nbsp;mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
+    body=`<div class="eyebrow muted">Your mug · 1 of 7</div><h1>How big is&nbsp;your&nbsp;mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
       <div class="ozgrid">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}"><b>${o} oz</b><small>${{8:"Small",12:"Standard",16:"Large",20:"Travel"}[o]}</small></button>`).join("")}</div>
       <div class="inline" style="margin-top:8px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>
       <div class="eyebrow muted" style="margin-top:16px">How will you measure each day?</div>
@@ -3019,14 +3040,14 @@ function renderOnboardingBody(){
       <p class="note" style="margin-top:6px">${UNIT_OPTS.find(o=>o[0]===(ob.unit||"pct"))[2]}. You can switch any day.</p>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+2){
-    body=`<div class="eyebrow muted">Your pour · 2 of 6</div><h1>How full do you usually pour it?</h1>
+    body=`<div class="eyebrow muted">Your pour · 2 of 7</div><h1>How full do you usually pour it?</h1>
       <div class="ob-art" id="obMug">${mugSVG(su.fill,su.fill)}</div>
       <div class="control" style="grid-template-columns:1fr 56px"><input type="range" id="obFill" min="30" max="100" step="5" value="${su.fill}" aria-label="Usual fill percent"><output class="num" id="obFillOut" style="font-size:20px">${su.fill}%</output></div>
       ${(ob.unit||"pct")!=="pct"?`<p class="note" id="obFillU">That's about ${amtTxt(su.fill,ob.unit,su.mugOz)} in a measuring cup.</p>`:""}`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+3){
     const mugs=n=>[...Array(Math.ceil(n)).keys()].map(i=>`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 6v15q0 4 4 4h10q4 0 4-4V6" fill="${i<Math.floor(n)?"#111":"none"}" stroke="#111" stroke-width="2"/><path d="M23 10c5 0 5 7 0 7" fill="none" stroke="#111" stroke-width="2"/>${i>=Math.floor(n)?'<path d="M5 15h18v6q0 4-4 4H9q-4 0-4-4z" fill="#111"/>':""}</svg>`).join("");
-    body=`<div class="eyebrow muted">Your habit · 3 of 6</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
+    body=`<div class="eyebrow muted">Your habit · 3 of 7</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
       <div class="bigstep"><button id="obMinus" aria-label="Fewer mugs">−</button><span class="v num" id="obMugs">${su.mugs}</span><button id="obPlus" aria-label="More mugs">+</button></div>
       <div class="mugrow" id="obMugRow">${mugs(su.mugs)}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
@@ -3034,20 +3055,27 @@ function renderOnboardingBody(){
     window._obMugs=mugs;
   }else if(st===nI+4){
     const opts=[[95,"Typical home brew","about 95 mg per 8 oz"],[120,"Stronger than average","120 mg per 8 oz"],[150,"Very strong or coffee shop","150 mg per 8 oz"]];
-    body=`<div class="eyebrow muted">Your coffee · 4 of 6</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
+    body=`<div class="eyebrow muted">Your coffee · 4 of 7</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
       <div class="choice">${opts.map(o=>`<button data-mg="${o[0]}" aria-pressed="${su.mg8===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
       <div class="cite" style="margin-top:8px">Source: ${srcLinks(["mccusker2003"])}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+5){
+    const mq=SENS_Q.filter(q=>q.k==="meds"),mv=ob.sens.meds;
+    body=`<div class="eyebrow muted">Your health · 5 of 7</div><h1 style="font-size:clamp(30px,5.4vh,48px)">One safety&nbsp;question.</h1>
+      <p class="lede">Pregnancy and some medicines slow how fast your body clears caffeine, and a few medicines interact with&nbsp;it.</p>
+      ${sensQuestionsHTML(ob.sens,mq)}
+      ${mv==="yes"||mv==="unsure"?`<div class="sensc" aria-live="polite"><b class="h">Check with your doctor or&nbsp;pharmacist&nbsp;first.</b><p style="font-family:var(--body);font-size:15px;line-height:1.4;margin:4px 0 0">Cutting caffeine can change how some medicines act. Ask before you start, and tell them your plan.</p></div>`:""}`;
+    foot=`<button class="primary" id="obNext">${mv?"Next":"Skip"}</button>`;
+  }else if(st===nI+6){
     ob.goal=ob.goal||{type:"quit"};
     const sv=sensScore(ob.sens),flag=sv&&sv.level!=="typical",T=goalTargets(su);
     if(ob.goal.type==="cut"&&!T.some(t=>t[0]===ob.goal.mg))ob.goal.mg=T.length?(flag&&T.some(t=>t[0]===100)?100:T[0][0]):0;
-    body=`<div class="eyebrow muted">Your goal · 5 of 6</div><h1 style="font-size:clamp(30px,5.6vh,48px)">Quit, or cut back?</h1>
+    body=`<div class="eyebrow muted">Your goal · 6 of 7</div><h1 style="font-size:clamp(30px,5.6vh,48px)">Quit, or cut back?</h1>
       ${goalPickHTML(ob.goal,T,flag)}`;
     foot=`<button class="primary" id="obNext">Next</button>`;
-  }else if(st===nI+6){
+  }else if(st===nI+7){
     ob.qw=ob.qw||{k:""};
-    body=`<div class="eyebrow muted">Your why · 6 of 6</div><h1 style="font-size:clamp(28px,5vh,46px)">Why cut back <em>now?</em></h1>
+    body=`<div class="eyebrow muted">Your why · 7 of 7</div><h1 style="font-size:clamp(28px,5vh,46px)">Why cut back <em>now?</em></h1>
       ${ob.qw.k?"":`<p class="lede" style="font-size:clamp(14px,1.9vh,16px);margin:0">In studies of people cutting back, health, sleep and not wanting to depend on caffeine came up most. Pick the one that matters to you.</p>`}
       ${qwPickHTML(ob.qw)}${ob.qw.k?qwFindingHTML(ob.qw)+qwOwnHTML(ob.qw):`<div class="cite" style="margin-top:8px">Sources: ${srcLinks(["juliano2012","rodda2020"])}</div>`}`;
     foot=`<button class="primary" id="obNext">${ob.qw.k?"Build my plan":"Skip and build my plan"}</button>`;
@@ -3095,7 +3123,8 @@ function renderOnboardingBody(){
     if(ob.why&&ob.why.length)state.why=[...ob.why];
     if(ob.qw&&ob.qw.k)state.quitWhy={k:ob.qw.k,own:(ob.qw.own||"").trim().slice(0,80)};
     if(ob.unit)state.unit=ob.unit;
-    save();viewDate=null;draft=null;_pc={k:null};render();window.scrollTo(0,0);
+    if(ob.sens&&ob.sens.meds)state.sensMeds=ob.sens.meds;
+    save();gc("/event/plan-started");viewDate=null;draft=null;_pc={k:null};render();window.scrollTo(0,0);
   };
 }
 function renderInstallStep(){

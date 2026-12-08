@@ -8,9 +8,9 @@ Try it at [bpopken.github.io/last-cup](https://bpopken.github.io/last-cup/). It'
 
 ### Setup
 
-A welcome and two short cards, then six questions, one per screen: your mug, pour, mugs per day, coffee strength, your goal (quit, or cut back to 1 mug, 200 milligrams (mg) or 100 mg) and why you're cutting back now. It ends with a plan reveal: "Coffee free by" a date. Every screen fits without scrolling.
+A welcome and two short cards, then seven questions, one per screen: your mug, pour, mugs per day, coffee strength, one safety question about medicines and pregnancy, your goal (quit, or cut back to 1 mug, 200 milligrams (mg) or 100 mg) and why you're cutting back now. It ends with a plan reveal: "Coffee free by" a date. Every screen fits without scrolling.
 
-The caffeine sensitivity screener and "what keeps you reaching for it" come later, on days 2 and 3, so the plan shows up first.
+The rest of the caffeine sensitivity screener and "what keeps you reaching for it" come later, on days 2 and 3, so the plan shows up first.
 
 ### Four tabs
 
@@ -44,7 +44,7 @@ The caffeine sensitivity screener and "what keeps you reaching for it" come late
 
 ## Data and privacy
 
-Everything is saved on your device in `localStorage`. Nothing is sent to a server, and nothing syncs between devices. Backup and restore are in the menu, and the app reminds you to back up after a week of logs.
+Everything is saved on your device in `localStorage`. Your plan and logs are never sent anywhere, and nothing syncs between devices. The app counts anonymous usage with [GoatCounter](https://www.goatcounter.com/), with no cookies: only fixed labels such as "opened on day 4 to 7" or "logged a day", never your numbers, notes or reasons. Turn it off in the menu under Anonymous counts. Backup and restore are in the menu, and the app reminds you to back up after a week of logs.
 
 On iPhone, add the app to your Home Screen and open it from the icon. Safari can erase a site's data after 7 days of use without a visit. Home Screen apps are exempt, and the two keep separate data. On day 2 the app offers to copy your plan, so you can add it to your Home Screen and paste it in there.
 
