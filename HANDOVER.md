@@ -1,6 +1,6 @@
 # Last Cup: handover
 
-Last updated December 5, 2026. Read this first when picking up the project in a new chat or project.
+Last updated December 8, 2026. Read this first when picking up the project in a new chat or project.
 
 ## Links
 
@@ -91,6 +91,10 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `surfIntro`, `onboarded`, `factIdx`, `unit` | Flags, the rotating finding, how you measure your pour (%, ml, oz or cups) |
 | `amt` | How amounts show: `mg` (caffeine, default), `oz` or `ml` (of coffee, worked out from `setup.mg8`). Tapping any amount cycles it |
 | `snd` | Unused, because sounds are on hold |
+| `nudge` | Snooze dates per done-screen nudge `{rem, inst, sens, why, bk}` |
+| `reminder` | Calendar reminder `{time, set}` |
+| `ms`, `msInit` | Milestones `{key: date}` and the one-time backfill flag |
+| `lastBackup` | Date of the last backup or plan copy |
 
 **Content arrays**
 - `SRC` has 75 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
@@ -108,16 +112,16 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 
 ## What's built (as of this handover)
 
-**Onboarding:** welcome, then 2 story cards (skippable): why it's hard (headaches, tried before, first cup, excuses) and how Last Cup works (pace, daily and weekly tuning, hard days). Then:
+**Onboarding (10 screens, Dec 8, 2026):** welcome (promise line "Quit coffee by the line on your mug."), then 2 story cards (skippable): why it's hard and how Last Cup works. Then:
 - mug, with measuring options
 - pour
 - mugs per day
 - strength
-- the 2-page caffeine sensitivity screener
 - goal: quit, or cut back to 1 cup, 200 mg or 100 mg
 - why cut back now (`QUIT_WHY`, pick one, with a finding and optional own words)
-- why you drink it (`MOTIVES`), with a finding
-- the plan reveal
+- the plan reveal (no "finish by" rule on day 1; Today still shows it)
+
+There is no install step and no sensitivity screener or why-you-drink question in first run any more. They come back as done-screen nudges (see Growth). `renderInstallStep` is kept but unused.
 
 Every screen fits without scrolling, with Next pinned.
 
@@ -126,11 +130,20 @@ Every screen fits without scrolling, with Next pinned.
 - **After logging:** "All done for today."
   - **What it shows:** what you had, "You got this. Come back tomorrow." and a one-line tomorrow summary that opens the details.
   - **At most one nudge**, in this order:
-    1. "Keep going to zero?" (cut-back users at their level)
-    2. "Headache today? What helps"
-    3. "3 days under target. Lock in the lower level"
-    4. after 5 pm, "How did today go? Add a note"
-    5. "Got 30 seconds? Check your reaction time"
+    1. After the plan, coffee logged: "Had some coffee? A slip isn't a restart" (`openSlip`)
+    2. "Keep going to zero?" (cut-back users at their level)
+    3. "Down to one mug? Make that your plan" (mug drop)
+    4. "Headache today? What helps"
+    5. A milestone earned today: share it (`msToday`, `shareMilestone`)
+    6. "3 days under target. Lock in the lower level"
+    7. "Want a nudge each morning? Add a daily reminder" (until set)
+    8. Day 2+, phones not on the Home Screen: "Keep your plan safe. Add it to your Home Screen"
+    9. Day 2+: the sensitivity screener; day 3+: why you drink it
+    10. 7+ logs and no backup in 14 days: "Back them up in 10 seconds"
+    11. after 5 pm, "How did today go? Add a note"
+    12. "Got 30 seconds? Check your reaction time"
+  - Tapping a new nudge snoozes it (`nudgeSnooze`, 3 days; install "Not now" 7 days; backup 7 days).
+  - The done bar shows caffeine skipped so far once it passes 100 mg (`skippedMg`, `skipTxt`). Before logging, the hero shows it under "Down X%"
 
 **Progress**
 - **The main chart:** daily caffeine against the plan. A dashed "Before lock-in" ghost line appears after you lock in, and the break-glass and keep-going cards sit below the chart.
@@ -177,6 +190,19 @@ Reset is a quiet link at the bottom.
 
 **Learn:** rotating findings, a research page with collapsed topic groups (one open at a time), and benefits in context.
 
+## Growth (Dec 8, 2026)
+
+From the product and growth review. Everything is free: no server, no paid service.
+- **Share preview:** Open Graph and Twitter tags in `<head>`, image `og.png` (1200 × 630, drawn with the app's canvas code; regenerate by re-running the same drawing if the promise line changes).
+- **Offline:** `sw.js` (network first for the page, cache first for fonts and icons). Registered only on https and never inside the artifact frame. Bump `VERSION` to drop old caches.
+- **Daily reminder:** web push needs a sending server, so the reminder is a calendar event. `openReminder` offers an .ics file (`icsText`, repeats daily until a month after the plan ends) and a Google Calendar link (`gcalUrl`). Menu › Your plan › Daily reminder. `state.reminder={time,set}`. Needs a real iPhone test: how iOS handles the .ics download in Safari and from the Home Screen app.
+- **Install on day 2:** `openInstallNudge`. On iPhone it copies the plan (backup text) first, because Safari and the Home Screen app keep separate data; the Home Screen welcome says "Bring your plan over", and the restore sheet has a Paste button that reads the clipboard.
+- **Milestones:** `MS_ORDER` (start, cut25, onemug, half, level, free1, free7, free30), saved in `state.ms` when a log earns them (`msCheck`), backfilled once (`msBackfill`, `state.msInit`). Listed on Progress with Share.
+- **Share cards:** `drawCard` draws a 1080 × 1350 PNG on a canvas; `shareCanvas` uses the share sheet on phones, else shows the image with Copy the link. `sharePlan` from Progress, the menu and the fridge chart (which now prints the link too).
+- **Life after the plan (quit users):** `freeHTML` replaces the log screen: "Still coffee free today?" Yes logs zero, "I had some" opens the normal log (`freeLogOpen`). Every 7th day it shows the excuses watch with if-then plans.
+- **Learn:** `FACTS` now opens with quit findings (first cup mostly reverses withdrawal, the Hopkins taper, sleep). The 5 Benefits findings moved to the end; they're still there.
+- **Later (Ben, Dec 8):** a "Coffee free by February" campaign in late December. Not built.
+
 ## Mockup canvas
 
 Each row of artboards is one feature. The canvas layout file is `project/canvas.json` in the Design artifact. Read it before adding rows.
@@ -218,6 +244,8 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 
 `test_today_no_bg.py` checks that Today never mentions break glass, even on a break-glass day, and that the Progress card still shows.
 
+`test_growth.py` walks the 10-screen onboarding, every new nudge in order, the reminder file, milestones and share cards, the skipped line, the plan-complete screen and a slip. Run it with an iPhone user agent (it sets one).
+
 `test_catchup.py` checks the catch-up screen after missed days, a check-in with 0 logs, and that the check-in symptom rows never overlap.
 
 Chrome can't reproduce Safari quirks, so test on a real iPhone when possible.
@@ -229,7 +257,7 @@ Chrome can't reproduce Safari quirks, so test on a real iPhone when possible.
    - **Then:** regenerate the fill lines with `mug/gen.py`.
 2. **Sounds are on hold** (`SOUND_ON=false`). The ideas were pour, drip and steam ritual sounds for logging and completing things. Revisit only if asked.
 3. **Real-device testing on an iPhone**, especially Home Screen install, storage and the reaction check's touch timing.
-4. **README is out of date.** It describes the older five-tab app and four science cards. Refresh it from this file.
+4. **README** was refreshed on Dec 8, 2026. Keep it in step with this file.
 5. **Skill proposals** were offered in chat and may or may not have been saved:
    - digital-product-design (no-orphans rule, open-at-top rule)
    - evidence-to-feature

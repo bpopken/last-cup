@@ -1,7 +1,7 @@
 {
   "name": "Last Cup",
   "short_name": "Last Cup",
-  "description": "Quit coffee by pouring a little less each day.",
+  "description": "Quit coffee by the line on your mug. Free, private, no account.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

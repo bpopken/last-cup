@@ -15,15 +15,15 @@ async def main():
             n=await pg.evaluate("OB_INTRO.length")
             bad=[]
             for k in ["","health","sleep","depend","anxious","doctor","other"]:
-                await pg.evaluate(f"ob.installSeen=true;ob.qw={{k:'{k}',own:'I want to wake up rested'}};ob.step={n+7};renderOnboarding()");await pg.wait_for_timeout(200)
+                await pg.evaluate(f"ob.installSeen=true;ob.qw={{k:'{k}',own:'I want to wake up rested'}};ob.step={n+6};renderOnboarding()");await pg.wait_for_timeout(200)
                 fits=await pg.evaluate("(()=>{const b=document.querySelector('.ob-body');return b.scrollHeight<=b.clientHeight+1})()")
                 o=await pg.evaluate(ORPH);c=await pg.evaluate(CLIP)
                 if not fits or o or c:bad.append((k or "none",fits,o,c))
-            await pg.evaluate(f"ob.step={n+8};renderOnboarding()");await pg.wait_for_timeout(200)
+            await pg.evaluate(f"ob.step={n+7};renderOnboarding()");await pg.wait_for_timeout(200)
             f8=await pg.evaluate("(()=>{const b=document.querySelector('.ob-body');return b.scrollHeight<=b.clientHeight+1})()")
             print(vw,"why step problems:",bad,"| next step fits:",f8,"| eyebrow:",await pg.evaluate("document.querySelector('.ob-body .eyebrow').textContent"))
             # finish onboarding
-            await pg.evaluate(f"ob.step={n+7};ob.qw={{k:''}};renderOnboarding()");await pg.click("[data-qw='sleep']");await pg.fill("#qwOwn","I want to wake up rested")
+            await pg.evaluate(f"ob.step={n+6};ob.qw={{k:''}};renderOnboarding()");await pg.click("[data-qw='sleep']");await pg.fill("#qwOwn","I want to wake up rested")
             await pg.evaluate(f"ob.step=OB_STEPS-1;renderOnboarding()");await pg.click("#obNext");await pg.wait_for_timeout(800)
             print(vw,"saved:",await pg.evaluate("JSON.stringify(state.quitWhy)"))
             await pg.evaluate(SEED,"mid")
