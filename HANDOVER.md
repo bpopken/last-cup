@@ -1,6 +1,6 @@
 # Last Cup: handover
 
-Last updated December 5, 2026. Read this first when picking up the project in a new chat or project.
+Last updated December 8, 2026. Read this first when picking up the project in a new chat or project.
 
 ## Links
 
@@ -65,7 +65,8 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - `applyAdj({start,hold,rate},day)` is how every plan change happens: weekly check-in, a headache hold, smaller steps and lock-ins.
 - **Amounts:** `mgTxt(v)` and `amtBtn([a,b])` draw a tappable amount (`.amt`, dotted underline); `amtFmt(v)` is the plain text version for tooltips and sentences; `mgAmt` and `amtK` do the conversion. A delegated click handler cycles `state.amt`, updates every `.amt` in place, redraws, and shows a toast. The pour measure on Today (`unit`, ↻ button) stays separate. Break-glass drinks and cut-back goals stay in mg. Don't confuse `mgAmt` with the older `amtNum`, which formats pour amounts.
 - **Catch-up:** `needCatchup` is true when 3 or more plan days in a row have no log, break glass or catch-up answer (`lastActive`). Today then shows `catchupHTML` ("How much do you drink now?") instead of Log. `catchupRestart` adds an `adj` entry with `cu:true` and `top` (so a restart can sit above the original fill), at a rate of at most 25% of the new level a week, and closes the missed weekly check-ins. A check-in with 0 logs shows "No logs" and offers the same screen (`catchupForce`).
-- **Mug drop:** `lockCheck` uses a 2-day window (not 3) when today and yesterday were both logged with fewer mugs than planned. The done screen then shows "Down to 1 mug. Make that your plan" ahead of the headache nudge, and the lock-in sheet is worded for mugs. Menu › Your plan › What you drink now opens the catch-up screen any time (`catchupForce="menu"`): it restarts from tomorrow if today is logged and leaves check-ins alone.
+- **Mug drop:** when today and the 2 days before were all logged with fewer mugs than planned, `lockCheck` sets `drop`. It waits for day 3, not 2, so the 20 to 51 hour withdrawal peak after the drop has passed before the plan locks it in (clinical review, Dec 8, 2026). The done screen then shows "Down to one mug? Make that your plan" ahead of the headache nudge, and the lock-in sheet is worded for mugs. Menu › Your plan › What you drink now opens the catch-up screen any time (`catchupForce="menu"`): it restarts from tomorrow if today is logged and leaves check-ins alone.
+- **Last step before zero:** for quit plans, on the day before zero the done screen offers "Zero tomorrow. Not ready? Hold this level 3 days" (`openLastHold`). The hold is `applyAdj({start,hold:3,rate},ti+1)`. Either answer sets `lastHoldAsked`, so it asks once.
 - `mgOf`, `cupLbl`, `logFill`, `isCut`, `endLabel` and `planNow()` (today's state, whether you're holding, current rate) are helpers.
 
 **State keys:**
@@ -88,13 +89,14 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `catchup` | Last catch-up answer `{date, mg, restart}` or `{date, kept}`. Counts as activity, so Today doesn't ask again |
 | `lockStack`, `lockAskAfter` | Lock-in history (the `adj` snapshot before each lock) and when to ask again |
 | `headAskUntil`, `zeroAskUntil` | Snooze dates for nudges |
+| `lastHoldAsked` | Date the last-step hold was offered and answered |
 | `askTriggers` | Whether to ask questions after surfing |
 | `surfIntro`, `onboarded`, `factIdx`, `unit` | Flags, the rotating finding, how you measure your pour (%, ml, oz or cups) |
 | `amt` | How amounts show: `mg` (caffeine, default), `oz` or `ml` (of coffee, worked out from `setup.mg8`). Tapping any amount cycles it |
 | `snd` | Unused, because sounds are on hold |
 
 **Content arrays**
-- `SRC` has 75 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 7 topics for the Research page, and `SRC_KEY` holds one-line findings.
+- `SRC` has 82 sources, each `{c: citation, u: url}`. `SRC_GROUPS` sorts them into 8 topics (the 8th is Safety: medicines, pregnancy, warning signs) for the Research page, and `SRC_KEY` holds one-line findings.
 - **Adding a source** means adding it to all three, or `srcFinding()` falls back to the first sentence it can find.
 - The other content arrays:
   - `FACTS` (42 findings, one rotating on open)
@@ -127,11 +129,12 @@ Every screen fits without scrolling, with Next pinned.
 - **After logging:** "All done for today."
   - **What it shows:** what you had, "You got this. Come back tomorrow." and a one-line tomorrow summary that opens the details.
   - **At most one nudge**, in this order:
-    1. "Keep going to zero?" (cut-back users at their level)
-    2. "Headache today? What helps"
-    3. "3 days under target. Lock in the lower level"
-    4. after 5 pm, "How did today go? Add a note"
-    5. "Got 30 seconds? Check your reaction time"
+    1. "Keep going to zero?" (cut-back users at their level), or for quit plans on the day before zero, "Zero tomorrow. Not ready? Hold this level 3 days"
+    2. "Down to one mug? Make that your plan" (3 days at fewer mugs)
+    3. "Headache today? What helps"
+    4. "3 days under target. Lock in the lower level"
+    5. after 5 pm, "How did today go? Add a note"
+    6. "Got 30 seconds? Check your reaction time"
 
 **Progress**
 - **The main chart** (`drawChart`): three series with direct labels, no legend: "Original plan" (dashed gray), "Latest plan" (solid) and "You" (orange logs). With no changes to the plan, one line labelled "Plan". The tooltip and table add the original where it differs. The break-glass and keep-going cards sit below the chart. (The older "Before lock-in" ghost line was replaced by the original plan line, Dec 8, 2026.)
@@ -143,9 +146,9 @@ Every screen fits without scrolling, with Next pinned.
 - **At the top:** "Craving right now? Surf it.", with a curling-wave icon, plus "Just log a craving" and "Your if-then plans".
 - **Below:** Hard day (sleep, travel, deadline, each with tips and break glass), then the symptom tiles, with icons.
 - **Headache:**
-  - **The picker:** fuzzy, throbbing or behind the eyes. Each kind has its own advice.
+  - **The picker:** fuzzy, throbbing or strong (after a big cut; key `eyes` kept for saved logs). Each kind has its own advice. Every headache screen ends with the same red-flag note (`HEAD_FLAGS`): sudden worst-ever headache, fever, stiff neck, confusion, weakness, vision changes, head injury, new headache after 50.
   - **Throbbing:** a hold-2-days button after repeated headaches.
-  - **Behind the eyes:** break glass, "make my steps smaller" and a migraine note.
+  - **Strong, after a big cut:** an eye-pain check first (acute glaucoma), then break glass, "make my steps smaller" and a migraine note. It was "Behind the eyes" until the Dec 8, 2026 clinical review.
   - **Quiet note:** "Doesn't fit the pattern?"
 
 **Urge surfing:** a full-screen takeover.
@@ -251,7 +254,8 @@ Chrome can't reproduce Safari quirks, so test on a real iPhone when possible.
   - **Definition:** the ICHD-3 (International Classification of Headache Disorders) criteria under 8.3.1.
   - **How common:** Couturier 1997 found that half of 20 volunteers got a moderate to severe headache after 24 hours without caffeine, and all recovered within an hour of caffeine.
   - **Migraine:** Alstadhaug 2020 found that stopping caffeine suddenly set off severe migraine attacks in 7 of 9 people with migraine.
-  - **"Behind the eyes":** no research sorts withdrawal headaches by where they hurt. The app says so.
+  - **Where it hurts:** no research sorts withdrawal headaches by location, and ICHD-3 defines them by timing (starts within 24 hours, clears within an hour of 100 mg or within 7 days, after more than 200 mg a day). The app says so.
+- **Safety (clinical review, Dec 8, 2026):** the meds question names lithium and clozapine (cutting caffeine raised lithium above range in Song 2024, a case report; lowered clozapine 47% in Carrillo 1998, 7 patients). Pregnancy shows the ACOG under-200 mg advice. Pain reliever tips carry FDA label cautions (acetaminophen with liver disease or 3+ drinks a day; NSAIDs with ulcers, kidney disease, blood thinners, or from 20 weeks of pregnancy). Chest pain says call 911. The 25% weekly ceiling is still cited to WebMD consumer guidance (`webmd`), because no primary source states that number.
 - **Reaction time:**
   - **Phone tests work:** a 3-minute smartphone reaction test was valid against a 10-minute lab test (Grant et al. 2017, not Basner).
   - **Withdrawal slows reactions:** Rogers 2013 found that caffeine withdrawal slows simple reaction time.
