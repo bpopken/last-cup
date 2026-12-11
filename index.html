@@ -957,6 +957,8 @@ const FACT_H={
 function factHead(f){const k=Object.keys(FACT_H).find(k=>f.p.startsWith(k));return k?FACT_H[k]:f.p.split(/(?<=[.!?])\s/)[0].replace(/\.$/,"")}
 /* Headlines never end on a lone word: bind the last two words */
 const factHeadH=f=>esc(factHead(f)).replace(/ (\S+)$/,"&nbsp;$1");
+/* Today must never scroll: if the fact line is what tips it over (small phones, wide pour controls), drop the line. The done card still shows it. */
+function fitFactLine(){const fl=$(".factline");if(fl&&document.documentElement.scrollHeight>innerHeight)fl.style.display="none"}
 function factLineHTML(){const f=todayFact();return `<button class="factline" id="factLine"><span class="eyebrow">Today's fact</span><b>${factHeadH(f)}&nbsp;›</b></button>`}
 function factCardHTML(){const f=todayFact();return `<button class="factcard" id="factLine"><span class="eyebrow">Today's fact · ${esc(f.t)}</span><b>${factHeadH(f)}</b><span class="more">Read it&nbsp;›</span></button>`}
 function openTodayFact(){const f=todayFact();markFactSeen();
@@ -1348,7 +1350,7 @@ function render(){
   </section>`;
   }
   $("#app").innerHTML=mast+body+tabbar;
-  requestAnimationFrame(()=>fitSvgText($("#app")));
+  requestAnimationFrame(()=>{fitSvgText($("#app"));fitFactLine()});
   document.body.classList.add("has-tabs");document.body.classList.toggle("today",tab==="today");
   setTimeout(()=>noOrphans($("#app")),0);
 
