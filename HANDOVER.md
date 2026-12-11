@@ -74,6 +74,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 |---|---|
 | `setup` | The plan: mug size, mugs, strength, start date. `goal:{type:"cut",mg}` for people cutting back |
 | `adj` | Plan adjustments. Lock-in entries carry `lock:true` |
+| `orig` | `{setup, date}`: the plan as first built (onboarding or Edit plan, via `snapOrig`). The original line is `planFor(orig.setup)` with no `adj`. Older saves get it backfilled from the current setup (`backfill:true`) by `origSu()` |
 | `logs` | Per-day log: `{fill, mugs, sx:{head,focus,mood,tired}, hk}`. `hk` is the headache kind: `fuzzy`, `throb` or `eyes` |
 | `checkins` | Weekly check-ins |
 | `sens` | Caffeine sensitivity screener result |
@@ -133,7 +134,8 @@ Every screen fits without scrolling, with Next pinned.
     5. "Got 30 seconds? Check your reaction time"
 
 **Progress**
-- **The main chart:** daily caffeine against the plan. A dashed "Before lock-in" ghost line appears after you lock in, and the break-glass and keep-going cards sit below the chart.
+- **The main chart** (`drawChart`): three series with direct labels, no legend: "Original plan" (dashed gray), "Latest plan" (solid) and "You" (orange logs). With no changes to the plan, one line labelled "Plan". The tooltip and table add the original where it differs. The break-glass and keep-going cards sit below the chart. (The older "Before lock-in" ghost line was replaced by the original plan line, Dec 8, 2026.)
+- **Weekly check-in** shows the same chart in compact form (`{compact:true,week:w}`), with the week being checked shaded.
 - **Headaches:** a section with a caffeine strip above headache bars by kind, a count by kind, and a smaller-steps suggestion.
 - **The rest:** craving stats, the focus test (now led by the reaction check experiment chart) and the weekly check-in.
 
@@ -215,6 +217,8 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
   3. Look at screenshots at the three phone sizes, checking for orphans and overflow.
 
 `test_mug_drop.py` logs 1 mug against a 2-mug plan and checks the 2-day offer, the sheet, the plan after accepting, and the menu's What you drink now (pass an output folder and a size).
+
+`test_taper_lines.py` checks the original, latest and logged lines on Progress and in the check-in, label overlap and size at the three sizes, the table and tooltip, and the backfill of `orig` for older saves.
 
 `test_today_no_bg.py` checks that Today never mentions break glass, even on a break-glass day, and that the Progress card still shows.
 
