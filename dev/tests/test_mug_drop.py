@@ -1,5 +1,5 @@
 """Down to fewer mugs than the plan: the plan should follow.
-Scenario: 12 oz mug, 2 mugs at 90%. On plan through day 9, then yesterday and today 1 mug at 90%.
+Scenario: 12 oz mug, 2 mugs at 90%. On plan through day 8, then 3 days running (2 days ago, yesterday, today) at 1 mug at 90%. The offer waits for day 3.
 Usage: python3 test_mug_drop.py [outdir] [width height]"""
 import asyncio,os,sys
 U="file://"+os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..","index.html"))
@@ -12,7 +12,7 @@ SEED="""()=>{
   const s=new Date();s.setDate(s.getDate()-10);
   localStorage.setItem('lastcup.v1',JSON.stringify({setup:{mugOz:12,fill:90,mugs:2,mg8:95,start:iso(s)},logs:{},onboarded:true,checkins:{0:{title:'ok',applied:false}},rtNudge:false,notePrompt:false}));}"""
 LOGS="""()=>{const su=state.setup,t=todayIso();
-  for(let i=1;i<=10;i++){const d=addDays(t,-i),p=planFor(su,diff(su.start,d));state.logs[d]=i===1?{fill:90,mugs:1,sx:{}}:{fill:p.fill,mugs:p.mugs,sx:{}}}
+  for(let i=1;i<=10;i++){const d=addDays(t,-i),p=planFor(su,diff(su.start,d));state.logs[d]=i<=2?{fill:90,mugs:1,sx:{}}:{fill:p.fill,mugs:p.mugs,sx:{}}}
   save();viewDate=null;draft=null;render()}"""
 async def shot(pg,name):
     os.makedirs(OUT,exist_ok=True);await pg.wait_for_timeout(250);await pg.screenshot(path=f"{OUT}/{name}.png")

@@ -22,14 +22,14 @@ The rest of the caffeine sensitivity screener and "what keeps you reaching for i
 ### Tools for hard moments
 
 - **Urge surfing.** A full-screen, 60-second wave. Rate the urge before and after and see the change.
-- **Headache help.** Pick the kind: fuzzy, throbbing or behind the eyes. Each kind gets its own advice, and repeated headaches can pause or slow the plan.
+- **Headache help.** Pick the kind: fuzzy, throbbing or strong after a big cut. Each kind gets its own advice, repeated headaches can pause or slow the plan, and every headache screen lists the warning signs that need a doctor.
 - **Break glass.** A measured small amount of caffeine, decaf first, for a day you really need it. It's logged without breaking the plan.
 - **Reaction check.** A 30-second tap test you can take before and after coffee, to see whether it really sharpens you.
 
 ### A plan that adapts
 
 - **Weekly check-in.** It reviews your logs and symptoms, then suggests holding, slowing down or keeping going.
-- **Lock-in.** After 3 days in a row under target, or 2 days on fewer mugs, the app offers to restart the line from your new lower level. You can go back later.
+- **Lock-in.** After 3 days in a row under target, or 3 days on fewer mugs, the app offers to restart the line from your new lower level. You can go back later.
 - **Catch-up.** Missed a few days? It asks what you drink now and restarts from there.
 - **Your measure.** Track fill as a percentage, milliliters, ounces or cups.
 
@@ -70,4 +70,4 @@ The check-in and lock-in thresholds are this app's own rules, built from these f
 
 ## Disclaimer
 
-Not medical advice. If you are pregnant, take medication for attention deficit hyperactivity disorder (ADHD) or your heart, or have an anxiety disorder, check your plan with a clinician.
+Not medical advice. If you are pregnant, take lithium, clozapine or another psychiatric medicine, take medication for attention deficit hyperactivity disorder (ADHD) or your heart, or have an anxiety disorder, check your plan with a clinician.

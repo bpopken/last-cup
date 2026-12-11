@@ -124,6 +124,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .chartbox{position:relative;touch-action:pan-x pan-y;overflow-x:auto;overflow-y:hidden}
 .chartbox svg{display:block;width:100%;height:auto}
+.ci-ch{margin:14px 0 2px}
+.cichart{margin-bottom:12px}
 .amt{background:none;border:0;border-bottom:1.5px dotted currentColor;border-radius:0;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;position:relative;display:inline;line-height:inherit}
 .amt::before{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
 .amtunit{font-family:var(--display);font-size:12px;color:var(--ink-2)}
@@ -716,12 +718,12 @@ const SRC={
   marlatt1999:{c:"Larimer, Palmer & Marlatt, relapse prevention, Alcohol Res Health, 1999",u:"https://pubmed.ncbi.nlm.nih.gov/10890810/"},
   fdacaf:{c:"US FDA, caffeine in 12 oz drinks",u:"https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much"},
   hccaf:{c:"Health Canada, caffeine in foods",u:"https://www.canada.ca/en/health-canada/services/food-nutrition/food-safety/food-additives/caffeine-foods.html"},
-  webmdchoc:{c:"WebMD, surprising caffeine sources",u:"https://www.webmd.com/diet/ss/slideshow-how-much-caffeine"},
+  usdachoc:{c:"USDA FoodData Central, dark chocolate 70 to 85% cacao (SR Legacy 170273)",u:"https://fdc.nal.usda.gov/food-details/170273/nutrients"},
   poole2017:{c:"Poole et al., BMJ, 2017 (umbrella review)",u:"https://pubmed.ncbi.nlm.nih.gov/29167102/"},
   diab2014:{c:"Ding et al., Diabetes Care, 2014 (meta-analysis)",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC3898757"},
   grosso2017:{c:"Coffee, caffeine and health outcomes, Annu Rev Nutr, 2017",u:"https://pubmed.ncbi.nlm.nih.gov/28826374/"},
   nonutrient:{c:"Tennessee Dept. of Mental Health caffeine module (Branum et al., 2014)",u:"https://TN.gov/content/dam/tn/mentalhealth/documents/FINAL_Caffeine_Use_Module.pdf"},
-  dga2020:{c:"Dietary Guidelines for Americans 2020 to 2025, coffee excerpts",u:"https://dailycoffeenews.com/2020/12/31/here-is-every-mention-of-coffee-in-the-new-dietary-guidelines-for-americans"},
+  dga2015:{c:"US Dept. of Health and Human Services and USDA, Dietary Guidelines for Americans 2015 to 2020, 8th ed. (archived)",u:"https://webarchive.library.unt.edu/web/20201218011354/https://health.gov/our-work/food-nutrition/2015-2020-dietary-guidelines"},
   dpp2002:{c:"Diabetes Prevention Program, N Engl J Med, 2002",u:"https://pubmed.ncbi.nlm.nih.gov/11832527/"},
   kaplan1997:{c:"Kaplan et al., J Clin Pharmacol, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9378841/"},
   topup2005:{c:"Heatherley, Hayward, Seers & Rogers, Psychopharmacology, 2005",u:"https://pubmed.ncbi.nlm.nih.gov/15696321/"},
@@ -747,7 +749,7 @@ const SRC={
   couturier1997:{c:"Couturier et al., Cephalalgia, 1997",u:"https://pubmed.ncbi.nlm.nih.gov/9170342/"},
   alstadhaug2020:{c:"Alstadhaug et al., Front Neurol, 2020",u:"https://pubmed.ncbi.nlm.nih.gov/33013662/"},
   juliano2004:{c:"Juliano & Griffiths, Psychopharmacology, 2004",u:"https://pure.johnshopkins.edu/en/publications/a-critical-review-of-caffeine-withdrawal-empirical-validation-of--5/"},
-  jhu2004:{c:"Johns Hopkins Medicine, 2004",u:"https://www.news-medical.net/news/2004/09/29/5173.aspx"},
+  jhu2004:{c:"Johns Hopkins Medicine news release on Juliano & Griffiths, 2004",u:"https://www.eurekalert.org/news-releases/653295"},
   drake2013:{c:"Drake et al., J Clin Sleep Med, 2013",u:"https://aasm.org/late-afternoon-and-early-evening-caffeine-can-disrupt-sleep-at-night/"},
   klevebrant2022:{c:"Klevebrant & Frick, Gen Hosp Psychiatry, 2022",u:"https://pubmed.ncbi.nlm.nih.gov/34871964/"},
   hoppe2025:{c:"Hoppe et al., J Psychopharmacol, 2025",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12287556"},
@@ -755,7 +757,7 @@ const SRC={
   lara2010:{c:"Lara, J Alzheimers Dis, 2010",u:"https://pubmed.ncbi.nlm.nih.gov/20164571/"},
   okla2004:{c:"Caffeine and psychiatric symptoms: a review, J Okla State Med Assoc, 2004",u:"https://pubmed.ncbi.nlm.nih.gov/15732884/"},
   evatt2016:{c:"Evatt, Juliano & Griffiths, J Consult Clin Psychol, 2016",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC4737992"},
-  evattNews:{c:"American University news release on Evatt et al., 2015",u:"https://www.news-medical.net/news/20151110/Brief-manualized-treatment-helps-people-with-problematic-caffeine-use-lower-caffeine-consumption.aspx"},
+  evattNews:{c:"American University news release on Evatt et al., 2015 (ScienceDaily)",u:"https://www.sciencedaily.com/releases/2015/11/151109141518.htm"},
   sweeney2019:{c:"Sweeney et al., Drug Alcohol Depend, 2019",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6563338"},
   mccusker2006:{c:"McCusker et al., J Anal Toxicol, 2006",u:"https://doi.org/10.1093/jat/30.8.611"},
   mccusker2003:{c:"McCusker et al., J Anal Toxicol, 2003",u:"https://typeset.io/pdf/caffeine-content-of-specialty-coffees-6fs0cam6uw.pdf"},
@@ -773,12 +775,19 @@ const SRC={
   genetics2023:{c:"Genetics of caffeine and brain-related outcomes, systematic review, 2023",u:"https://pubmed.ncbi.nlm.nih.gov/37029915/"},
   rogers2010gene:{c:"Rogers et al., ADORA2A genotype and caffeine-induced anxiety, Neuropsychopharmacology, 2010",u:"https://www.nature.com/articles/npp201071"},
   cyp1a2meds:{c:"Caffeine pharmacokinetics, CYP1A2 and ADORA2A, and psychotropic drug interactions, J Educ Health Sport (review)",u:"https://apcz.umk.pl/JEHS/article/download/72927/47147/249425"},
-  hpsens:{c:"HealthPartners, Caffeine sensitivity",u:"https://www.healthpartners.com/blog/caffeine-sensitivity/"},
   water2014:{c:"Cardiovascular responses to tap water: does temperature matter? Randomized crossover trial, 2014",u:"https://pubmed.ncbi.nlm.nih.gov/24684853/"},
   context2009:{c:"Caffeine's performance effects conditioned to the drinking context, two experiments (PubMed 19931288)",u:"https://pubmed.ncbi.nlm.nih.gov/19931288/"},
   brice2002:{c:"Brice & Smith, Effects of caffeine on mood and performance: a study of realistic consumption, Psychopharmacology, 2002",u:"https://pubmed.ncbi.nlm.nih.gov/12404081/"},
   cues:{c:"Caffeine administration, expectancy and coffee cue reactivity, balanced-placebo study (PMC8905124)",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC8905124"},
-  goyal2014:{c:"Goyal et al., JAMA Intern Med, 2014",u:"https://pubmed.ncbi.nlm.nih.gov/24395196/"}
+  goyal2014:{c:"Goyal et al., JAMA Intern Med, 2014",u:"https://pubmed.ncbi.nlm.nih.gov/24395196/"},
+  song2024:{c:"Song et al., Sudden reduction in caffeine intake increases serum lithium to a supratherapeutic level, Prim Care Companion CNS Disord, 2024 (case report)",u:"https://www.psychiatrist.com/pcc/sudden-reduction-in-caffeine-intake-increases-serum-lithium-concentration-to-supratherapeutic-level-a-case-report"},
+  carrillo1998:{c:"Carrillo et al., Effects of caffeine withdrawal from the diet on the metabolism of clozapine, J Clin Psychopharmacol, 1998",u:"https://doi.org/10.1097/00004714-199808000-00011"},
+  acog2010:{c:"American College of Obstetricians and Gynecologists, Committee Opinion 462, Moderate caffeine consumption during pregnancy, 2010",u:"https://pubmed.ncbi.nlm.nih.gov/20664420/"},
+  fdaapap:{c:"US FDA Consumer Update on acetaminophen, 2013 (archived)",u:"https://webarchive.library.unt.edu/web/20130225160659/http://www.fda.gov/ForConsumers/ConsumerUpdates/ucm336581.htm"},
+  fdaotc:{c:"US FDA, liver and stomach bleeding warnings for over-the-counter pain relievers, Federal Register, 2006 proposed rule",u:"https://regulations.justia.com/regulations/fedreg/2006/12/26/E6-21855.html"},
+  fdapreg:{c:"US FDA, Avoid NSAIDs from 20 weeks of pregnancy, Drug Safety Communication, 2020",u:"https://www.fda.gov/drugs/drug-safety-and-availability/fda-recommends-avoiding-use-nsaids-pregnancy-20-weeks-or-later-because-they-can-result-low-amniotic"},
+  snoop2022:{c:"Ray & Hutton, Imaging in headache disorders, Aust Prescr, 2022 (SNOOP4 red flags)",u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC9218397/"},
+  glaucoma:{c:"Patient.info, Acute angle-closure glaucoma",u:"https://patient.info/health/acute-angle-closure-glaucoma"}
 };
 
 /* ---------- Daily findings (one per logged day) ---------- */
@@ -795,7 +804,7 @@ const FACTS=[
  {t:"Expectation",s:["caffeq2012"],p:"In a study of over 1,000 people, beliefs about what caffeine does predicted signs of dependence, including withdrawal and finding it hard to stop. The belief most tied to regular use: that you need it to avoid feeling bad."},
  {t:"Expectation",s:["juliano2008exp"],p:"In Laura Juliano's lab, simply expecting caffeine eased some withdrawal symptoms in the short term. What you believe about coffee partly shapes how you feel without it."},
  {t:"Performance",s:["rogers2013"],p:"Faster, not smarter. In 369 adults, caffeine sped up finger tapping and reaction times, but in light users it raised anxiety and jitteriness enough to cancel out the drop in sleepiness. Frequent use did not leave anyone mentally sharper."},
- {t:"Withdrawal",s:["juliano2004"],p:"Withdrawal runs on a schedule. Symptoms usually start 12 to 24 hours after your last dose, peak at 20 to 51 hours, and last 2 to 9 days. Then they are gone."},
+ {t:"Withdrawal",s:["juliano2004"],p:"Withdrawal runs on a schedule. Symptoms usually start 12 to 24 hours after your last dose, peak at 20 to 51 hours, and last 2 to 9 days. For most people, they are gone by then."},
  {t:"Performance",s:["rogers2005"],p:"Even when people were short on sleep, caffeine did not improve their cognitive performance once withdrawal was out of the picture. Overnight withdrawal itself impaired performance and raised headache."},
  {t:"Withdrawal",s:["juliano2004","jhu2004"],p:"About half of people who stop caffeine abruptly get a headache, and 13% have symptoms bad enough to disrupt work or daily life. Griffiths' lab teaches gradual reduction because it can reduce or eliminate those symptoms."},
  {t:"Anxiety",s:["klevebrant2022"],p:"A meta-analysis of placebo-controlled studies found that about half of people with panic disorder had a panic attack after a high dose of caffeine, roughly five cups' worth. None did after placebo. Among healthy adults it was about 2%."},
@@ -822,7 +831,7 @@ const FACTS=[
  {t:"Tapering",s:["jhu2004"],p:"Griffiths' lab describes a systematic method: gradually reduce caffeine over time by substituting decaffeinated or non-caffeinated drinks. Once your mug hits zero, an herbal tea in the same mug keeps the ritual without the drug."},
  {t:"Benefits",s:["poole2017"],p:"Coffee's health links come mostly from observational studies. A review of 201 meta-analyses found lower risks for several diseases in coffee drinkers, but its authors said randomized trials are needed to know whether coffee causes them."},
  {t:"Benefits",s:["diab2014"],p:"Decaf shares many of coffee's links. Across 28 studies of over a million people, both regular and decaf coffee were tied to lower type 2 diabetes risk, which points to compounds in the bean, not the caffeine."},
- {t:"Benefits",s:["nonutrient","dga2020"],p:"Caffeine isn't a nutrient. Neither the Institute of Medicine nor the Dietary Guidelines for Americans set any need for it, and the guidelines don't encourage people who skip caffeine to start."},
+ {t:"Benefits",s:["nonutrient","dga2015"],p:"Caffeine isn't a nutrient. The Institute of Medicine set no need for it, and the 2015 to 2020 Dietary Guidelines for Americans did not encourage people who skip caffeine to start."},
  {t:"Benefits",s:["dpp2002"],p:"Movement beats the mug. In a randomized trial of 3,234 people at high risk, about 150 minutes a week of activity like brisk walking plus modest weight loss cut new type 2 diabetes by 58%. Coffee's links to diabetes come from observational studies."},
  {t:"Benefits",s:["grosso2017"],p:"To be fair, a few links may come from caffeine itself. A review of observational studies tied caffeine to lower risk of Parkinson's disease and type 2 diabetes, though also to higher risk of pregnancy loss."}
 ];
@@ -841,7 +850,7 @@ const ICONS={
 };
 const SYMPTOMS=[
  {k:"headache",n:"Headache",why:"The most common withdrawal symptom, hitting about half of people who quit abruptly. It usually peaks 1 to 2 days after a cut.",ws:["juliano2004"],r:[
-  {h:"Tylenol or ibuprofen",p:"Over-the-counter acetaminophen or ibuprofen is standard relief for a withdrawal headache. Follow the label. Skip Excedrin and similar combination pills: they contain caffeine."},
+  {h:"Tylenol or ibuprofen",p:"Over-the-counter acetaminophen or ibuprofen is standard relief for a withdrawal headache. Follow the label. Skip Excedrin and similar combination pills: they contain caffeine. Skip acetaminophen with liver disease or 3 or more drinks a day. Skip ibuprofen with stomach ulcers or bleeding, kidney disease, a blood thinner, or from 20 weeks of pregnancy. Use it on the worst days, not every day.",s:["fdaapap","fdaotc","fdapreg"]},
   {h:"Water and a dark room",p:"Hydrate and lie down somewhere dark for a while. Rest and fluids are the usual first steps for this kind of headache."},
   {h:"Hold your step",p:"If headaches are strong, repeat today's fill for two or three days before stepping down again. Slower is fine; what matters is not going back up."}
  ]},
@@ -881,11 +890,11 @@ const SYMPTOMS=[
   {h:"Stop for today",p:"No more caffeine today, including tea, soda and chocolate. It wears off as your body clears it; the half-life is about 5 hours in a typical adult.",s:"abernethy1985"},
   {h:"Drink a glass of cool water",p:"In a randomized trial, cold and room-temperature water slowed heart rate and raised markers of calming (vagal) activity. Body-temperature water didn't, so skip the hot drink for this one.",s:"water2014"},
   {h:"Slow down for 10 minutes",p:"Mindfulness and slow breathing programs showed moderate evidence of reduced anxiety across randomized trials. A slow walk works too.",s:"goyal2014"},
-  {h:"Know when to get help",p:"Chest pain, a very fast or irregular heartbeat, confusion, or feeling detached or unreal that doesn't pass: get medical help. If it keeps happening, tell your doctor how much caffeine you have."}
+  {h:"Know when to get help",p:"Chest pain, or a very fast or irregular heartbeat that doesn't settle: call 911 or your local emergency number. Confusion, or feeling detached or unreal that doesn't pass: get medical help today. If it keeps happening, tell your doctor how much caffeine you have."}
  ]},
  {k:"achy",n:"Achy, flu-ish",why:"Flu-like symptoms, nausea and muscle aches are a recognized withdrawal cluster for some people.",ws:["jhu2004"],r:[
   {h:"Rest and fluids",p:"Treat it like a mild cold for a day or two. It passes as your body adjusts."},
-  {h:"Over-the-counter pain relief",p:"Acetaminophen or ibuprofen, taken per the label, can ease aches. Avoid products with added caffeine."},
+  {h:"Over-the-counter pain relief",p:"Acetaminophen or ibuprofen, taken per the label, can ease aches. Avoid products with added caffeine. Skip acetaminophen with liver disease or 3 or more drinks a day. Skip ibuprofen with stomach ulcers or bleeding, kidney disease, a blood thinner, or from 20 weeks of pregnancy. Use it on the worst days, not every day.",s:["fdaapap","fdaotc","fdapreg"]},
   {h:"Slow the taper",p:"If symptoms are strong, hold your current fill for a few days. A slower taper is still a taper."}
  ]}
 ];
@@ -1090,7 +1099,7 @@ function renderSetup(){
     </div>
     ${state.setup?`<label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="restart" ${su.restart?"checked":""}> Restart the plan from today</label>`:""}
     <button class="primary" id="build">${state.setup?"Update my plan":"Build my plan"}</button>
-    <p class="note">Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>
+    <p class="note">Not medical advice. If you are pregnant, take lithium, clozapine or another psychiatric medicine, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>
   </div>${state.setup?tabbarHTML():""}`;
   if(state.setup){document.body.classList.add("has-tabs");wireTabs()}
   document.querySelectorAll("[data-oz]").forEach(b=>b.onclick=()=>{su.mugOz=+b.dataset.oz;renderSetup()});
@@ -1106,7 +1115,7 @@ function renderSetup(){
   $("#build").onclick=()=>{
     const start=(!state.setup||su.restart)?todayIso():state.setup.start;
     const keepGoal=state.setup&&state.setup.goal;
-    state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};if(keepGoal&&keepGoal.mg<baseMg(state.setup))state.setup.goal=keepGoal;
+    state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};if(keepGoal&&keepGoal.mg<baseMg(state.setup))state.setup.goal=keepGoal;snapOrig();
     if(su.restart)state.logs={};
     state.adj=[];state.checkins={};
     setupDraft=null;viewDate=todayIso();draft=null;save();render();window.scrollTo(0,0);
@@ -1250,7 +1259,6 @@ function render(){
   </div>
   <section aria-labelledby="chartH">
     <div class="sec-head"><h2 class="eyebrow" id="chartH">${amtU()==="mg"?"Caffeine":"Coffee"} per day</h2><button type="button" class="amt amtunit" data-amv="" aria-label="Showing ${AMT_NAME[amtU()]}. Tap to switch.">${amtU()==="mg"?"mg":amtU()+" of coffee"}</button></div>
-    <div class="legend"><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="#8a8a86" stroke-width="2"/></svg>Plan</span><span><svg width="22" height="10"><line x1="0" x2="22" y1="5" y2="5" stroke="#e8480c" stroke-width="2"/><circle cx="11" cy="5" r="4" fill="#e8480c" stroke="#fff" stroke-width="2"/></svg>Logged</span></div>
     <div class="chartbox" id="chartbox"><div class="tip" id="tip"></div></div>
     <details><summary>Show as table</summary><div id="tbl"></div></details>
     ${lockRowHTML(su,P)}
@@ -1334,6 +1342,7 @@ function render(){
     on("#dn_sens",()=>{nudgeSnooze("sens",3);openSensSheet()});
     on("#dn_why",()=>{nudgeSnooze("why",3);openWhySheet()});
     on("#dn_bk",()=>{nudgeSnooze("bk",7);bkSheet()});
+    on("#dnLast",()=>openLastHold(su,todayIdx));
   }else if(frView){
     on("#frYes",()=>{state.logs[t]={fill:0,mugs:0,sx:{}};save();msCheck(t);logEvent(su,P,todayIdx,planFor(su,todayIdx),0,true);render();window.scrollTo(0,0)});
     on("#frSome",()=>{freeLogOpen=true;draft=null;render();window.scrollTo(0,0)});
@@ -1384,63 +1393,90 @@ function openFeel(day){
 }
 
 /* ---------- Chart ---------- */
-function drawChart(su,P,todayIdx){
-  const box=$("#chartbox");const ml=32,mr=14,mt=26,mb=70,H=260;
-  const N=Math.max(P.total,lockBase()?withAdj(revertAdj(),()=>phases(su).total):0)+FREE_SHOW;
-  const cw=Math.max(300,box.clientWidth||366);const W=Math.max(cw,ml+mr+N*8.5);
+/* The plan as first built (onboarding or Edit plan). Saves from before this existed get the current setup with no adjustments. */
+function origSu(){
+  const s=state.setup;if(!s)return null;
+  if(!state.orig||!state.orig.setup||state.orig.setup.start!==s.start){state.orig={setup:JSON.parse(JSON.stringify(s)),date:todayIso(),backfill:true};save()}
+  return state.orig.setup;
+}
+function snapOrig(){state.orig={setup:JSON.parse(JSON.stringify(state.setup)),date:todayIso()}}
+function drawChart(su,P,todayIdx,o={}){
+  const C=!!o.compact,box=$(o.box||"#chartbox");if(!box)return;
+  const ml=32,mr=14,mt=26,mb=C?24:70,H=C?196:260;
+  const os=origSu(),oT=withAdj([],()=>phases(os).total);
+  const N=Math.max(P.total,oT)+FREE_SHOW;
+  const cw=Math.max(280,box.clientWidth||366);const W=C?cw:Math.max(cw,ml+mr+N*8.5);
   const pds=[...Array(N).keys()].map(d=>planFor(su,d)),fills=pds.map(p=>p.fill);
-  const plan=[...Array(N).keys()].map(d=>planFor(su,d).mg);
+  const plan=pds.map(p=>p.mg);
+  const orig=withAdj([],()=>[...Array(N).keys()].map(d=>planFor(os,d).mg));
+  const showO=orig.some((v,d)=>Math.abs(v-plan[d])>1);
   const logs=Object.entries(state.logs).map(([k,v])=>({d:diff(su.start,k),mg:mgOf(su,logFill(v),v.mugs)+bgMg(k),date:k})).filter(o=>o.d>=0&&o.d<N).sort((a,b)=>a.d-b.d);
-  const rawMax=Math.max(baseMg(su),...plan,...logs.map(l=>l.mg),10);
+  const rawMax=Math.max(baseMg(su),...plan,...(showO?orig:[]),...logs.map(l=>l.mg),10);
   const K=amtK(su),rawU=rawMax*K*1.05,mag=Math.pow(10,Math.floor(Math.log10(rawU)));
   const yMax=[1,2,3,4,5,6,8,10].map(m=>m*mag).find(v=>v>=rawU)/K;
   const x=d=>ml+d/(N-1)*(W-ml-mr), y=v=>mt+(1-v/yMax)*(H-mt-mb);
+  const halo='paint-order="stroke" stroke="#fff" stroke-width="4"';
   const ticks=[0,yMax/2,yMax];
   const grid=ticks.map(v=>`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#dcdcd8" stroke-width="1"/><text x="${ml-6}" y="${y(v)+3.5}" text-anchor="end" font-size="10" fill="#5a5a5a">${+(v*K).toFixed(1)}</text>`).join("");
-  const bounds=[...Array(Math.ceil(P.total/7)).keys()].map(w=>[w*7,Math.ceil(P.total/7)>7?String(w+1):"Wk "+(w+1)]).filter(([d])=>d===0||P.total-d>=4).concat([[P.total,isCut(su)?"Level":"Free"]]);
-  const phaseMarks=bounds.map(([d,n],i)=>i?`<line x1="${x(d)-.5}" x2="${x(d)-.5}" y1="${mt-12}" y2="${H-mb}" stroke="#111" stroke-width="1"/>`:"").join("")+bounds.map(([d,n],i)=>`<text paint-order="stroke" stroke="#fff" stroke-width="4" x="${i?Math.min(x(d)+4,W-34):x(d)}" y="${mt-4}" font-size="10" font-weight="700" letter-spacing=".06em" fill="#111">${n.toUpperCase()}</text>`).join("");
-  const planPath=plan.map((v,d)=>(d?"L":"M")+x(d).toFixed(1)+" "+y(v).toFixed(1)).join("");
-  let ghost="";{const B=lockBase();if(B){const gm=withAdj(revertAdj(),()=>[...Array(N).keys()].map(d=>planFor(su,d).mg));const g0=Math.max(0,B.day-1);
-    ghost=`<path d="${gm.slice(g0).map((v,i)=>(i?"L":"M")+x(i+g0).toFixed(1)+" "+y(v).toFixed(1)).join("")}" fill="none" stroke="#8a8a86" stroke-width="1.5" stroke-dasharray="4 4"/><text paint-order="stroke" stroke="#fff" stroke-width="4" x="${x(Math.min(N-1,P.total))+4}" y="${y(gm[Math.min(N-1,P.total)])-10}" font-size="10.5" fill="#5a5a5a">Before lock-in</text>`}}
+  const nW=Math.ceil(P.total/7),wk=C?nW>5:nW>7;
+  const bounds=[...Array(nW).keys()].map(w=>[w*7,wk?String(w+1):"Wk "+(w+1)]).filter(([d])=>d===0||P.total-d>=4).concat([[P.total,isCut(su)?"Level":"Free"]]);
+  const tx=d=>d?Math.min(x(d)+4,W-34):x(d),lw=n=>n.length*7+6,bl=C?bounds.filter(([d,n],i)=>{const nx=bounds[i+1];return !nx||tx(nx[0])-tx(d)>=lw(n)}):bounds;
+  const phaseMarks=bounds.map(([d,n],i)=>i?`<line x1="${x(d)-.5}" x2="${x(d)-.5}" y1="${mt-12}" y2="${H-mb}" stroke="#111" stroke-width="1"/>`:"").join("")+bl.map(([d,n],i)=>`<text ${halo} x="${tx(d)}" y="${mt-4}" font-size="10" font-weight="700" letter-spacing=".06em" fill="#111">${n.toUpperCase()}</text>`).join("");
+  const band=o.week!=null?`<rect x="${x(o.week*7)}" y="${mt-12}" width="${Math.max(0,x(Math.min(N-1,o.week*7+7))-x(o.week*7))}" height="${H-mb-mt+12}" fill="#f0f0ec"/>`:"";
+  const path=a=>a.map((v,d)=>(d?"L":"M")+x(d).toFixed(1)+" "+y(v).toFixed(1)).join("");
   const logPath=logs.map((l,i)=>(i?"L":"M")+x(l.d).toFixed(1)+" "+y(l.mg).toFixed(1)).join("");
-  const dots=logs.map(l=>`<circle cx="${x(l.d)}" cy="${y(l.mg)}" r="4" fill="#e8480c" stroke="#fff" stroke-width="2"/>`).join("");
+  const dots=logs.map(l=>`<circle cx="${x(l.d)}" cy="${y(l.mg)}" r="${C?3:4}" fill="#e8480c" stroke="#fff" stroke-width="${C?1.5:2}"/>`).join("");
   const last=logs[logs.length-1];
   const tIdx=Math.min(N-1,Math.max(0,todayIdx));
-  /* Fill row: a few horizontal labels (start, each week, each change in mugs, today), never two closer than a label's width */
-  const fillRow=(()=>{const want=[tIdx,0];for(let d=1;d<P.total;d++)if(pds[d].mugs!==pds[d-1].mugs)want.push(d);for(let d=7;d<P.total;d+=7)want.push(d);
+  /* Direct labels. With two plan lines, label both where they sit furthest apart, each on its outer side, and away from "You" */
+  let labels="";
+  const youX=last?x(last.d):-999;
+  if(showO){
+    let best=-1,bd=-1;const lim=Math.max(P.total,oT);
+    for(let d=1;d<lim;d++){const px=x(d);if(px<ml+44||px>Math.min(W,cw)-mr-44)continue;const g=Math.abs(orig[d]-plan[d])-(Math.abs(px-youX)<48?1e4:0);if(g>best){best=g;bd=d}}
+    if(bd<0)bd=Math.round(lim/2);
+    /* in the gap between the lines when it is wide enough, else on each line's outer side; kept inside the plot */
+    const up=orig[bd]>=plan[bd],ox=x(bd),yo=y(orig[bd]),yp=y(plan[bd]),inGap=Math.abs(yo-yp)>=34;
+    const pos=(yl,above)=>Math.min(H-mb-4,Math.max(mt+11,yl+(above?-7:15)));
+    const oA=inGap?!up:up,pA=inGap?up:!up;
+    labels=`<text ${halo} x="${ox}" y="${pos(yo,oA)}" text-anchor="middle" font-size="11" fill="#5a5a5a">Original plan</text><text ${halo} x="${ox}" y="${pos(yp,pA)}" text-anchor="middle" font-size="11" font-weight="700" fill="#111">Latest plan</text>`;
+  }else{const d=Math.round(P.T*0.6);labels=`<text ${halo} x="${x(d)+6}" y="${y(plan[d])-8}" font-size="11" fill="#5a5a5a">Plan</text>`}
+  const fillRow=C?"":(()=>{const want=[tIdx,0];for(let d=1;d<P.total;d++)if(pds[d].mugs!==pds[d-1].mugs)want.push(d);for(let d=7;d<P.total;d+=7)want.push(d);
     const put=[],gap=curUnit()==="pct"?28:40,out=[];for(const d of want){if(d>=P.total&&d!==tIdx)continue;if(put.some(q=>Math.abs(x(q)-x(d))<gap)||x(d)+gap/2>W)continue;put.push(d)}
     for(const d of put){const f=fills[d],now=d===tIdx;out.push(`<text x="${d===0?x(d)-2:x(d)}" y="${H-mb+38}" font-size="10" text-anchor="${d===0?"start":"middle"}" ${now?'font-weight="800" fill="#e8480c"':'fill="#5a5a5a"'} class="num">${f?amtShort(f):"0"}</text>`)}
     return out.join("")+`<text x="0" y="${H-mb+38}" font-size="10" font-weight="700" fill="#111">${curUnit()==="pct"?"FILL":"POUR"}</text><text x="0" y="${H-mb+21}" font-size="10" font-weight="700" fill="#111">MUGS</text><line x1="${ml}" x2="${W-mr}" y1="${H-mb+46}" y2="${H-mb+46}" stroke="#dcdcd8"/>`})();
-  let cupRow="";{let s0=0;for(let d=1;d<=P.total;d++){if(d===P.total||pds[d].mugs!==pds[s0].mugs){const c=pds[s0].mugs,x0=x(s0)-1,x1=x(d-1)+5;cupRow+=`<path d="M${x0} ${H-mb+6} v4 H${x1} v-4" fill="none" stroke="#111" stroke-width="1"/><text x="${(x0+x1)/2}" y="${H-mb+21}" text-anchor="middle" font-size="10" font-weight="700" fill="#111">${c} ${c===1?"mug":"mugs"}</text>`;s0=d}}}
-  const xl=(d)=>`<text x="${x(d)}" y="${H-mb+62}" font-size="10" fill="#5a5a5a" text-anchor="${d===0?"start":d>=N-1?"end":"middle"}">${fmt(addDays(su.start,d),{month:"short",day:"numeric"})}</text>`;
+  let cupRow="";if(!C){let s0=0;for(let d=1;d<=P.total;d++){if(d===P.total||pds[d].mugs!==pds[s0].mugs){const c=pds[s0].mugs,x0=x(s0)-1,x1=x(d-1)+5;cupRow+=`<path d="M${x0} ${H-mb+6} v4 H${x1} v-4" fill="none" stroke="#111" stroke-width="1"/><text x="${(x0+x1)/2}" y="${H-mb+21}" text-anchor="middle" font-size="10" font-weight="700" fill="#111">${c} ${c===1?"mug":"mugs"}</text>`;s0=d}}}
+  const xl=(d)=>`<text x="${x(d)}" y="${H-mb+(C?16:62)}" font-size="10" fill="#5a5a5a" text-anchor="${d===0?"start":d>=N-1?"end":"middle"}">${fmt(addDays(su.start,d),{month:"short",day:"numeric"})}</text>`;
+  const tip=box.querySelector(".tip");
   box.querySelector("svg")?.remove();
-  box.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${W} ${H}" style="width:${W>cw?W+"px":"100%"}" font-family="Archivo, sans-serif" role="img" aria-label="Line chart of daily caffeine, plan versus logged">
-    ${grid}${phaseMarks}
+  box.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 ${W} ${H}" style="width:${W>cw?W+"px":"100%"}" font-family="Archivo, sans-serif" role="img" aria-label="Line chart of daily caffeine: ${showO?"original plan, latest plan":"plan"} and what you logged">
+    ${band}${grid}${phaseMarks}
     <line x1="${x(tIdx)}" x2="${x(tIdx)}" y1="${mt}" y2="${H-mb}" stroke="#111" stroke-width="1" stroke-dasharray="2 3"/>
-    ${ghost}<path d="${planPath}" fill="none" stroke="#8a8a86" stroke-width="2" stroke-linejoin="round"/>
-    <text paint-order="stroke" stroke="#fff" stroke-width="4" x="${x(Math.round(P.T*0.6))+6}" y="${y(plan[Math.round(P.T*0.6)])+(lockBase()?18:-8)}" font-size="11" fill="#5a5a5a">Plan</text>
-    ${logs.length>1?`<path d="${logPath}" fill="none" stroke="#e8480c" stroke-width="2" stroke-linejoin="round"/>`:""}
+    ${showO?`<path class="origln" d="${path(orig)}" fill="none" stroke="#a3a39e" stroke-width="1.5" stroke-dasharray="4 4" stroke-linejoin="round"/>`:""}
+    <path class="planln" d="${path(plan)}" fill="none" stroke="${showO?"#5a5a5a":"#8a8a86"}" stroke-width="2" stroke-linejoin="round"/>
+    ${labels}
+    ${logs.length>1?`<path class="youln" d="${logPath}" fill="none" stroke="#e8480c" stroke-width="2" stroke-linejoin="round"/>`:""}
     ${dots}
-    ${last?`<text x="${Math.min(x(last.d)+8,W-mr+26)}" y="${y(last.mg)+4}" font-size="11" font-weight="700" fill="#111" ${x(last.d)+30>W?'text-anchor="end"':""}>You</text>`:""}
+    ${last?`<text ${halo} x="${Math.min(x(last.d)+8,W-mr+26)}" y="${y(last.mg)+4}" font-size="11" font-weight="700" fill="#111" ${x(last.d)+30>W?'text-anchor="end"':""}>You</text>`:""}
     ${fillRow}${cupRow}${xl(0)}${xl(P.total)}
-    <line id="xh" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="#111" stroke-width="1" opacity="0"/>
-    <rect id="hit" x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent"/>
+    <line class="xh" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="#111" stroke-width="1" opacity="0"/>
+    <rect class="hit" x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent"/>
   </svg>`);
-  const svg=box.querySelector("svg"),tip=$("#tip"),xh=svg.querySelector("#xh");
+  const svg=box.querySelector("svg"),xh=svg.querySelector(".xh");
   const move=e=>{
     const r=svg.getBoundingClientRect();const sx=(e.clientX-r.left)*(W/r.width);
     const d=Math.round((sx-ml)/(W-ml-mr)*(N-1));if(d<0||d>=N)return;
     const dt=addDays(su.start,d);const l=state.logs[dt];
     xh.setAttribute("x1",x(d));xh.setAttribute("x2",x(d));xh.setAttribute("opacity",1);
-    tip.innerHTML=`<b>Day ${d+1} · ${fmt(dt)}</b>${pds[d].fill?cupLbl(pds[d].mugs,pds[d].fill):"No coffee"} · Plan ${amtFmt(plan[d])}${l?` · Logged ${amtFmt(mgOf(su,logFill(l),l.mugs))}`:""}`;
+    tip.innerHTML=`<b>Day ${d+1} · ${fmt(dt)}</b>${pds[d].fill?cupLbl(pds[d].mugs,pds[d].fill):"No coffee"} · ${showO?"Latest plan":"Plan"} ${amtFmt(plan[d])}${showO&&Math.abs(orig[d]-plan[d])>1?` · Original ${amtFmt(orig[d])}`:""}${l?` · Logged ${amtFmt(mgOf(su,logFill(l),l.mugs))}`:""}`;
     const px=x(d)/W*r.width,bw=box.clientWidth||r.width,tw=Math.min(tip.offsetWidth,bw);tip.style.left=Math.min(bw-tw/2,Math.max(tw/2,px))+"px";tip.style.top=Math.max(2,mt/H*r.height-tip.offsetHeight-4)+"px";tip.style.opacity=1;
   };
   const leave=()=>{tip.style.opacity=0;xh.setAttribute("opacity",0)};
   svg.addEventListener("pointermove",move);svg.addEventListener("pointerdown",move);svg.addEventListener("pointerleave",leave);
+  if(C)return;
   // table
-  $("#tbl").innerHTML=logs.length?`<table><thead><tr><th>Date</th><th>Plan</th><th>Logged</th></tr></thead><tbody>${logs.map(l=>`<tr><td>${fmt(l.date,{month:"short",day:"numeric"})}</td><td>${mgTxt(plan[l.d])}</td><td>${mgTxt(l.mg)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No days logged yet.</p>`;
+  $("#tbl").innerHTML=logs.length?`<table><thead><tr><th>Date</th>${showO?"<th>Original</th><th>Latest</th>":"<th>Plan</th>"}<th>Logged</th></tr></thead><tbody>${logs.map(l=>`<tr><td>${fmt(l.date,{month:"short",day:"numeric"})}</td>${showO?`<td>${mgTxt(orig[l.d])}</td>`:""}<td>${mgTxt(plan[l.d])}</td><td>${mgTxt(l.mg)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No days logged yet.</p>`;
 }
-
 
 
 
@@ -1612,7 +1648,7 @@ const SENS_Q=[
  {k:"jit",q:"Do you feel jittery, anxious or a racing heart after just one cup?",h:"Linked to the ADORA2A gene in caffeine studies.",o:[["often","Often"],["some","Sometimes"],["rarely","Rarely"]]},
  {k:"sleep",q:"Does coffee after noon make your sleep worse?",h:"Slow clearance (the CYP1A2 gene) keeps caffeine in you longer.",o:[["often","Yes"],["some","Sometimes"],["rarely","No"]]},
  {k:"anx",q:"Have you had panic attacks or an anxiety disorder?",h:"High doses trigger panic attacks in about half of people with panic disorder.",o:[["yes","Yes"],["no","No"],["skip","Rather not say"]]},
- {k:"meds",q:"Do any of these apply: birth control pills, pregnancy, or a medicine your doctor said interacts with caffeine?",h:"These can slow how fast you clear caffeine.",o:[["yes","Yes"],["no","No"],["unsure","Not sure"]]}
+ {k:"meds",q:"Do any of these apply: birth control pills, pregnancy, lithium, clozapine, or another medicine your doctor said interacts with caffeine?",h:"Some slow how fast you clear caffeine. Others shift when you cut back.",o:[["yes","Yes"],["no","No"],["unsure","Not sure"]]}
 ];
 function sensScore(a){
   if(!a)return null;
@@ -1625,7 +1661,7 @@ function sensCutoff(){const v=state.sens&&state.sens.level;return v==="high"?"10
 function sensResultMini(r){
   if(!r)return `<p class="note">Answer both to see your result.</p>`;
   const lbl={high:"Likely caffeine-sensitive",some:"Some signs of sensitivity",typical:"Typical sensitivity"}[r.level];
-  return `<div class="sensmini">${r.level!=="typical"?'<span class="tri" aria-hidden="true">▲</span> ':""}<b>${lbl}.</b> ${r.level==="typical"?"Finish coffee by noon.":`Finish coffee by ${r.level==="high"?"10 am":"noon"}, and your tips will lead with sleep and anxiety research.`} Details are in the menu any time.</div>`;
+  return `<div class="sensmini">${r.level!=="typical"?'<span class="tri" aria-hidden="true">▲</span> ':""}<b>${lbl}.</b> ${r.level==="typical"?"Finish coffee by noon.":`Finish coffee by ${r.level==="high"?"10 am":"noon"}, and your tips will lead with sleep and anxiety research.`}${r.slow?" Medicine or pregnancy: check this plan with your doctor first.":""} Details are in the menu any time.</div>`;
 }
 function sensResultHTML(r){
   if(!r)return `<p class="note">Answer all four to see your result.</p>`;
@@ -1634,7 +1670,9 @@ function sensResultHTML(r){
   tips.push(`Finish coffee by <b>${r.level==="high"?"10 am":"noon"}</b>. Caffeine's half-life is about 5 hours, and 400 mg six hours before bed cut sleep by over an hour in one study (${srcLinks(["abernethy1985","drake2013"])}).`);
   if(r.level!=="typical")tips.push(`Your daily findings will lead with anxiety, sleep and sensitivity research (${srcLinks(["genetics2023"])}).`);
   if(r.anx)tips.push(`Going gradual matters even more for you: high doses triggered panic attacks in about half of people with panic disorder (${srcLinks(["klevebrant2022"])}). Tell your clinician you're tapering.`);
-  if(r.slow)tips.push(`Birth control pills, pregnancy and some medicines slow caffeine clearance, in one case several times over. Ask your doctor or pharmacist (${srcLinks(["abernethy1985","cyp1a2meds","hpsens"])}).`);
+  if(r.slow)tips.push(`Birth control pills, pregnancy and some medicines slow caffeine clearance, in one case several times over (${srcLinks(["abernethy1985","cyp1a2meds"])}).`,
+    `On lithium or clozapine? Tell your prescriber before you start. Cutting caffeine raised lithium above the safe range in one case, and lowered clozapine levels in a small study (${srcLinks(["song2024","carrillo1998"])}).`,
+    `Pregnant? Obstetricians advise under 200 mg of caffeine a day. Check this plan with your OB (${srcLinks(["acog2010"])}).`);
   tips.push("Your taper speed stays the same. Withdrawal depends on how much you cut, so gradual is right for everyone.");
   return `<div class="sensres" role="status"><div class="lvl"><i>${r.level==="typical"?"●":"▲"}</i>${lbl}</div><ul>${tips.map(x=>`<li>${x}</li>`).join("")}</ul></div>
   <p class="note">This is the app's own screener built from study findings, not a validated test or a diagnosis.</p>`;
@@ -1649,6 +1687,7 @@ function sensCardHTML(){
   const more=[
     `Feeling worse doesn't break the habit on its own: people with an anxiety-prone gene variant drank more coffee, not less. ${L(["rogers2010gene"])}`,
     `Even 150 mg made people more likely to avoid uncomfortable situations at a cost to themselves. ${L(["hoppe2025"])}`];
+  if(S.slow)main.push(`<b>Medicines and pregnancy.</b> On lithium or clozapine, tell your prescriber before you cut back: levels can shift. Pregnant? Obstetricians advise under 200 mg a day, so check this plan with your OB. ${L(["song2024","carrillo1998","acog2010"])}`);
   if(S.slow)more.unshift(`Birth control pills, pregnancy and some medicines slow how fast you clear caffeine, so it stays in you longer. Ask your doctor or pharmacist. ${L(["abernethy1985","cyp1a2meds"])}`);
   return `<div class="sensc"><div class="sensflag"><i aria-hidden="true">▲</i>Sensitive · ${S.level==="high"?"likely":"some signs"}</div>
     <b class="h">Why cutting back matters more for you</b>
@@ -2111,7 +2150,7 @@ function openHard(i){
   $("#hardGlass").onclick=()=>openBreakGlass(i);
   $("#closeSheet").focus();
 }
-const BG_OPTS=[{n:"Decaf coffee, 8 oz",mg:7,t:"up to 7 mg",s:"mccusker2006"},{n:"Green tea, 12 oz",mg:37,t:"about 37 mg",s:"fdacaf"},{n:"Cola, 1 can",mg:41,t:"36 to 46 mg",s:"hccaf"},{n:"Dark chocolate, 1 oz",mg:23,t:"about 23 mg",s:"webmdchoc"},{n:"Black tea, 12 oz",mg:71,t:"about 71 mg",s:"fdacaf"}];
+const BG_OPTS=[{n:"Decaf coffee, 8 oz",mg:7,t:"up to 7 mg",s:"mccusker2006"},{n:"Green tea, 12 oz",mg:37,t:"about 37 mg",s:"fdacaf"},{n:"Cola, 1 can",mg:41,t:"36 to 46 mg",s:"hccaf"},{n:"Dark chocolate, 1 oz",mg:23,t:"about 23 mg",s:"usdachoc"},{n:"Black tea, 12 oz",mg:71,t:"about 71 mg",s:"fdacaf"}];
 function bgLast(){const k=Object.keys(state.bg||{}).sort();return k.length?k[k.length-1]:null}
 function pastCutoff(){const c=sensCutoff()==="10 am"?10:12;return new Date().getHours()>=c}
 function openBreakGlass(from){
@@ -2122,9 +2161,9 @@ function openBreakGlass(from){
     sheetOpen(`<div class="bgband"><button class="backlink" id="bgBack" style="color:#111">‹ ${from&&from.back?from.n:HARD[from]?HARD[from].n:"Hard day"}</button>
       <div class="eyebrow">Break glass${ago!=null?` · last used ${ago===0?"today":ago===1?"yesterday":ago+" days ago"}`:""}</div>
       <h2 id="sheetTitle">One small dose. Not regular coffee.</h2>
-      <p>Small works: 12.5 to 100 mg improved performance about equally. Decaf eased withdrawal even when people knew it was decaf. <span class="cite">(${srcLinks(["smit2000","mills2023"])})</span></p></div>
+      <p>Small works: 12.5 to 100 mg improved performance about equally. Within 45 minutes, decaf eased withdrawal even when people knew it was decaf. <span class="cite">(${srcLinks(["smit2000","mills2023"])})</span></p></div>
       <div role="radiogroup" aria-label="Pick one">${BG_OPTS.map((o,j)=>`<button class="bgopt" role="radio" aria-checked="${j===sel}" data-bg="${j}"><span>${o.n}</span><span>${o.t}</span></button>`).join("")}</div>
-      <div class="cite">${srcLinks(["mccusker2006","fdacaf","hccaf","webmdchoc"])}</div>
+      <div class="cite">${srcLinks(["mccusker2006","fdacaf","hccaf","usdachoc"])}</div>
       <div class="eyebrow muted" style="margin-top:12px">The rules</div>
       <ul class="bgrules"><li>✓ One serving</li><li>✓ Before your ${sensCutoff()} cutoff</li><li>✓ Never two days in a row</li><li>✓ Logged, so it counts toward today</li></ul>
       <p class="note">Why the rules: even 100 mg a day caused withdrawal when it stopped. Occasional doses don't build that. <span class="cite">(${srcLinks(["evans1999"])})</span></p>
@@ -2153,7 +2192,7 @@ function headIc(k,s){
   const e=c=>`<path d="M12.5 24h5M22.5 24h5" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`;
   const z=k==="fuzzy"?`<circle cx="7" cy="19" r="5" fill="currentColor" fill-opacity=".22"/><circle cx="33" cy="19" r="5" fill="currentColor" fill-opacity=".22"/>${e("currentColor")}`
    :k==="throb"?`<path d="M8.5 13.5Q20 1 31.5 13.5" fill="none" stroke="currentColor" stroke-width="5" stroke-opacity=".8"/><path d="M20 1.5V-2M9 5L7 3M31 5l2-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>${e("currentColor")}`
-   :`<circle cx="15" cy="24" r="4.6" fill="currentColor"/><circle cx="25" cy="24" r="4.6" fill="currentColor"/>${e("var(--paper)")}`;
+   :`<path d="M6.2 14.5H33.8" stroke="currentColor" stroke-width="7"/><path d="M6.2 9.5H33.8" stroke="currentColor" stroke-width="2" stroke-opacity=".5"/>${e("currentColor")}`;
   return `<svg viewBox="0 -3 40 47" width="${s}" height="${s}" aria-hidden="true"><ellipse cx="20" cy="23" rx="14" ry="18" fill="none" stroke="currentColor" stroke-width="1.6"/>${z}</svg>`;
 }
 const HEAD_KINDS=[
@@ -2162,12 +2201,13 @@ const HEAD_KINDS=[
   {h:"Water first",p:"A big glass now, and keep a bottle nearby. Fluids are the usual first step for a mild headache."},
   {h:"Walk outside",p:"Ten minutes of easy movement in daylight helps the low energy that often comes with it.",s:"puetz2008"},
   {h:"Give it a day",p:"Withdrawal tends to peak 20 to 51 hours after a cut, then fade.",s:"juliano2004"}]},
- {k:"throb",n:"Throbbing pain",short:"Throbbing",sub:"Both sides, often pulsing. Worst 1 to 2 days after a cut.",
-  intro:"The classic withdrawal headache: both sides of the head, often pulsing. In a lab study, half of 20 volunteers got a moderate to severe one after a day without caffeine.",ws:["ichd3","couturier1997"],r:[
-  {h:"Tylenol or ibuprofen",p:"Standard relief for a withdrawal headache. Follow the label. Skip Excedrin and similar combination pills: they contain caffeine."},
+ {k:"throb",n:"Throbbing pain",short:"Throbbing",sub:"Pulsing or pounding. Worst 1 to 2 days after a cut.",
+  intro:"The classic withdrawal headache. Headache experts define it by timing, not by where it hurts: it starts within a day of missing caffeine, and clears within an hour of 100 mg of caffeine or within 7 days without it. In a lab study, half of 20 volunteers got a moderate to severe one after a day without caffeine.",ws:["ichd3","couturier1997"],r:[
+  {h:"Tylenol or ibuprofen",p:"Standard relief for a withdrawal headache. Follow the label. Skip Excedrin and similar combination pills: they contain caffeine. Skip acetaminophen with liver disease or 3 or more drinks a day. Skip ibuprofen with stomach ulcers or bleeding, kidney disease, a blood thinner, or from 20 weeks of pregnancy. Use it on the worst days, not every day.",s:["fdaapap","fdaotc","fdapreg"]},
   {h:"Water and a dark room",p:"Hydrate and lie down somewhere dark for a while."}]},
- {k:"eyes",n:"Behind the eyes",short:"Behind eyes",sub:"A deep ache after a big cut.",
+ {k:"eyes",n:"Strong, after a big cut",short:"Strong",sub:"A deep, heavy ache after a big step down.",
   intro:"Studies don't sort withdrawal headaches by where they hurt. They do show that big, sudden cuts bring the worst withdrawal, and smaller steps ease it.",ws:["jhu2004"],r:[
+  {h:"First: is it your eye?",p:"If the eye itself hurts or looks red, or your vision blurs or shows halos around lights, get urgent care today. That can be acute glaucoma, not withdrawal.",s:"glaucoma"},
   {h:"Fastest relief: a small dose",p:"Withdrawal headaches cleared within an hour of caffeine in a lab study. Break glass gives you a measured small amount, not a full mug.",s:"couturier1997",act:"bg"},
   {h:"Make your steps smaller",p:"Halves the size of your next steps so the drop is gentler.",act:"slow"},
   {h:"If you get migraines",p:"In a small trial, stopping caffeine suddenly set off severe migraine attacks in 7 of 9 people with migraine. Go slowly, and tell your doctor you're cutting back.",s:"alstadhaug2020"}]}
@@ -2188,6 +2228,19 @@ function slowerPreview(N){
 }
 function applySlower(N,pv){applyAdj({start:rawFill(N.su,N.ti),hold:0,rate:pv.nr},N.ti);_pc={k:null};save()}
 function headDays(n){const t=todayIso();let c=0;for(let i=0;i<n;i++){const L=state.logs[addDays(t,-i)];if(L&&L.sx&&L.sx.head>=1)c++}return c}
+const HEAD_FLAGS=()=>`<div class="hkfoot"><b>Doesn't fit the pattern?</b><p>A withdrawal headache builds slowly and eases with a little caffeine. Get emergency care for a sudden, severe headache, the worst of your life, or one with fever, a stiff neck, confusion, weakness, vision changes, or after a head injury. A new kind of headache after age 50 needs a doctor too.</p><div class="cite">${srcLinks(["snoop2022"])}</div></div>`;
+/* Last step before zero: optional 3-day hold (the final step takes away all that's left) */
+function openLastHold(su,ti){
+  const p0=planFor(su,ti);
+  sheetOpen(`<div class="eyebrow muted">Last step</div><h2 id="sheetTitle">Tomorrow is zero</h2>
+   <p class="why">Today was ${cupLbl(p0.mugs,p0.fill)}, about ${mgTxt(p0.mg)}. Tomorrow takes away all of it. Withdrawal from a step usually peaks 20 to 51 hours later and passes within 2 to 9 days. <span class="cite">${srcLinks(["juliano2004"])}</span></p>
+   <p class="why" style="color:var(--ink)">If today's level still feels shaky, hold it 3 more days, then go to zero. Slower is fine. What matters is not going back up.</p>
+   <button class="primary" id="lhYes">Hold 3 more days</button>
+   <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="lhNo">I'm ready for zero</button></p>`);
+  $("#lhYes").onclick=()=>{applyAdj({start:rawFill(su,ti),hold:3,rate:rateAt(su,ti)},ti+1);_pc={k:null};state.lastHoldAsked=todayIso();save();closeSheet();draft=null;render();toast("Holding this level 3 more days")};
+  $("#lhNo").onclick=()=>{state.lastHoldAsked=todayIso();save();closeSheet();draft=null;render()};
+  $("#closeSheet").focus();
+}
 function openHeadache(kind,fromHelp){
   const back=fromHelp?`<button class="backlink" id="hkHelp">‹ All symptoms</button>`:"";
   if(!kind){
@@ -2203,7 +2256,7 @@ function openHeadache(kind,fromHelp){
       <g font-family="var(--display)" fill="var(--ink-2)" font-size="12"><text x="18" y="66">12 to 24 h</text><text x="110" y="66" text-anchor="middle">20 to 51 h</text><text x="300" y="66" text-anchor="end">2 to 9 days</text></g>
      </svg>
      <div class="cite">${srcLinks(["juliano2004"])}</div>
-     <div class="hkfoot"><b>Doesn't fit the pattern?</b><p>A withdrawal headache builds slowly and eases with a little caffeine. If one hits suddenly and hard, or comes with fever, vision changes or weakness, see a doctor.</p></div>`);
+     ${HEAD_FLAGS()}`);
     if($("#hkHelp"))$("#hkHelp").onclick=openHelp;
     document.querySelectorAll("#sheet [data-hk]").forEach(b=>b.onclick=()=>openHeadache(b.dataset.hk,fromHelp));
     $("#sheet").scrollTop=0;return;
@@ -2222,7 +2275,8 @@ function openHeadache(kind,fromHelp){
    <p class="why">${x.intro} <span class="cite">${srcLinks(x.ws)}</span></p>
    ${x.r.map((r,j)=>`<div class="remedy"><h3><span class="num">${j+1}</span>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.s?`<div class="cite">${srcLinks([].concat(r.s))}</div>`:""}${r.act?actBtn(r.act):""}</div>`).join("")}
    ${extra}
-   ${kind==="fuzzy"?`<p style="margin-top:14px"><button class="linkbtn u" id="hkWorse">Starting to pound? See throbbing pain ›</button></p>`:""}`);
+   ${kind==="fuzzy"?`<p style="margin-top:14px"><button class="linkbtn u" id="hkWorse">Starting to pound? See throbbing pain ›</button></p>`:""}
+   ${HEAD_FLAGS()}`);
   $("#hkBack").onclick=()=>openHeadache(null,fromHelp);
   if($("#hkWorse"))$("#hkWorse").onclick=()=>openHeadache("throb",fromHelp);
   if($("#hkHold"))$("#hkHold").onclick=()=>{applyAdj({start:rawFill(N.su,N.ti),hold:2,rate:N.rate},N.ti);_pc={k:null};save();closeSheet();draft=null;render();toast("Holding your level 2 more days")};
@@ -2280,8 +2334,10 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
     :ti>=2&&!(state.why&&state.why[0])&&nudgeOk("why")?G("why",qm,"What keeps you reaching for it?<br>Pick one for better&nbsp;tips&nbsp;›")
     :Object.keys(state.logs||{}).length>=7&&(!state.lastBackup||diff(state.lastBackup,t)>=14)&&nudgeOk("bk")?G("bk",disk,"A week of logs.<br>Back them up in 10&nbsp;seconds&nbsp;›")
     :null;
+  const lastStep=!isCut(su)&&!state.lastHoldAsked&&ti+1===P.total&&p0.fill>0;
   const head=L.sx&&L.sx.head>=1,eve=new Date().getHours()>=17&&state.notePrompt!==false&&!(state.notes&&state.notes[t]);
   const nudge=slip?newN:kg?`<div class="donenudge">You reached your level.<br>Keep going to zero?<div class="row"><button class="linkbtn u" id="kgYes">Keep going</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`
+    :lastStep?`<button class="donenudge box" id="dnLast">${lkIc}<span style="text-align:left">Zero tomorrow. Not ready?<br>Hold this level 3&nbsp;days&nbsp;›</span></button>`
     :LC&&LC.drop?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">Down to ${({1:"one mug",2:"two mugs",3:"three mugs"})[LC.drop]||mugN(LC.drop)}?<br>Make that your&nbsp;plan&nbsp;›</span></button>`
     :head?`<button class="donenudge box" id="dnHead">${headIc(L.hk||"throb",26)}Headache today? What&nbsp;helps&nbsp;›</button>`
     :newN?newN
@@ -2625,9 +2681,10 @@ function lockApply(raw,ti){const su=state.setup;applyAdj({start:raw,hold:0,rate:
 function lockCheck(){
   const su=state.setup;if(!su)return null;const t=todayIso(),ti=diff(su.start,t),P=phases(su);
   if(ti<1||ti>=P.total-1)return null;
-  /* fewer mugs than planned on 2 days in a row is a clear signal: offer after 2 days, not 3 */
+  /* fewer mugs than planned 3 days running: offer to make it the plan. Wait 3 days, not 2,
+     so the 20 to 51 hour withdrawal peak after the drop has passed (Juliano & Griffiths 2004) */
   const fewer=d=>{const L=state.logs[d];return !!(L&&L.mugs>0&&L.mugs<planFor(su,diff(su.start,d)).mugs)};
-  const n=fewer(t)&&fewer(addDays(t,-1))?2:3;if(ti<n-1)return null;
+  const n=3,mugDrop=fewer(t)&&fewer(addDays(t,-1))&&fewer(addDays(t,-2));if(ti<n-1)return null;
   const days=[...Array(n).keys()].map(i=>addDays(t,-i));
   if(state.lockAskAfter&&days[n-1]<=state.lockAskAfter)return null;
   let v=0,mg=0;
@@ -2637,7 +2694,7 @@ function lockCheck(){
   const raw=v/su.mugs;if(raw>=rawFill(su,ti+1)-1e-6)return null;
   const pv=withAdj(cloneAdj(),()=>{lockApply(raw,ti);return{total:phases(su).total,p1:planFor(su,ti+1),adj:state.adj}});
   const p0=planFor(su,ti+1),tgt=planFor(su,ti);
-  return{raw,ti,mg,tgt,p0,P,n,drop:n===2?state.logs[t].mugs:0,...pv};
+  return{raw,ti,mg,tgt,p0,P,n,drop:mugDrop?state.logs[t].mugs:0,...pv};
 }
 function lockBase(){return state.lockStack&&state.lockStack.length?state.lockStack[0]:null}
 function lockMini(su,ti,origAdj,newAdj){
@@ -2751,19 +2808,27 @@ function openCravings(){
 const SRC_GROUPS=[
  ["Withdrawal and tapering","Why gradual beats cold turkey, and how long symptoms last.",{ichd3:"Guidance",couturier1997:"Lab study",alstadhaug2020:"Trial",evans1999:"Trial",juliano2004:"Review",sigmon2009:"Trial",evatt2016:"Trial",mills2023:"Trial",evattNews:"News release",sweeney2019:"Survey",juliano2012:"Observational",cwsq2012:"Questionnaire study",webmd:"Guidance",jhu2004:"Guidance"}],
  ["Performance, focus and sleep","Whether coffee really sharpens you, and what it costs at night.",{grant2017:"Validation study",rogers2010:"Trial",james2005:"Review",rogers2013:"Trial",rogers2005:"Trial",roehrs2008:"Review",sleepdiary:"Observational",haskell2005:"Trial",kaplan1997:"Trial",topup2005:"Trial",light2006:"Trial",smit2000:"Trial",brice2002:"Trial",drake2013:"Trial",abernethy1985:"Trial"}],
- ["Anxiety and sensitivity","Who reacts more, and what too much looks like.",{klevebrant2022:"Review",hoppe2025:"Trial",liu2024:"Review",okla2004:"Review",dsm5:"Guidance",greden1974:"Case report",stein1989:"Case report",genetics2023:"Review",rogers2010gene:"Trial",cyp1a2meds:"Review",hpsens:"Guidance"}],
+ ["Anxiety and sensitivity","Who reacts more, and what too much looks like.",{klevebrant2022:"Review",hoppe2025:"Trial",liu2024:"Review",okla2004:"Review",dsm5:"Guidance",greden1974:"Case report",stein1989:"Case report",genetics2023:"Review",rogers2010gene:"Trial",cyp1a2meds:"Review"}],
  ["Why we drink it","Beliefs, motives and the cues that keep the habit going.",{caffeq2012:"Questionnaire study",mccq2018:"Questionnaire study",rodda2020:"Survey",juliano2008exp:"Trial",context2009:"Trial",cues:"Trial"}],
  ["Cravings and hard days","Logging, if-then plans, urge surfing, naps, light and movement.",{michie2009:"Review",ema2015:"Trial",smartquit:"Observational",emaguilt:"Qualitative",gollwitzer2006:"Review",iidiet:"Review",bowen2009:"Trial",fotuhi2013:"Observational",marlatt1999:"Review",reyner1997:"Trial",hayashi2003:"Trial",nap2003:"Trial",brooks2006:"Trial",light2021:"Trial",puetz2008:"Trial",goyal2014:"Review",water2014:"Trial"}],
- ["Health in context","Coffee's benefits, what drives them, and other ways to get them.",{poole2017:"Review",diab2014:"Review",grosso2017:"Review",nonutrient:"Guidance",dga2020:"Guidance",dpp2002:"Trial",lara2010:"Review"}],
- ["How much caffeine","Measured amounts in coffee, decaf, tea, cola and chocolate.",{fdacaf:"Guidance",hccaf:"Guidance",webmdchoc:"Guidance",mccusker2006:"Lab measurement",mccusker2003:"Lab measurement"}]
+ ["Health in context","Coffee's benefits, what drives them, and other ways to get them.",{poole2017:"Review",diab2014:"Review",grosso2017:"Review",nonutrient:"Guidance",dga2015:"Guidance",dpp2002:"Trial",lara2010:"Review"}],
+ ["Safety: medicines, pregnancy, warning signs","When to check with a doctor, and when a headache isn't withdrawal.",{song2024:"Case report",carrillo1998:"Trial",acog2010:"Guidance",fdaapap:"Guidance",fdaotc:"Guidance",fdapreg:"Guidance",snoop2022:"Review",glaucoma:"Guidance"}],
+ ["How much caffeine","Measured amounts in coffee, decaf, tea, cola and chocolate.",{fdacaf:"Guidance",hccaf:"Guidance",usdachoc:"Data",mccusker2006:"Lab measurement",mccusker2003:"Lab measurement"}]
 ];
 const SRC_KEY={
  rodda2020:"In an online survey about cutting back on caffeine, sleep problems and worries about dependence were the harms people cited most.",
  fotuhi2013:"Smokers' excuses for smoking faded after they quit and came back when they relapsed. Coffee drinkers haven't been studied this way.",
  juliano2012:"Of people seeking help for caffeine dependence, 88% had already made serious attempts to cut back, 2.7 on average.",
- hpsens:"Birth control pills, pregnancy and some medicines slow how fast your body clears caffeine.",
  grant2017:"Checked against a standard 10 minute lab test, a 3 minute smartphone reaction test tracked lost and restored alertness during sleep deprivation.",
  ichd3:"Defines a caffeine-withdrawal headache: it starts within 24 hours of the last caffeine, eases within an hour of 100 mg, and is gone within 7 days.",
+ song2024:"A man on lithium cut his caffeine sharply, and his lithium level rose above the safe range.",
+ carrillo1998:"In 7 patients on clozapine, 5 days without caffeine lowered clozapine levels by 47%. Levels returned when caffeine resumed.",
+ acog2010:"Under 200 mg of caffeine a day does not appear to be a major factor in miscarriage or preterm birth.",
+ fdaapap:"People who have 3 or more alcoholic drinks a day should check with a health professional before taking acetaminophen.",
+ fdaotc:"Pain reliever labels warn of liver damage from acetaminophen and stomach bleeding from NSAIDs such as ibuprofen.",
+ fdapreg:"Avoid NSAIDs such as ibuprofen from 20 weeks of pregnancy: they can harm the baby's kidneys and lower amniotic fluid.",
+ snoop2022:"Red flags that a headache has another cause: sudden onset, fever, neurological signs, a new headache after 50, or a change in pattern.",
+ glaucoma:"A red, painful eye with blurred vision or halos can be acute glaucoma, an emergency that needs same-day care.",
  couturier1997:"After 24 hours without caffeine, 10 of 20 healthy volunteers had a moderate to severe headache, and all recovered within an hour of caffeine.",
  alstadhaug2020:"In people with migraine, stopping caffeine suddenly set off severe migraine attacks in 7 of 9.",
  rogers2010:"In 379 people, regular drinkers on caffeine were no more alert than non-users who had none.",
@@ -2771,13 +2836,13 @@ const SRC_KEY={
  ema2015:"Smokers trying to quit who checked in more often reported lower craving. It's not yet clear whether that raised quit rates.",
  smartquit:"Using a coping strategy during a craving went with a lower risk of a lapse.",
  emaguilt:"A smoking diary raised awareness for some people but brought guilt for others.",
- mills2023:"After a day without caffeine, decaf eased withdrawal symptoms more than water did, even for people told it was decaf.",
+ mills2023:"After a day without caffeine, decaf eased withdrawal symptoms within 45 minutes more than water did, even for people told it was decaf.",
  smit2000:"Doses from 12.5 to 100 mg improved performance about equally.",
  evans1999:"Even 100 mg a day produced withdrawal when caffeine stopped.",
  marlatt1999:"How people explain a slip to themselves shapes whether it turns into a full relapse.",
  fdacaf:"A 12 oz green tea has about 37 mg of caffeine; black tea about 71 mg.",
  hccaf:"A can of cola has about 36 to 46 mg of caffeine.",
- webmdchoc:"Dark chocolate has about 23 mg of caffeine per ounce.",
+ usdachoc:"Dark chocolate with 70 to 85% cacao has about 80 mg of caffeine per 100 g, about 23 mg per ounce.",
  mccq2018:"People drink caffeine for six main reasons: alertness, habit, mood, social, taste and symptom management.",
  cwsq2012:"A validated questionnaire for measuring caffeine withdrawal symptoms.",
  webmd:"Consumer health guidance: cut by no more than about 25% a week to limit withdrawal headaches. No trial has tested that exact number.",
@@ -3094,7 +3159,7 @@ function renderOnboardingBody(){
       <div class="pre" style="margin:12px 0 10px"><div class="eyebrow muted">Day 1</div><b>${(ob.unit||"pct")==="pct"?`Fill your mug to ${d0.fill}%`:`Pour ${amtTxt(d0.fill,ob.unit,su.mugOz)} into your mug`}${d0.mugs>1?`, ${d0.mugs} times`:""}.</b></div>
       <div class="eyebrow muted" style="margin-top:4px">Start</div>
       <div class="seg2" role="group" aria-label="Start date"><button id="obToday" aria-pressed="${!ob.startTomorrow}">Today</button><button id="obTom" aria-pressed="${ob.startTomorrow}">Tomorrow</button></div>`;
-    foot=`<button class="primary" id="obNext">${ob.preview?"Finish preview":"Start my plan"}</button><p class="note">Not medical advice. If you are pregnant, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>`;
+    foot=`<button class="primary" id="obNext">${ob.preview?"Finish preview":"Start my plan"}</button><p class="note">Not medical advice. If you are pregnant, take lithium, clozapine or another psychiatric medicine, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>`;
   }
   $("#app").innerHTML=`<div class="ob">${obPv()}${top(skip)}<div class="ob-body">${body}</div><div class="ob-foot">${foot}</div></div>`;
   noOrphans($("#app"));
@@ -3118,7 +3183,7 @@ function renderOnboardingBody(){
     if(st<OB_STEPS-1){go(st+1);return}
     if(ob.preview){endObPreview();return}
     const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
-    state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};if(ob.goal&&ob.goal.type==="cut")state.setup.goal={...ob.goal};state.adj=[];state.checkins={};state.onboarded=true;
+    state.setup={mugOz:su.mugOz,fill:su.fill,mugs:su.mugs,mg8:su.mg8,start};if(ob.goal&&ob.goal.type==="cut")state.setup.goal={...ob.goal};snapOrig();state.adj=[];state.checkins={};state.onboarded=true;
     {const r=sensScore(ob.sens);if(r)state.sens={a:{...ob.sens},...r}}
     if(ob.why&&ob.why.length)state.why=[...ob.why];
     if(ob.qw&&ob.qw.k)state.quitWhy={k:ob.qw.k,own:(ob.qw.own||"").trim().slice(0,80)};
@@ -3295,6 +3360,8 @@ function openCheckin(w){
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>
    <div class="eyebrow muted">Weekly check-in</div><h2 id="sheetTitle">Week ${w+1}</h2>
    <div class="ci-grid"><div><small>Days logged</small><b class="num">${A.n}/7</b></div><div><small>Avg caffeine vs plan</small><b class="num">${A.n?`${mgAmt(A.avgLog)} / ${amtFmt(A.avgPlan)}`:"No logs"}</b></div></div>
+   <div class="eyebrow muted ci-ch">Your taper so far · week ${w+1} shaded</div>
+   <div class="chartbox cichart" id="ciChart" data-w="${w}"><div class="tip" id="ciTip"></div></div>
    <div class="eyebrow muted">Symptoms, 0 to 3 · bar = average, orange tick = worst day</div>
    <div class="sxbars">${bars}</div>
    ${(()=>{const F=focusData();return `<p class="note" style="margin:0 0 4px"><b style="color:var(--ink)">Focus test:</b> ${F.verdict} <button class="linkbtn u" id="ciFocus">See it</button></p>`})()}
@@ -3302,6 +3369,7 @@ function openCheckin(w){
    <div class="btnrow">${A.options.map((o,i)=>`<button class="${i===0?"primary":"secondary"}" data-opt="${i}">${esc(o.label)}${preview[i]!==""&&preview[i]!==undefined?` <span style="font-weight:400;opacity:.75">· coffee free ${fmt(addDays(su.start,preview[i]),{month:"short",day:"numeric"})}</span>`:""}</button>`).join("")}</div>
    <p class="note">Currently ${endLabel(su).toLowerCase()} on ${fmt(addDays(su.start,P0.total),{month:"long",day:"numeric"})}. Symptom items follow four clusters of the validated Caffeine Withdrawal Symptom Questionnaire ${srcLinks(["cwsq2012"])}. The adjustment rules are this app's, built from the cited findings; no trial has tested these exact thresholds.</p>`;
   $("#sheet").scrollTop=0;$("#sheet").classList.add("open");$("#sheetBg").classList.add("open");
+  drawChart(su,P0,diff(su.start,todayIso()),{box:"#ciChart",compact:true,week:w});
   $("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
   $("#ciFocus").onclick=()=>openFocusTest(w);
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
@@ -3429,7 +3497,7 @@ function openSheet(i,fromHelp){
 function closeSheet(){$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");if(lastFocus)lastFocus.focus()}
 $("#sheetBg").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeFridge()}});
-let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.setup&&!setupDraft&&$("#chartbox")){const P=phases(state.setup);drawChart(state.setup,P,diff(state.setup.start,todayIso()))}},150)});
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.setup&&!setupDraft){const P=phases(state.setup),ti=diff(state.setup.start,todayIso());if($("#chartbox"))drawChart(state.setup,P,ti);if($("#ciChart"))drawChart(state.setup,P,ti,{box:"#ciChart",compact:true,week:+$("#ciChart").dataset.w})}},150)});
 
 render();
 showLaunch();
