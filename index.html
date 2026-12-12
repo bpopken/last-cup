@@ -2208,7 +2208,7 @@ function openTaperAdj(confirm){
   const N=planNow(),pv=N&&slowerPreview(N);if(!pv){closeSheet();return}
   const su=N.su,ti=N.ti,st=rawFill(su,ti),n=headPattern();
   const mk=f=>withAdj(cloneAdj(),()=>{f();return state.adj});
-  const O={small:{label:"Smaller steps from tomorrow",sub:"Each step down is half the size.",toast:"Smaller steps from today",adj:mk(()=>applyAdj({start:st,hold:0,rate:pv.nr},ti+1))},
+  const O={small:{label:"Smaller steps from tomorrow",sub:"Each step down is half the size.",toast:"Smaller steps from tomorrow",adj:mk(()=>applyAdj({start:st,hold:0,rate:pv.nr},ti+1))},
     hold:{label:"Hold 3 days, then smaller steps",sub:"Stay at today's level while this round eases.",toast:"Holding 3 days, then smaller steps",adj:mk(()=>applyAdj({start:st,hold:3,rate:pv.nr},ti+1))}};
   if(!O[taPick])taPick="small";
   const T=k=>withAdj(O[k].adj,()=>phases(su).total),dt=d=>fmt(addDays(su.start,d),{month:"short",day:"numeric"});
@@ -2324,7 +2324,7 @@ function headacheStatHTML(){
   const kinds=kc.some(z=>z[1])?`<div class="eyebrow muted" style="margin-top:10px">By kind</div>${kc.map(([x,c])=>`<div class="crbar"><span style="display:flex">${headIc(x.k,18)}</span><span>${x.short}</span><span class="trk"><i style="width:${c/km*100}%"></i></span><b>${c}</b></div>`).join("")}`:"";
   const N=planNow(),pv=N?slowerPreview(N):null,wk=rows.slice(7),hard=wk.filter(r=>r.h>=2).length,eyes=wk.some(r=>r.k==="eyes");
   const HN=headNudge();
-  const ask=HN?`<div class="foryou"><div class="eyebrow muted">Suggestion</div><b>Headaches are following your cuts. Adjust your taper?</b><p>${HN.n} moderate or worse headache days came within 2 days of a cut. Smaller steps move your finish ${HN.pv.label.slice(1)}.</p><div class="row"><button class="linkbtn u" id="hkYes">Adjust taper</button><button class="linkbtn u" id="hkNo">Not now</button></div></div>`:"";
+  const ask=HN?`<div class="foryou"><div class="eyebrow muted">Suggestion</div><b>Headaches are following your cuts. Adjust&nbsp;your&nbsp;taper?</b><p>${HN.n} moderate or worse headache days came within 2 days of a cut. Smaller steps move your finish ${HN.pv.label.slice(1)}.</p><div class="row"><button class="linkbtn u" id="hkYes">Adjust taper</button><button class="linkbtn u" id="hkNo">Not now</button></div></div>`:"";
   return `<section class="hkstat" aria-labelledby="hkH"><div class="sec-head"><h2 class="eyebrow" id="hkH">Headaches</h2><button class="linkbtn u" id="hkHelpBtn" style="font-size:12px">What helps ›</button></div><p class="lede">${lede}</p>${svg}${kinds}${ask}</section>`;
 }
 
