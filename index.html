@@ -201,6 +201,7 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .factline .eyebrow{flex:none;color:var(--accent-ink,var(--ink-2))}.factline b{font-size:14px;font-weight:800;line-height:1.25;min-width:0}
 .factcard{display:grid;gap:3px;margin-top:18px;width:100%;max-width:320px;padding:10px 0 2px;border:0;border-top:1.5px solid var(--ink);background:none;color:var(--ink);font-family:inherit;text-align:left}
 .factcard b{font-family:var(--body);font-size:18px;font-weight:600;line-height:1.3}.factcard .more{font-size:13px;font-weight:800;color:var(--ink-2)}
+@media (max-height:720px){.factcard{margin-top:10px;padding-top:8px;gap:2px}.factcard b{font-size:16px}.factcard .more{display:none}.factcard b::after{content:" ›"}}
 .tmline{margin-top:22px;border:0;border-top:1px solid var(--rule);background:none;padding:12px 0 0;width:260px;font-size:14px;color:var(--ink-2);font-family:inherit}
 .tmline b{color:var(--ink)}
 .donenudge{margin-top:20px;font-size:15px;font-weight:800;max-width:320px}
@@ -973,7 +974,7 @@ function factHead(f){const k=Object.keys(FACT_H).find(k=>f.p.startsWith(k));retu
 /* Headlines never end on a lone word: bind the last two words */
 const factHeadH=f=>esc(factHead(f)).replace(/ (\S+)$/,"&nbsp;$1");
 /* Today must never scroll: if the fact line is what tips it over (small phones, wide pour controls), drop the line. The done card still shows it. */
-function fitFactLine(){const fl=$(".factline");if(fl&&document.documentElement.scrollHeight>innerHeight)fl.style.display="none"}
+function fitFactLine(){for(const sel of [".factline",".factcard"]){const fl=$(sel);if(fl&&document.documentElement.scrollHeight>innerHeight)fl.style.display="none"}}
 function factLineHTML(){const f=todayFact();return `<button class="factline" id="factLine"><span class="eyebrow">Today's fact</span><b>${factHeadH(f)}&nbsp;›</b></button>`}
 function factCardHTML(){const f=todayFact();return `<button class="factcard" id="factLine"><span class="eyebrow">Today's fact · ${esc(f.t)}</span><b>${factHeadH(f)}</b><span class="more">Read it&nbsp;›</span></button>`}
 function openTodayFact(){const f=todayFact();markFactSeen();
