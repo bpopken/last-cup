@@ -66,6 +66,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - **Amounts:** `mgTxt(v)` and `amtBtn([a,b])` draw a tappable amount (`.amt`, dotted underline); `amtFmt(v)` is the plain text version for tooltips and sentences; `mgAmt` and `amtK` do the conversion. A delegated click handler cycles `state.amt`, updates every `.amt` in place, redraws, and shows a toast. The pour measure on Today (`unit`, ↻ button) stays separate. Break-glass drinks and cut-back goals stay in mg. Don't confuse `mgAmt` with the older `amtNum`, which formats pour amounts.
 - **Catch-up:** `needCatchup` is true when 3 or more plan days in a row have no log, break glass or catch-up answer (`lastActive`). Today then shows `catchupHTML` ("How much do you drink now?") instead of Log. `catchupRestart` adds an `adj` entry with `cu:true` and `top` (so a restart can sit above the original fill), at a rate of at most 25% of the new level a week, and closes the missed weekly check-ins. A check-in with 0 logs shows "No logs" and offers the same screen (`catchupForce`).
 - **Mug drop:** when today and the 2 days before were all logged with fewer mugs than planned, `lockCheck` sets `drop`. It waits for day 3, not 2, so the 20 to 51 hour withdrawal peak after the drop has passed before the plan locks it in (clinical review, Dec 8, 2026). The done screen then shows "Down to one mug? Make that your plan" ahead of the headache nudge, and the lock-in sheet is worded for mugs. Menu › Your plan › What you drink now opens the catch-up screen any time (`catchupForce="menu"`): it restarts from tomorrow if today is logged and leaves check-ins alone.
+- **Headaches following cuts (Dec 12, 2026):** `headPattern()` counts days in the last 2 weeks rated moderate or worse (or kind `eyes`) that fall on or within 2 days after a logged caffeine drop of more than 2 mg, counting only days after `headSlowed`. At 3 (`HEAD_PATTERN_N`), and when `slowerPreview` allows, `headNudge()` puts "Headaches are following your cuts. Adjust your taper?" on the done screen (after the mug-drop nudge, before "Headache today?") and in the Progress headache section. Both open `openTaperAdj`: smaller steps from tomorrow, or hold 3 days then smaller steps, with `lockMini` (flip labels) and finish dates. If the new finish is past the first plan's finish (`origSu`), a confirm screen shows both dates. Applying sets `headSlowed`; Keep my plan snoozes 7 days (`headAskUntil`). The threshold is the app's own rule and says so on screen. Test: `test_head_taper.py`.
 - **Last step before zero:** for quit plans, on the day before zero the done screen offers "Zero tomorrow. Not ready? Hold this level 3 days" (`openLastHold`). The hold is `applyAdj({start,hold:3,rate},ti+1)`. Either answer sets `lastHoldAsked`, so it asks once.
 - `mgOf`, `cupLbl`, `logFill`, `isCut`, `endLabel` and `planNow()` (today's state, whether you're holding, current rate) are helpers.
 
@@ -89,6 +90,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `catchup` | Last catch-up answer `{date, mg, restart}` or `{date, kept}`. Counts as activity, so Today doesn't ask again |
 | `lockStack`, `lockAskAfter` | Lock-in history (the `adj` snapshot before each lock) and when to ask again |
 | `headAskUntil`, `zeroAskUntil` | Snooze dates for nudges |
+| `headSlowed` | Date the plan was last slowed from the headache screen; earlier headache days stop counting toward the nudge |
 | `lastHoldAsked` | Date the last-step hold was offered and answered |
 | `askTriggers` | Whether to ask questions after surfing |
 | `surfIntro`, `onboarded`, `factIdx`, `unit` | Flags, the rotating finding, how you measure your pour (%, ml, oz or cups) |
@@ -131,10 +133,11 @@ Every screen fits without scrolling, with Next pinned.
   - **At most one nudge**, in this order:
     1. "Keep going to zero?" (cut-back users at their level), or for quit plans on the day before zero, "Zero tomorrow. Not ready? Hold this level 3 days"
     2. "Down to one mug? Make that your plan" (3 days at fewer mugs)
-    3. "Headache today? What helps"
-    4. "3 days under target. Lock in the lower level"
-    5. after 5 pm, "How did today go? Add a note"
-    6. "Got 30 seconds? Check your reaction time"
+    3. "Headaches are following your cuts. Adjust your taper?" (3 moderate or worse headache days within 2 days of a cut, last 2 weeks)
+    4. "Headache today? What helps"
+    5. "3 days under target. Lock in the lower level"
+    6. after 5 pm, "How did today go? Add a note"
+    7. "Got 30 seconds? Check your reaction time"
 
 **Progress**
 - **The main chart** (`drawChart`): three series with direct labels, no legend: "Original plan" (dashed gray), "Latest plan" (solid) and "You" (orange logs). With no changes to the plan, one line labelled "Plan". The tooltip and table add the original where it differs. The break-glass and keep-going cards sit below the chart. (The older "Before lock-in" ghost line was replaced by the original plan line, Dec 8, 2026.)
