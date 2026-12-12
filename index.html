@@ -210,6 +210,11 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .notelist .h{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800}.notelist .h span:last-child{color:var(--ink-2);font-weight:700;text-align:right}
 .notelist p{margin:4px 0 0;font-family:var(--body);font-size:15px;line-height:1.4}
 .lkstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);margin-top:10px}
+.tachoices{display:grid;gap:8px;margin-top:12px}
+.tachoice{display:block;text-align:left;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--rule);border-radius:2px;background:none;color:var(--ink);font-family:var(--display)}
+.tachoice b{display:block;font-size:15px;font-weight:800}.tachoice span{display:block;font-family:var(--body);font-size:13px;color:var(--ink-2);margin-top:1px}.tachoice small{display:block;font-size:12px;font-weight:700;margin-top:4px}
+.tachoice[aria-checked="true"]{border:2px solid var(--ink);padding:9px 11px}.tachoice[aria-checked="true"] b::before{content:"● ";}
+@media (max-height:720px){.tamini{display:none}}
 .lkstats>div{padding:10px 0}.lkstats b{display:block;font-size:20px;font-weight:900;line-height:1.15;margin-top:2px}.lkstats small{display:block;font-size:12px;color:var(--ink-2)}
 .lockrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1.5px solid var(--ink);margin-top:14px;padding-top:12px}
 .lockrow b{display:block;font-size:16px;font-weight:800}.lockrow small{display:block;font-size:13px;color:var(--ink-2)}
@@ -1291,7 +1296,7 @@ function render(){
   on("#hkHelpBtn",()=>openHeadache(null,false));
   on("#lkBack",()=>openRevert());
   on("#hkNo",()=>{state.headAskUntil=addDays(todayIso(),7);save();render()});
-  on("#hkYes",()=>{const N=planNow(),pv=N&&slowerPreview(N);if(pv){applySlower(N,pv);toast("Smaller steps from today")}render()});
+  on("#hkYes",()=>openTaperAdj());
   on("#fridgeBtn",openFridge);
   wireForYou();
   on("#kgYes",()=>{switchToQuit();draft=null;render()});
@@ -1304,6 +1309,7 @@ function render(){
     on("#feelBtn",()=>openFeel(t));
     on("#tmBtn",()=>sheetOpen(`<div class="eyebrow muted">What to expect</div><h2 id="sheetTitle">Tomorrow</h2>${tomorrowHTML(su,P,todayIdx,L0)}`));
     on("#dnHead",()=>openHeadache(null,false));
+    on("#dnTaper",()=>openTaperAdj());
     on("#dnRT",()=>openRT());
     on("#dnNote",()=>openNote(t));
     on("#dnLock",()=>openLock());
@@ -2180,6 +2186,59 @@ function slowerPreview(N){
   const d=t2-N.P.total;return {nr,d,label:d>=14?`+${Math.round(d/7)} weeks`:`+${d} day${d===1?"":"s"}`};
 }
 function applySlower(N,pv){applyAdj({start:rawFill(N.su,N.ti),hold:0,rate:pv.nr},N.ti);_pc={k:null};save()}
+/* Headaches following cuts: days in the last 2 weeks rated moderate or worse (or "strong, after a big cut")
+   that fall on or within 2 days after a logged drop in caffeine (withdrawal peaks 20 to 51 hours after a cut).
+   Only days after the plan was last slowed for headaches count (headSlowed). 3 such days = the pattern holds. */
+const HEAD_PATTERN_N=3;
+function headPattern(){
+  const su=state.setup;if(!su)return 0;const t=todayIso(),from=state.headSlowed||"";
+  const days=[...Array(16)].map((_,i)=>addDays(t,i-15));
+  const mg=days.map(d=>{const L=state.logs[d];return L?mgOf(su,logFill(L),L.mugs)+bgMg(d):null});
+  const drop=j=>j>0&&mg[j]!=null&&mg[j-1]!=null&&mg[j]<mg[j-1]-2;
+  return days.filter((d,i)=>{if(i<2||d<=from)return false;const L=state.logs[d],h=L&&L.sx&&L.sx.head;
+    return (h>=2||(h>=1&&L.hk==="eyes"))&&[i,i-1,i-2].some(drop)}).length;
+}
+function headNudge(){
+  const t=todayIso();if(state.headAskUntil&&state.headAskUntil>t)return null;
+  const n=headPattern();if(n<HEAD_PATTERN_N)return null;
+  const N=planNow(),pv=N&&slowerPreview(N);return pv?{n,N,pv}:null;
+}
+let taPick="small";
+function openTaperAdj(confirm){
+  const N=planNow(),pv=N&&slowerPreview(N);if(!pv){closeSheet();return}
+  const su=N.su,ti=N.ti,st=rawFill(su,ti),n=headPattern();
+  const mk=f=>withAdj(cloneAdj(),()=>{f();return state.adj});
+  const O={small:{label:"Smaller steps from tomorrow",sub:"Each step down is half the size.",toast:"Smaller steps from today",adj:mk(()=>applyAdj({start:st,hold:0,rate:pv.nr},ti+1))},
+    hold:{label:"Hold 3 days, then smaller steps",sub:"Stay at today's level while this round eases.",toast:"Holding 3 days, then smaller steps",adj:mk(()=>applyAdj({start:st,hold:3,rate:pv.nr},ti+1))}};
+  if(!O[taPick])taPick="small";
+  const T=k=>withAdj(O[k].adj,()=>phases(su).total),dt=d=>fmt(addDays(su.start,d),{month:"short",day:"numeric"});
+  const later=(d,b=N.P.total)=>{const x=d-b;return x>=14?`${Math.round(x/7)}&nbsp;weeks later`:`${x}&nbsp;day${x===1?"":"s"} later`};
+  const os=origSu(),oT=withAdj([],()=>phases(os).total),oEnd=addDays(os.start,oT);
+  const o=O[taPick],nT=T(taPick),nEnd=addDays(su.start,nT),past=nEnd>oEnd,el=endLabel(su).toLowerCase();
+  const apply=()=>{state.adj=o.adj;_pc={k:null};state.headSlowed=todayIso();save();closeSheet();draft=null;render();toast(o.toast)};
+  if(confirm){
+    const already=addDays(su.start,N.P.total)>oEnd,od=fmt(oEnd,{month:"short",day:"numeric"});
+    sheetOpen(`<button class="backlink" id="taBack">‹ Back</button><div class="eyebrow muted">Before you slow down</div><h2 id="sheetTitle">This goes past your first finish&nbsp;date</h2>
+     <p class="why" style="color:var(--ink)">${already?`Your plan already runs past ${od}, the date you first set. This moves ${el} to ${dt(nT)}, ${later(nT)} than now.`:`When you started, your plan had you ${el} by ${od}. This moves it to ${dt(nT)}, ${later(nT,diff(su.start,oEnd))}.`}</p>
+     <div class="lkstats"><div><span class="eyebrow muted">First plan</span><b>${od}</b><small>when you started</small></div><div><span class="eyebrow muted">New finish</span><b>${dt(nT)}</b><small>${later(nT,diff(su.start,oEnd)).replace("&nbsp;"," ")} than first planned</small></div></div>
+     <p class="note">That's okay. Slower is still progress, and a weekly check-in can speed you back up once it gets easier.</p>
+     <button class="primary" id="taGo" style="margin-top:14px">Yes, slow down · ${el} ${dt(nT)}</button>
+     <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="taNo">Keep my plan</button></p>`);
+    $("#taBack").onclick=()=>openTaperAdj();$("#taGo").onclick=apply;
+    $("#taNo").onclick=()=>{state.headAskUntil=addDays(todayIso(),7);save();closeSheet();render()};
+    return;
+  }
+  sheetOpen(`<div class="eyebrow muted">Adjust your taper</div><h2 id="sheetTitle">${n>=HEAD_PATTERN_N?"Headaches are following your&nbsp;cuts":"Make your steps&nbsp;gentler?"}</h2>
+   <p class="why" style="color:var(--ink)">${n>=HEAD_PATTERN_N?`${n} moderate or worse headache days in 2 weeks, each within 2 days of a cut. `:""}Going gradually lowers withdrawal <span class="cite">${srcLinks(["jhu2004"])}</span>.</p>
+   <div class="tachoices" role="radiogroup" aria-label="How to adjust">${Object.entries(O).map(([k,x])=>`<button class="tachoice" role="radio" aria-checked="${k===taPick}" data-ta="${k}"><b>${x.label}</b><span>${x.sub}</span><small>${endLabel(su)} ${dt(T(k))} · ${later(T(k))}</small></button>`).join("")}</div>
+   <div class="tamini">${lockMini(su,ti,cloneAdj(),o.adj,{o:"",n:"New plan",flip:true,H:156})}</div>
+   <button class="primary" id="taGo" style="margin-top:14px">Use this · ${el} ${dt(nT)}</button>
+   <p style="text-align:center;margin:8px 0 0"><button class="linkbtn u" id="taNo">Keep my plan</button></p>
+   <p class="note" style="text-align:center;margin-top:2px">The 3-headache rule is Last Cup's own. No trial has tested&nbsp;it.</p>`);
+  document.querySelectorAll("#sheet [data-ta]").forEach(b=>b.onclick=()=>{taPick=b.dataset.ta;openTaperAdj()});
+  $("#taGo").onclick=()=>past?openTaperAdj(true):apply();
+  $("#taNo").onclick=()=>{state.headAskUntil=addDays(todayIso(),7);save();closeSheet();render()};
+}
 function headDays(n){const t=todayIso();let c=0;for(let i=0;i<n;i++){const L=state.logs[addDays(t,-i)];if(L&&L.sx&&L.sx.head>=1)c++}return c}
 const HEAD_FLAGS=()=>`<div class="hkfoot"><b>Doesn't fit the pattern?</b><p>A withdrawal headache builds slowly and eases with a little caffeine. Get emergency care for a sudden, severe headache, the worst of your life, or one with fever, a stiff neck, confusion, weakness, vision changes, or after a head injury. A new kind of headache after age 50 needs a doctor too.</p><div class="cite">${srcLinks(["snoop2022"])}</div></div>`;
 /* Last step before zero: optional 3-day hold (the final step takes away all that's left) */
@@ -2264,7 +2323,8 @@ function headacheStatHTML(){
   const kc=HEAD_KINDS.map(x=>[x,hd.filter(r=>r.k===x.k).length]),km=Math.max(1,...kc.map(z=>z[1]));
   const kinds=kc.some(z=>z[1])?`<div class="eyebrow muted" style="margin-top:10px">By kind</div>${kc.map(([x,c])=>`<div class="crbar"><span style="display:flex">${headIc(x.k,18)}</span><span>${x.short}</span><span class="trk"><i style="width:${c/km*100}%"></i></span><b>${c}</b></div>`).join("")}`:"";
   const N=planNow(),pv=N?slowerPreview(N):null,wk=rows.slice(7),hard=wk.filter(r=>r.h>=2).length,eyes=wk.some(r=>r.k==="eyes");
-  const ask=pv&&(eyes||hard>=3)&&!(state.headAskUntil&&state.headAskUntil>t)?`<div class="foryou"><div class="eyebrow muted">Suggestion</div><b>Headaches are following your cuts. Make your steps smaller?</b><p>Halves your next steps. Your finish date moves ${pv.label.slice(1)}.</p><div class="row"><button class="linkbtn u" id="hkYes">Yes, smaller</button><button class="linkbtn u" id="hkNo">Not now</button></div></div>`:"";
+  const HN=headNudge();
+  const ask=HN?`<div class="foryou"><div class="eyebrow muted">Suggestion</div><b>Headaches are following your cuts. Adjust your taper?</b><p>${HN.n} moderate or worse headache days came within 2 days of a cut. Smaller steps move your finish ${HN.pv.label.slice(1)}.</p><div class="row"><button class="linkbtn u" id="hkYes">Adjust taper</button><button class="linkbtn u" id="hkNo">Not now</button></div></div>`:"";
   return `<section class="hkstat" aria-labelledby="hkH"><div class="sec-head"><h2 class="eyebrow" id="hkH">Headaches</h2><button class="linkbtn u" id="hkHelpBtn" style="font-size:12px">What helps ›</button></div><p class="lede">${lede}</p>${svg}${kinds}${ask}</section>`;
 }
 
@@ -2277,10 +2337,11 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
   const tm=ti>=P.total?(isCut(su)?"same, at your level":"coffee free"):ti+1>=P.total?(isCut(su)?"you reach your level":"no coffee"):(p1.fill===p0.fill&&p1.mugs===p0.mugs&&L.mugs===p0.mugs?"same as today":cupLbl(p1.mugs,p1.fill));
   const kg=keepGoingHTML(su,ti,P)!=="",LC=lockCheck(),lkIc=`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6 4-4 6 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 16h5v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
   const lastStep=!isCut(su)&&!state.lastHoldAsked&&ti+1===P.total&&p0.fill>0;
-  const head=L.sx&&L.sx.head>=1,eve=new Date().getHours()>=17&&state.notePrompt!==false&&!(state.notes&&state.notes[t]);
+  const HN=headNudge(),head=L.sx&&L.sx.head>=1,eve=new Date().getHours()>=17&&state.notePrompt!==false&&!(state.notes&&state.notes[t]);
   const nudge=kg?`<div class="donenudge">You reached your level.<br>Keep going to zero?<div class="row"><button class="linkbtn u" id="kgYes">Keep going</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`
     :lastStep?`<button class="donenudge box" id="dnLast">${lkIc}<span style="text-align:left">Zero tomorrow. Not ready?<br>Hold this level 3&nbsp;days&nbsp;›</span></button>`
     :LC&&LC.drop?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">Down to ${({1:"one mug",2:"two mugs",3:"three mugs"})[LC.drop]||mugN(LC.drop)}?<br>Make that your&nbsp;plan&nbsp;›</span></button>`
+    :HN?`<button class="donenudge box" id="dnTaper">${headIc("throb",26)}<span style="text-align:left">Headaches are following&nbsp;your&nbsp;cuts.<br>Adjust your&nbsp;taper?&nbsp;›</span></button>`
     :head?`<button class="donenudge box" id="dnHead">${headIc(L.hk||"throb",26)}Headache today? What&nbsp;helps&nbsp;›</button>`
     :LC?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">3 days under target.<br>Lock in the lower&nbsp;level&nbsp;›</span></button>`
     :eve?`<button class="donenudge box" id="dnNote"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>How did today go? Add a&nbsp;note&nbsp;›</button>`
@@ -2471,13 +2532,14 @@ function lockCheck(){
   return{raw,ti,mg,tgt,p0,P,n,drop:mugDrop?state.logs[t].mugs:0,...pv};
 }
 function lockBase(){return state.lockStack&&state.lockStack.length?state.lockStack[0]:null}
-function lockMini(su,ti,origAdj,newAdj){
+function lockMini(su,ti,origAdj,newAdj,lab){
+  lab=lab||{o:"Earlier line",n:"Lower line"};
   const oT=withAdj(origAdj,()=>phases(su).total),nT=withAdj(newAdj,()=>phases(su).total),N=Math.max(oT,nT)+1;
   const om=withAdj(origAdj,()=>[...Array(N).keys()].map(d=>planFor(su,d).mg)),nm=withAdj(newAdj,()=>[...Array(N).keys()].map(d=>planFor(su,d).mg));
-  const W=362,H=200,top=Math.max(baseMg(su),...om)*1.05,X=d=>d/(N-1)*(W-30),Y=v=>18+(1-v/top)*(H-62);
+  const W=362,H=lab.H||200,top=Math.max(baseMg(su),...om)*1.05,X=d=>d/(N-1)*(W-30),Y=v=>18+(1-v/top)*(H-62);
   const path=(a,f,t)=>a.slice(f,t).map((v,i)=>(i?"L":"M")+X(i+f).toFixed(1)+" "+Y(v).toFixed(1)).join("");
   const logs=Object.entries(state.logs).map(([k,v])=>({d:diff(su.start,k),mg:mgOf(su,logFill(v),v.mugs)})).filter(o=>o.d>=0&&o.d<=ti);
-  const F="font-family=\"var(--display)\"",fin=(T,solid)=>`<circle cx="${X(T).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="5" fill="${solid?"currentColor":"var(--paper)"}" stroke="${solid?"currentColor":"var(--ink-2)"}" stroke-width="2"/><text x="${Math.min(W-2,X(T)).toFixed(1)}" y="${(Y(0)+18).toFixed(1)}" font-size="11" font-weight="${solid?800:700}" fill="${solid?"currentColor":"var(--ink-2)"}" text-anchor="${X(T)>W-30?"end":"middle"}" ${F}>${fmt(addDays(su.start,T),{month:"short",day:"numeric"})}</text>`;
+  const F="font-family=\"var(--display)\"",fin=(T,solid)=>`<circle cx="${X(T).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="5" fill="${solid?"currentColor":"var(--paper)"}" stroke="${solid?"currentColor":"var(--ink-2)"}" stroke-width="2"/><text x="${Math.min(W-2,X(T)).toFixed(1)}" y="${(Y(0)+18).toFixed(1)}" font-size="11" font-weight="${solid?800:700}" fill="${solid?"currentColor":"var(--ink-2)"}" text-anchor="${X(T)>W-30?"end":"middle"}" ${F}>${lab.flip&&!solid?"Was ":""}${fmt(addDays(su.start,T),{month:"short",day:"numeric"})}</text>`;
   const gi=Math.min(oT-1,ti+Math.round((oT-ti)*0.55)),ni=Math.min(nT-1,ti+Math.round((nT-ti)*0.3));
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your earlier line finishes ${fmt(addDays(su.start,oT))}; the lower line finishes ${fmt(addDays(su.start,nT))}" style="width:100%;margin-top:10px;color:var(--ink)">
    <line x1="0" y1="${Y(0)}" x2="${W-10}" y2="${Y(0)}" stroke="currentColor"/>
@@ -2486,8 +2548,8 @@ function lockMini(su,ti,origAdj,newAdj){
    ${logs.map(l=>`<circle cx="${X(l.d).toFixed(1)}" cy="${Y(l.mg).toFixed(1)}" r="3.5" fill="var(--accent)"/>`).join("")}
    <line x1="${X(ti).toFixed(1)}" y1="12" x2="${X(ti).toFixed(1)}" y2="${Y(0)}" stroke="currentColor" stroke-dasharray="2 3"/><text x="${X(ti).toFixed(1)}" y="10" font-size="10" font-weight="800" text-anchor="middle" fill="currentColor" ${F}>Today</text>
    ${fin(oT,false)}${fin(nT,true)}
-   <text x="${X(gi).toFixed(1)}" y="${(Y(om[gi])-10).toFixed(1)}" font-size="12" font-weight="700" fill="var(--ink-2)" ${F}>Earlier line</text>
-   <text x="${(X(ni)-30).toFixed(1)}" y="${(Y(nm[ni])+22).toFixed(1)}" font-size="12" font-weight="800" fill="currentColor" ${F}>Lower line</text>
+   ${lab.o?`<text x="${X(gi).toFixed(1)}" y="${(Y(om[gi])-10).toFixed(1)}" font-size="12" font-weight="700" fill="var(--ink-2)" ${F}>${lab.o}</text>`:""}
+   <text x="${(X(ni)-(lab.flip?0:30)).toFixed(1)}" y="${(Y(nm[ni])+(lab.flip?-10:22)).toFixed(1)}" font-size="12" font-weight="800" fill="currentColor" ${F}>${lab.n}</text>
    <text x="0" y="${H-2}" font-size="10" fill="var(--ink-2)" ${F}>Caffeine per day</text></svg>`;
 }
 function openLock(){
