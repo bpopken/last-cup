@@ -10,8 +10,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACnUlEQVR42u3dMVKlQBCA4X4UqQmJZ/LEnsmExANgYNWLLB8BzHTPfH+8W+uwnw3OA3wcxxHSXy0OgeAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE41KK1zT+zbZtjfb59300OOa0IDsEhOASHQyA4BIeu69H9xfjT7o8l2enKOzlm3jnNv/bVdxj3GU8rLw9fURbDrHExMKyiGI4xZFRfy+KU7NKk0uQYaWyUXpFNMMEhOASH4BAcgkNwCA7BofA4pCLnpy0dt95NjgJWen04BwcicCACxwy3dzTzAYdbhODgAw4+4AiPwTXwAUdGH7919wFHdiUdfSTdPv/6eHv5Z94/v0v8lUtONF02SU2OQa5F7tADBx9weDgKDsFheLQ4s3R7P8c/yxjvWdnL19vm6Jkc9tThEByuPOCQyaGulx1wOLPAITgEh+AQHAoPUnt/rckhOASHwhNvCpuncAgO5xQ4BIfaf1oLh3MKHHPIuPYmDzgEhxMKHDPLuPzGQTjICO8+dyqBY0oWN92JDkf5UXHfMwquOciAI+yUw0EGHGSETTD/6x3ffOSnFQMDDizgwAIOGsIFqeAQHIJDcAgOwSHBITgEh+AQHIIjqnzyNPmKTA6VwrFt20jDY9/3oq/dXUxaZ5xip5VhhkfdsRGZ7wR7+ih6cEt/8dH3lw6ff/qv3FE+/wUnn46rdxD4gpNec8x8WZp/7YtjZNU2wVQTx2zDo8p6O/+0Mtsv8Kr1bbA4dlZXY3KMOkKKok+KYwwl1QdhdhxyzSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDsHhEAgOwSE4BIfgUMp+AA+v9XvsD+WeAAAAAElFTkSuQmCC">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Last Cup</title>
-<meta name="claude:search" content="Last Cup is a phone app for tapering off coffee by how full you pour your mug. Each day shows a fill line on a mug drawing, and you log what you drank, rate withdrawal symptoms and get cited tips for headaches and cravings. Black ink on white with one orange accent. A caffeine taper planner and quit-coffee tracker.">
+<title>Last Cup: quit coffee by the line on your mug</title>
+<meta name="claude:search" content="A phone web app for quitting coffee or cutting back. Each day a mug drawing shows an orange fill line to pour to, and the line drops a little until the mug is empty. Log your mugs, track headaches and cravings, surf urges and share milestones. Black ink on white, printed-matter style; a caffeine taper tracker.">
+<meta name="description" content="Quit coffee, or cut back, by the line on your mug. It drops a little each day and adapts to how you feel. Free, private, no account.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Last Cup">
+<meta property="og:title" content="Last Cup: quit coffee by the line on your mug">
+<meta property="og:description" content="A line on your mug drops a little each day, and the plan adapts to how you feel. Free, private, no account.">
+<meta property="og:url" content="https://bpopken.github.io/last-cup/">
+<meta property="og:image" content="https://bpopken.github.io/last-cup/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A mug with an orange fill line and the words Quit coffee by the line on your mug.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
@@ -199,6 +210,16 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .tmline b{color:var(--ink)}
 .donenudge{margin-top:20px;font-size:15px;font-weight:800;max-width:320px}
 .donenudge .row{display:flex;justify-content:center;gap:18px;margin-top:6px}
+.skipline{font-size:12px;font-weight:700;color:var(--ink-2);margin-top:4px}
+.freebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px;margin-top:16px}
+.freebtns button{min-height:44px}
+.mslist{list-style:none;margin:6px 0 0;padding:0}
+.mslist li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--rule);padding:8px 0;min-height:44px}
+.mslist b{display:block;font-size:15px;font-weight:800}
+.mslist small{font-size:12px;color:var(--ink-2)}
+.mslist .linkbtn{min-height:44px;padding:0 4px}
+.remtime{font:inherit;font-size:20px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:2px;min-height:44px;background:#fff;margin-top:6px}
+.shareimg{display:block;width:100%;max-width:300px;margin:8px auto;border:1px solid var(--rule)}
 .donenudge.box{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);padding:10px 14px;border-radius:2px;background:none;color:var(--ink);font-family:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .notebox{width:100%;box-sizing:border-box;min-height:140px;margin-top:12px;border:1.5px solid var(--ink);border-radius:2px;padding:12px;font-family:var(--body);font-size:17px;line-height:1.4;background:var(--paper);color:var(--ink);resize:vertical}
@@ -221,6 +242,7 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .donelinks{display:flex;justify-content:center;gap:22px;margin:0 0 6px}
 .donelinks .linkbtn{font-size:13px;color:var(--ink-2)}
 @media (max-height:720px){.donesec svg.donemug{width:72px;height:66px}.donesec .sum{font-size:16px}.tmline{margin-top:14px}.donenudge{margin-top:14px}}
+@media (max-height:700px){.donesec svg.donemug{width:54px;height:50px}.donesec h1{margin-top:4px}.donesec .sum{line-height:1.3}.donenudge.box{padding:7px 12px}.tmline{margin-top:10px}.donenudge{margin-top:10px}}
 .rtx{position:fixed;inset:0;z-index:60;background:#111;color:#fff;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 24px);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .rtx.open{display:flex}
 .rtx.res{background:var(--paper);color:var(--ink);overflow:auto;display:block;user-select:auto;-webkit-user-select:auto}
@@ -682,7 +704,7 @@ h1,h2,h3,.sxh,.sxcap,.instruction,.srcg summary b,.srcg summary small,.hardrow s
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 <button class="fab" id="fab" aria-haspopup="dialog"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M15.5 3L7 15.5h6L11.5 25 21 12h-6.2z"/></svg>Feeling rough?</button>
 <div id="fridge" role="dialog" aria-modal="true" aria-labelledby="fridgeH">
-  <div class="fridge-bar"><h2 id="fridgeH">Fridge chart</h2><button id="fridgeImg" class="go">Save as image</button><button id="fridgeClose" aria-label="Close fridge chart">Close</button></div>
+  <div class="fridge-bar"><h2 id="fridgeH">Fridge chart</h2><button id="fridgeImg" class="go">Save as image</button><button id="fridgeShare" class="go">Share</button><button id="fridgeClose" aria-label="Close fridge chart">Close</button></div>
   <div class="fridge-page" id="fridgePage"></div>
   <p class="fridge-note" id="fridgeNote"><b>To print:</b> tap Save as image, then press and hold the picture and choose Save to Photos (or right-click and Save Image on a computer). Print it from Photos at full page, letter size. In a desktop browser you can also use the browser's own Print command with this sheet open.</p>
 </div>
@@ -776,11 +798,10 @@ const SRC={
 
 /* ---------- Daily findings (one per logged day) ---------- */
 const FACTS=[
- {t:"Benefits",s:["poole2017"],p:"Coffee's health links come mostly from observational studies. A review of 201 meta-analyses found lower risks for several diseases in coffee drinkers, but its authors said randomized trials are needed to know whether coffee causes them."},
- {t:"Benefits",s:["diab2014"],p:"Decaf shares many of coffee's links. Across 28 studies of over a million people, both regular and decaf coffee were tied to lower type 2 diabetes risk, which points to compounds in the bean, not the caffeine."},
- {t:"Benefits",s:["nonutrient","dga2015"],p:"Caffeine isn't a nutrient. The Institute of Medicine set no need for it, and the 2015 to 2020 Dietary Guidelines for Americans did not encourage people who skip caffeine to start."},
- {t:"Benefits",s:["dpp2002"],p:"Movement beats the mug. In a randomized trial of 3,234 people at high risk, about 150 minutes a week of activity like brisk walking plus modest weight loss cut new type 2 diabetes by 58%. Coffee's links to diabetes come from observational studies."},
- {t:"Benefits",s:["grosso2017"],p:"To be fair, a few links may come from caffeine itself. A review of observational studies tied caffeine to lower risk of Parkinson's disease and type 2 diabetes, though also to higher risk of pregnancy loss."},
+ {t:"Performance",s:["rogers2010"],p:"Researchers had 379 people skip caffeine for 16 hours, then gave them caffeine or a placebo. Regular coffee drinkers who got caffeine ended up no more alert than people who rarely drink it. The lift from your morning cup is mostly overnight withdrawal being undone."},
+ {t:"Tapering",s:["evatt2016","evattNews"],p:"In a Johns Hopkins randomized trial, people averaging 666 mg a day stepped their caffeine down each week for five weeks. The university's news release reports they cut intake by 77% on average. The paper found no significant rebound for up to a year. This app's taper uses the same gradual approach."},
+ {t:"Sleep",s:["drake2013"],p:"In a study of 12 healthy sleepers tracked at home, 400 mg of caffeine taken six hours before bed cut measured sleep by more than an hour. Participants did not report noticing the loss."},
+ {t:"Performance",s:["james2005"],p:"A review of the controlled research concluded that once withdrawal is accounted for, the mood and performance gains regular users credit to caffeine are almost wholly the reversal of withdrawal effects."},
  {t:"Too much",s:["kaplan1997"],p:"More isn't better. In a double-blind study, 250 mg of caffeine sped up a coding test and finger tapping, but 500 mg gave less of a boost, along with more tension, nervousness, irritability, nausea and palpitations."},
  {t:"Too much",s:["topup2005"],p:"Topping up can backfire. Caffeine taken just 4 hours after the last dose made hands less steady and tasks feel harder. A performance boost showed up only after 8 hours without caffeine."},
  {t:"Too much",s:["light2006"],p:"Faster isn't the same as sharper. In 102 light caffeine users given up to 450 mg, caffeine sped reactions on a vigilance task but impaired performance on a memory task."},
@@ -788,11 +809,8 @@ const FACTS=[
  {t:"Performance",s:["roehrs2008"],p:"A sleep medicine review concluded that for people who sleep normally, caffeine mostly restores performance lost to sleepiness or overnight withdrawal. It doesn't lift you above your normal."},
  {t:"Expectation",s:["caffeq2012"],p:"In a study of over 1,000 people, beliefs about what caffeine does predicted signs of dependence, including withdrawal and finding it hard to stop. The belief most tied to regular use: that you need it to avoid feeling bad."},
  {t:"Expectation",s:["juliano2008exp"],p:"In Laura Juliano's lab, simply expecting caffeine eased some withdrawal symptoms in the short term. What you believe about coffee partly shapes how you feel without it."},
- {t:"Performance",s:["rogers2010"],p:"Researchers had 379 people skip caffeine for 16 hours, then gave them caffeine or a placebo. Regular coffee drinkers who got caffeine ended up no more alert than people who rarely drink it. The lift from your morning cup is mostly overnight withdrawal being undone."},
- {t:"Performance",s:["james2005"],p:"A review of the controlled research concluded that once withdrawal is accounted for, the mood and performance gains regular users credit to caffeine are almost wholly the reversal of withdrawal effects."},
  {t:"Performance",s:["rogers2013"],p:"Faster, not smarter. In 369 adults, caffeine sped up finger tapping and reaction times, but in light users it raised anxiety and jitteriness enough to cancel out the drop in sleepiness. Frequent use did not leave anyone mentally sharper."},
  {t:"Withdrawal",s:["juliano2004"],p:"Withdrawal runs on a schedule. Symptoms usually start 12 to 24 hours after your last dose, peak at 20 to 51 hours, and last 2 to 9 days. For most people, they are gone by then."},
- {t:"Sleep",s:["drake2013"],p:"In a study of 12 healthy sleepers tracked at home, 400 mg of caffeine taken six hours before bed cut measured sleep by more than an hour. Participants did not report noticing the loss."},
  {t:"Performance",s:["rogers2005"],p:"Even when people were short on sleep, caffeine did not improve their cognitive performance once withdrawal was out of the picture. Overnight withdrawal itself impaired performance and raised headache."},
  {t:"Withdrawal",s:["juliano2004","jhu2004"],p:"About half of people who stop caffeine abruptly get a headache, and 13% have symptoms bad enough to disrupt work or daily life. Griffiths' lab teaches gradual reduction because it can reduce or eliminate those symptoms."},
  {t:"Anxiety",s:["klevebrant2022"],p:"A meta-analysis of placebo-controlled studies found that about half of people with panic disorder had a panic attack after a high dose of caffeine, roughly five cups' worth. None did after placebo. Among healthy adults it was about 2%."},
@@ -802,7 +820,6 @@ const FACTS=[
  {t:"ADHD",s:["lara2010","drake2013"],p:"Caffeine is not an established ADHD treatment. A psychiatric review found its effects on ADHD have been insufficiently studied. What is well documented is that it costs sleep, and lost sleep makes attention harder. If you take a stimulant medication, it lists overlapping side effects such as a fast heart rate, anxiety and insomnia, so tell your prescriber how much caffeine you use."},
  {t:"Depression",s:["lara2010","juliano2004"],p:"An honest read on depression: population studies link moderate coffee to fewer depressive symptoms. But depressed mood and reduced contentment are validated withdrawal symptoms, so the daily cycle of dip and relief can feel like coffee is lifting you. If your mood sags after a step down, that is expected and temporary."},
  {t:"Mental health",s:["okla2004"],p:"A clinical review found caffeine can cause anxiety symptoms in healthy people, especially those with anxiety disorders, is associated with depressive symptoms, and can alter sleep and ADHD symptoms. Its recommended prevention is a tapering approach."},
- {t:"Tapering",s:["evatt2016","evattNews"],p:"In a Johns Hopkins randomized trial, people averaging 666 mg a day stepped their caffeine down each week for five weeks. The university's news release reports they cut intake by 77% on average. The paper found no significant rebound for up to a year. This app's taper uses the same gradual approach."},
  {t:"Decaf",s:["mccusker2006"],p:"Decaf is not zero. Coffee shop decaf measured 0 to 13.9 mg per 16 oz cup, and decaf espresso 3 to 15.8 mg per shot. Shrinking the pour gets you all the way to zero."},
  {t:"Dose",s:["mccusker2003"],p:"The same coffee bought from the same shop on different days ranged from 259 to 564 mg per 16 oz. Measuring your own mug gives you far more control than ordering by size."},
  {t:"Anxiety",s:["hoppe2025"],p:"Even an everyday 150 mg dose made both people with panic disorder and healthy adults more likely to avoid uncomfortable situations at a cost to themselves, though it did not trigger panic attacks at that dose."},
@@ -817,7 +834,12 @@ const FACTS=[
  {t:"Sensitivity",s:["rogers2010gene"],p:"People with one ADORA2A gene variant got more anxious from caffeine, yet they didn't drink less coffee. In that study they actually drank more. Feeling worse from coffee doesn't stop the habit."},
  {t:"Too much",s:["stein1989","okla2004"],p:"Feeling detached or unreal (depersonalization) shows up alongside anxiety and panic, which caffeine can worsen. A National Institute of Mental Health case report studied caffeine's effects on it directly. If you notice it around coffee, tell your doctor."},
  {t:"Sensitivity",s:["cyp1a2meds"],p:"Some medicines slow caffeine clearance dramatically. The antidepressant fluvoxamine, a strong blocker of the enzyme that clears caffeine, can stretch its half-life several times over."},
- {t:"Tapering",s:["jhu2004"],p:"Griffiths' lab describes a systematic method: gradually reduce caffeine over time by substituting decaffeinated or non-caffeinated drinks. Once your mug hits zero, an herbal tea in the same mug keeps the ritual without the drug."}
+ {t:"Tapering",s:["jhu2004"],p:"Griffiths' lab describes a systematic method: gradually reduce caffeine over time by substituting decaffeinated or non-caffeinated drinks. Once your mug hits zero, an herbal tea in the same mug keeps the ritual without the drug."},
+ {t:"Benefits",s:["poole2017"],p:"Coffee's health links come mostly from observational studies. A review of 201 meta-analyses found lower risks for several diseases in coffee drinkers, but its authors said randomized trials are needed to know whether coffee causes them."},
+ {t:"Benefits",s:["diab2014"],p:"Decaf shares many of coffee's links. Across 28 studies of over a million people, both regular and decaf coffee were tied to lower type 2 diabetes risk, which points to compounds in the bean, not the caffeine."},
+ {t:"Benefits",s:["nonutrient","dga2015"],p:"Caffeine isn't a nutrient. The Institute of Medicine set no need for it, and the 2015 to 2020 Dietary Guidelines for Americans did not encourage people who skip caffeine to start."},
+ {t:"Benefits",s:["dpp2002"],p:"Movement beats the mug. In a randomized trial of 3,234 people at high risk, about 150 minutes a week of activity like brisk walking plus modest weight loss cut new type 2 diabetes by 58%. Coffee's links to diabetes come from observational studies."},
+ {t:"Benefits",s:["grosso2017"],p:"To be fair, a few links may come from caffeine itself. A review of observational studies tied caffeine to lower risk of Parkinson's disease and type 2 diabetes, though also to higher risk of pregnancy loss."}
 ];
 
 /* ---------- Withdrawal toolkit ---------- */
@@ -1137,6 +1159,7 @@ function render(){
   showFab(false);document.body.classList.remove("has-tabs","today");
   if(!state.setup){renderOnboarding();return}
   if(setupDraft){renderSetup();return}
+  msBackfill();gcDaily();
   const su=state.setup,P=phases(su),t=todayIso();
   const todayIdx=diff(su.start,t);
   if(todayIdx<0&&tab==="today"){renderPre(su,P);return}
@@ -1196,17 +1219,20 @@ function render(){
   let body="";
   const L0=state.logs[t],doneView=tab==="today"&&viewDate===t&&L0&&!editToday;
   const cuView=tab==="today"&&viewDate===t&&(catchupForce==="menu"||!L0&&!editToday&&(catchupForce||needCatchup(su,P,todayIdx)));
+  const frView=!cuView&&tab==="today"&&viewDate===t&&!L0&&!editToday&&!freeLogOpen&&todayIdx>=P.total&&!isCut(su);
   if(cuView){
     if(!cuDraft){const ks=Object.keys(state.logs).filter(k=>catchupForce==="menu"?k<=t:k<t).sort(),lk=ks.length?state.logs[ks[ks.length-1]]:null;cuDraft=lk?{fill:logFill(lk)||su.fill,mugs:lk.mugs||su.mugs}:{fill:su.fill,mugs:su.mugs}}
     if(MK)cuDraft.fill=fillOfMl(MK[markIdx(cuDraft.fill,curUnit(),su.mugOz)][0],su.mugOz);
     body=catchupHTML(su,P,todayIdx,MK);
   }else if(doneView){
     body=doneHTML(su,P,todayIdx,L0,dueW,downPct,phaseNow);
+  }else if(frView){
+    body=freeHTML(su,P,todayIdx);
   }else if(tab==="today"){
     body=`
   <div class="hero">
     <div class="bigday num">${dayLabel}</div>
-    <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?(isCut(su)?"At your level":"Plan complete"):"Day of "+P.total}</div><div class="phase">${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</div></div>
+    <div class="hero-side"><div class="eyebrow muted">${todayIdx>=P.total?(isCut(su)?"At your level":"Plan complete"):"Day of "+P.total}</div><div class="phase">${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</div>${(()=>{const sk=skippedMg(su);return sk>=100?`<div class="skipline num">${skipTxt(sk)} skipped so&nbsp;far</div>`:""})()}</div>
   </div>
   ${dueW!=null?`<button class="dueline" id="ciBtn"><span><b>Week ${dueW+1} done.</b> Check in to tune next week.</span><span aria-hidden="true">›</span></button>`:""}
   <section aria-labelledby="todayH" class="todaysec">
@@ -1245,6 +1271,7 @@ function render(){
   </section>
   ${bgDayHTML(t)}
   ${keepGoingHTML(su,todayIdx,P)}
+  ${msListHTML(su)}
   ${cravingStatHTML()}
   ${headacheStatHTML()}
   ${dueW!=null?`<div class="due"><div><div class="eyebrow">Week ${dueW+1} complete</div><b>Check in to tune next week.</b><p>Uses your logged caffeine and symptoms to hold, slow down or keep going.</p></div><button id="ciBtn">Check in</button></div>`:""}
@@ -1252,7 +1279,7 @@ function render(){
     <div class="sec-head"><h2 class="eyebrow" id="planH">The plan</h2><span class="muted num" style="font-size:12px">${P.total} days</span></div>
     <ol class="plan">${pl.map((x,i)=>`<li class="${x[2]===phaseNow?"now":""}"><span class="n">${i+1}</span><div><h3>${x[0]}</h3><p>${x[1]}</p></div></li>`).join("")}</ol>
     <p class="note">Why this shape: Johns Hopkins trials that reduced caffeine step by step over five to six weeks cut intake substantially, with no rebound for up to a year. The plan never cuts more than about 25% of your starting amount in a week. <a href="${SRC.evatt2016.u}" target="_blank" rel="noopener" style="color:inherit">Evatt et al., 2016</a></p>
-    <button class="secondary" id="fridgeBtn" style="margin-top:12px">Print a fridge chart</button>
+    <div class="bkbtns" style="margin-top:12px"><button class="secondary" id="fridgeBtn">Print a fridge chart</button><button class="secondary" id="sharePlanBtn">Share my plan</button></div>
   </section>
   <p><button class="linkbtn u" id="ftBtn">Your focus test ›</button></p>`;
   }else if(tab==="help"){
@@ -1298,6 +1325,8 @@ function render(){
   on("#hkNo",()=>{state.headAskUntil=addDays(todayIso(),7);save();render()});
   on("#hkYes",()=>openTaperAdj());
   on("#fridgeBtn",openFridge);
+  on("#sharePlanBtn",sharePlan);
+  document.querySelectorAll("#app [data-msshare]").forEach(b=>b.onclick=()=>shareMilestone(b.dataset.msshare));
   wireForYou();
   on("#kgYes",()=>{switchToQuit();draft=null;render()});
   on("#kgNo",()=>{state.zeroAskUntil=addDays(todayIso(),7);save();render()});
@@ -1313,7 +1342,18 @@ function render(){
     on("#dnRT",()=>openRT());
     on("#dnNote",()=>openNote(t));
     on("#dnLock",()=>openLock());
+    on("#dn_slip",openSlip);
+    on("#dn_ms",()=>{const k=msToday();if(k)shareMilestone(k)});
+    on("#dn_rem",()=>{nudgeSnooze("rem",3);openReminder()});
+    on("#dn_inst",()=>{nudgeSnooze("inst",3);openInstallNudge()});
+    on("#dn_sens",()=>{nudgeSnooze("sens",3);openSensSheet()});
+    on("#dn_why",()=>{nudgeSnooze("why",3);openWhySheet()});
+    on("#dn_bk",()=>{nudgeSnooze("bk",7);bkSheet()});
     on("#dnLast",()=>openLastHold(su,todayIdx));
+  }else if(frView){
+    on("#frYes",()=>{state.logs[t]={fill:0,mugs:0,sx:{}};save();msCheck(t);logEvent(su,P,todayIdx,planFor(su,todayIdx),0,true);render();window.scrollTo(0,0)});
+    on("#frSome",()=>{freeLogOpen=true;draft=null;render();window.scrollTo(0,0)});
+    on("#frPlans",()=>openPlans());
   }else if(tab==="today"){
     $("#prev").onclick=()=>{viewDate=addDays(viewDate,-1);draft=null;render()};
     $("#next").onclick=()=>{viewDate=addDays(viewDate,1);draft=null;render()};
@@ -1325,7 +1365,7 @@ function render(){
     document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{const y=window.scrollY;state.unit=b.dataset.unit;save();if(!viewLog)draft=null;render();window.scrollTo(0,y)});
     $("#dMinus").onclick=()=>{draft.mugs=Math.max(0,draft.mugs-.5);upd()};
     $("#dPlus").onclick=()=>{draft.mugs=Math.min(10,draft.mugs+.5);upd()};
-    $("#logBtn").onclick=()=>{editToday=false;const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
+    $("#logBtn").onclick=()=>{editToday=false;freeLogOpen=false;const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();{const g=msCheck(day);if(g)gc("/event/milestone-"+g)}if(first)gc("/event/logged");if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
     on("#feelBtn",()=>openFeel(viewDate));
   }
   if(tab==="progress")drawChart(su,P,todayIdx);
@@ -1504,6 +1544,8 @@ const ENV=(()=>{
 })();
 const APP_URL="https://bpopken.github.io/last-cup/";
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+/* Offline support: only on the real site (GitHub Pages), never inside the Claude artifact frame or a file:// copy */
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!ENV.framed)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}
 const SHARE_ICON='<svg class="shareglyph" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1v11M4 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8H2v9h12V8h-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 function installSteps(){
   if(ENV.standalone)return `<div class="callout"><b>You're using the Home Screen app.</b>Your plan and logs are saved on this phone, inside this app. Keep opening Last Cup from this icon.</div>`;
@@ -1519,7 +1561,7 @@ function installSteps(){
   return `<div class="callout"><b>On a computer there's no Home Screen.</b>Bookmark this page and always open it in the same browser. For daily logging, install it on your phone instead: open ${APP_URL.replace("https://","")} there.</div>`;
 }
 function dataInfoHTML(){
-  return `<p class="why">Last Cup is a web app. Everything you enter stays on this device, in this browser or Home Screen app. Nothing is sent to a server, and no one else can see it.</p>
+  return `<p class="why">Last Cup is a web app. Everything you enter stays on this device, in this browser or Home Screen app. ${gcOn()?"Your plan and logs are never sent anywhere, and no one else can see them. Anonymous counts send only fixed labels like \"logged a day\" to GoatCounter, with no cookies. Turn them off in the menu under Anonymous counts.":"Nothing is sent to a server, and no one else can see it."}</p>
   <div class="remedy"><h3>Why the Home Screen matters</h3><p>${ENV.ios?"On iPhone, Safari can erase a website's saved data after 7 days of using Safari without visiting it. Home Screen apps are exempt and keep their own data.":"Browsers can clear website data when storage runs low or when you clear your history. A Home Screen app is the safest place to keep your log."}</p></div>
   <div class="remedy"><h3>Things that erase your data</h3><p>Deleting the Home Screen icon, clearing browser or website data, using private browsing, or tapping Reset all data.</p></div>
   ${ENV.ios?`<div class="remedy"><h3>Safari and the Home Screen app are separate</h3><p>On iPhone, a Home Screen app doesn't share data with Safari. A plan started in Safari won't appear in the Home Screen app, so set up from the icon.</p></div>`:""}`;
@@ -1559,13 +1601,16 @@ function openMenu(){
     <li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1].replace(" of my mug","")}</small></button></li>
     <li><button data-m="rt">Reaction check <small>${(state.rt||[]).length?(state.rt.length)+" checks":"30 seconds"}</small></button></li>
     <li><button data-m="rtnudge">Reaction check nudge <small>${state.rtNudge===false?"Off":"On · after you log"}</small></button></li>
+    <li><button data-m="rem">Daily reminder <small>${state.reminder?"In your calendar":"Add to your calendar"}</small></button></li>
     <li><button data-m="fridge">Print a fridge chart <small>Letter size</small></button></li>
+    <li><button data-m="shareplan">Share my plan <small>Image and link</small></button></li>
     ${SOUND_ON?`<li><button data-m="sound">Sound <small>${{soft:"Soft",full:"Full",off:"Off"}[sndMode()]}</small></button></li>`:""}
    </ul>`:""}
    <div class="msec">App and data</div><ul class="menu">
     <li><button data-m="install">Save to Home Screen <small>${ENV.standalone?"Done":"Keeps your data safe"}</small></button></li>
     <li><button data-m="backup">Back up or restore <small>${has?"Save or load a copy":"Load a backup"}</small></button></li>
     <li><button data-m="data">Your data and privacy <small>On this device</small></button></li>
+    ${gcAvail()?`<li><button data-m="counts">Anonymous counts <small>${state.share!==false?"On · no personal data":"Off"}</small></button></li>`:""}
    </ul>
    <div class="msec">About</div><ul class="menu">
     <li><button data-m="sources">Sources and studies <small>${Object.keys(SRC).length} references</small></button></li>
@@ -1578,6 +1623,9 @@ function openMenu(){
     const m=b.dataset.m;
     if(m==="edit"){closeSheet();setupDraft={...state.setup};render();window.scrollTo(0,0)}
     else if(m==="fridge"){closeSheet();openFridge()}
+    else if(m==="rem")openReminder();
+    else if(m==="counts")openShareCounts();
+    else if(m==="shareplan"){closeSheet();sharePlan()}
     else if(m==="level"){closeSheet();catchupForce="menu";cuDraft=null;tab="today";viewDate=null;editToday=false;render();window.scrollTo(0,0)}
     else if(m==="sens")openSensSheet();
     else if(m==="why")openWhySheet();
@@ -1661,7 +1709,7 @@ function wireSens(a,onChange){
   document.querySelectorAll("[data-sq]").forEach(b=>b.onclick=()=>{a[b.dataset.sq]=b.dataset.sv;onChange()});
 }
 function openSensSheet(){
-  const a={...((state.sens&&state.sens.a)||{})};
+  const a={...((state.sens&&state.sens.a)||{})};if(!a.meds&&state.sensMeds)a.meds=state.sensMeds;
   const draw=()=>{
     $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button><div class="eyebrow muted">Screener</div><h2 id="sheetTitle">Caffeine sensitivity</h2>
     ${sensQuestionsHTML(a)}<div id="sensRes">${sensResultHTML(sensScore(a))}</div>
@@ -2340,18 +2388,31 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
   const p0=planFor(su,ti),p1=planFor(su,ti+1);
   const tm=ti>=P.total?(isCut(su)?"same, at your level":"coffee free"):ti+1>=P.total?(isCut(su)?"you reach your level":"no coffee"):(p1.fill===p0.fill&&p1.mugs===p0.mugs&&L.mugs===p0.mugs?"same as today":cupLbl(p1.mugs,p1.fill));
   const kg=keepGoingHTML(su,ti,P)!=="",LC=lockCheck(),lkIc=`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6 4-4 6 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 16h5v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
+  const mgT=dayMg(su,t),slip=ti>=P.total&&!isCut(su)&&mgT>0,msk=msToday(),G=(k,ic,txt)=>`<button class="donenudge box" id="dn_${k}">${ic}<span style="text-align:left">${txt}</span></button>`;
+  const bell='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="2"/></svg>',home='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',qm='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6V14M12 17v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',disk='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 4v5h7V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const newN=slip?G("slip",qm,"Had some coffee?<br>A slip isn't a&nbsp;restart&nbsp;›")
+    :msk?G("ms",MS_IC,`${msWhat(msk,su).h}<br>Share your&nbsp;milestone&nbsp;›`)
+    :null;
+  const lateN=!state.reminder&&nudgeOk("rem")?G("rem",bell,"Want a nudge each morning?<br>Add a daily&nbsp;reminder&nbsp;›")
+    :ti>=1&&ENV.mobile&&!ENV.standalone&&!ENV.framed&&nudgeOk("inst")?G("inst",home,"Keep your plan safe.<br>Add it to your Home&nbsp;Screen&nbsp;›")
+    :ti>=1&&!state.sens&&nudgeOk("sens")?G("sens",qm,"How does caffeine hit you?<br>A few questions tailor your&nbsp;tips&nbsp;›")
+    :ti>=2&&!(state.why&&state.why[0])&&nudgeOk("why")?G("why",qm,"What keeps you reaching for it?<br>Pick one for better&nbsp;tips&nbsp;›")
+    :Object.keys(state.logs||{}).length>=7&&(!state.lastBackup||diff(state.lastBackup,t)>=14)&&nudgeOk("bk")?G("bk",disk,"A week of logs.<br>Back them up in 10&nbsp;seconds&nbsp;›")
+    :null;
   const lastStep=!isCut(su)&&!state.lastHoldAsked&&ti+1===P.total&&p0.fill>0;
   const HN=headNudge(),head=L.sx&&L.sx.head>=1,eve=new Date().getHours()>=17&&state.notePrompt!==false&&!(state.notes&&state.notes[t]);
-  const nudge=kg?`<div class="donenudge">You reached your level.<br>Keep going to zero?<div class="row"><button class="linkbtn u" id="kgYes">Keep going</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`
+  const nudge=slip?newN:kg?`<div class="donenudge">You reached your level.<br>Keep going to zero?<div class="row"><button class="linkbtn u" id="kgYes">Keep going</button><button class="linkbtn u" id="kgNo">Not now</button></div></div>`
     :lastStep?`<button class="donenudge box" id="dnLast">${lkIc}<span style="text-align:left">Zero tomorrow. Not ready?<br>Hold this level 3&nbsp;days&nbsp;›</span></button>`
     :LC&&LC.drop?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">Down to ${({1:"one mug",2:"two mugs",3:"three mugs"})[LC.drop]||mugN(LC.drop)}?<br>Make that your&nbsp;plan&nbsp;›</span></button>`
     :HN?`<button class="donenudge box" id="dnTaper">${headIc("throb",26)}<span style="text-align:left">Headaches are following&nbsp;your&nbsp;cuts.<br>Adjust your&nbsp;taper?&nbsp;›</span></button>`
     :head?`<button class="donenudge box" id="dnHead">${headIc(L.hk||"throb",26)}Headache today? What&nbsp;helps&nbsp;›</button>`
+    :newN?newN
     :LC?`<button class="donenudge box" id="dnLock">${lkIc}<span style="text-align:left">3 days under target.<br>Lock in the lower&nbsp;level&nbsp;›</span></button>`
+    :lateN?lateN
     :eve?`<button class="donenudge box" id="dnNote"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>How did today go? Add a&nbsp;note&nbsp;›</button>`
     :state.rtNudge!==false?`<p class="donenudge"><button class="linkbtn u" id="dnRT" style="font-size:15px;font-weight:800">Got 30 seconds? Check your reaction&nbsp;time&nbsp;›</button></p>`:"";
   const sxDone=L.sx&&Object.values(L.sx).some(v=>v!=null);
-  return `<div class="donebar"><span>${ti>=P.total?(isCut(su)?"At your level":"Coffee free"):"Day "+(ti+1)+" of "+P.total}</span><span>${phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"}</span></div>
+  return `<div class="donebar"><span>${ti>=P.total?(isCut(su)?"At your level":"Coffee free"):"Day "+(ti+1)+" of "+P.total}</span><span>${(()=>{const sk=skippedMg(su);return sk>=100?`${skipTxt(sk)} skipped so&nbsp;far`:phaseNow==="Free"?"Coffee free":downPct?`Down ${downPct}% from your start`:"Starting point"})()}</span></div>
   ${dueW!=null?`<button class="dueline" id="ciBtn"><span><b>Week ${dueW+1} done.</b> Check in to tune next week.</span><span aria-hidden="true">›</span></button>`:""}
   <section class="donesec" aria-labelledby="doneH">
     ${DONE_MUG}
@@ -2362,6 +2423,172 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
   </section>
   <p class="donelinks"><button class="linkbtn u" id="editLog">Edit today's log</button><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt":"How do you feel?"}</button></p>`;
 }
+
+/* ---------- Growth (Dec 2026): one-slot nudges, calendar reminder, milestones, sharing, life after the plan ---------- */
+const nudgeOk=k=>!(state.nudge&&state.nudge[k]&&state.nudge[k]>=todayIso());
+function nudgeSnooze(k,days){state.nudge=state.nudge||{};state.nudge[k]=addDays(todayIso(),days);save()}
+function dayMg(su,dt){const l=state.logs[dt];return l?mgOf(su,logFill(l),l.mugs)+bgMg(dt):null}
+function skippedMg(su){const base=baseMg(su),t=todayIso();let s=0;for(const k of Object.keys(state.logs||{})){if(k>t||k<su.start)continue;const m=dayMg(su,k);if(m!=null)s+=Math.max(0,base-m)}return Math.round(s)}
+function skipTxt(v){const n=mgAmt(v);return (n>=1000?n.toLocaleString("en-US"):n)+" "+amtU()}
+function freeRun(su,dt){let n=0;for(let i=0;i<400;i++){const m=dayMg(su,addDays(dt,-i));if(m===0)n++;else break}return n}
+
+/* Anonymous counts (Ben, Dec 8, 2026: GoatCounter, free and cookieless, on by default; Menu › Anonymous counts turns them off). Uses GoatCounter's no-JavaScript pixel (free for non-commercial sites).
+   GC_CODE is the GoatCounter site code; while it's empty, nothing is ever sent and the menu row stays hidden.
+   Only fixed paths are sent: no plan numbers, logs, notes or reasons. GoatCounter itself sees the request's IP and browser, which it doesn't store. */
+const GC_CODE="bpopken"; // Ben's GoatCounter site, Dec 12, 2026
+const gcAvail=()=>!!GC_CODE&&location.protocol==="https:"&&!ENV.framed;
+const gcOn=()=>gcAvail()&&state.share!==false;
+function gc(path){if(!gcOn())return;try{new Image().src=`https://${GC_CODE}.goatcounter.com/count?p=${encodeURIComponent(path)}&t=Last%20Cup&rnd=${Math.random().toString(36).slice(2,8)}`}catch(e){}}
+function gcDaily(){if(!gcOn()||!state.setup)return;const t=todayIso();if(state.gcDay===t)return;state.gcDay=t;save();
+  const d=diff(state.setup.start,t),b=d<=0?"0":d===1?"1":d<=3?"2-3":d<=7?"4-7":d<=14?"8-14":d<=30?"15-30":"31-plus";
+  gc("/active/day-"+b);if(ENV.standalone)gc("/active/home-screen")}
+function openShareCounts(){
+  sheetOpen(`<div class="eyebrow muted">Your data</div><h2 id="sheetTitle">Anonymous&nbsp;counts</h2>
+   <p class="why">Last Cup sends a tally mark, never your data, so we can see how many people stick with it. You can turn it off here.</p>
+   <div class="remedy"><h3>What's sent</h3><p>Only fixed labels, such as "opened on day 4 to 7", "logged a day", "started a plan" or "reached a milestone", to GoatCounter, a privacy-friendly counter. No mugs, milligrams, symptoms, notes, reasons or dates.</p></div>
+   <div class="remedy"><h3>What isn't</h3><p>Your plan and logs stay on this device. No cookies, no account, no ads, no selling.</p></div>
+   <div class="seg2" role="group" aria-label="Share anonymous counts"><button id="shOn" aria-pressed="${state.share!==false}">On</button><button id="shOff" aria-pressed="${state.share===false}">Off</button></div>`);
+  const set=v=>{state.share=v;save();if(v){state.gcDay=null;gcDaily()}openShareCounts()};
+  $("#shOn").onclick=()=>set(true);$("#shOff").onclick=()=>set(false)}
+
+/* Daily reminder. A web app can't send its own alerts without a push server, so the reminder lives in the person's calendar. */
+const pad2=n=>String(n).padStart(2,"0");
+function remUntil(su){return addDays(su.start,phases(su).total+30)}
+function remParts(time){const [h,m]=(time||"08:00").split(":").map(Number);const e=h*60+m+5;return{d:todayIso().replace(/-/g,""),s:pad2(h)+pad2(m)+"00",e:pad2(Math.floor(e/60)%24)+pad2(e%60)+"00"}}
+function icsText(time,until){
+  const p=remParts(time),u=until.replace(/-/g,""),now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Last Cup//Daily reminder//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:lastcup-"+Date.now()+"@bpopken.github.io","DTSTAMP:"+now,
+    `DTSTART:${p.d}T${p.s}`,`DTEND:${p.d}T${p.e}`,`RRULE:FREQ=DAILY;UNTIL=${u}T235959`,"SUMMARY:Last Cup: pour to today's line","DESCRIPTION:Open Last Cup to see today's fill line\\, then log it. "+APP_URL,"URL:"+APP_URL,
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Pour to today's line","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")}
+function gcalUrl(time,until){
+  const p=remParts(time),q=new URLSearchParams({action:"TEMPLATE",text:"Last Cup: pour to today's line",details:"Open Last Cup to see today's fill line, then log it. "+APP_URL,dates:`${p.d}T${p.s}/${p.d}T${p.e}`,recur:"RRULE:FREQ=DAILY;UNTIL="+until.replace(/-/g,"")});
+  return "https://calendar.google.com/calendar/render?"+q.toString()}
+async function remIcs(time,until){
+  const txt=icsText(time,until),name="last-cup-reminder.ics";let dl=null;
+  try{if(window.claude&&window.claude.use)dl=await window.claude.use("downloads")}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:txt});return true}catch(e){if(e&&e.code==="declined")return false}}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:"text/calendar"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
+function openReminder(){
+  const su=state.setup;if(!su)return;const r=state.reminder||{},time=r.time||"08:00",until=remUntil(su);
+  sheetOpen(`<div class="eyebrow muted">Daily reminder</div><h2 id="sheetTitle">A nudge at coffee&nbsp;time</h2>
+   <p class="why">A web app can't send its own alerts, so Last Cup adds a short daily event to your calendar instead. Its alert says "Pour to today's line."</p>
+   <label class="qwlab" for="remTime">When do you usually pour your first mug?</label>
+   <input type="time" id="remTime" value="${time}" class="remtime">
+   <div class="bkbtns" style="margin-top:12px"><button class="primary" id="remIcs">Add to Apple or Outlook Calendar</button><a class="secondary" id="remG" href="${gcalUrl(time,until)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:var(--ink)">Add to Google Calendar</a></div>
+   <p class="note" id="remMsg" aria-live="polite">It repeats daily until ${fmt(until,{month:"long",day:"numeric"})}, a month after your plan ends. Delete it in your calendar any time.</p>
+   ${r.set?`<p class="note">You added one on ${fmt(r.set,{month:"short",day:"numeric"})}. Adding again makes a second event.</p>`:""}`);
+  const cur=()=>$("#remTime").value||"08:00";
+  const mark=()=>{state.reminder={time:cur(),set:todayIso()};save();gc("/event/reminder")};
+  $("#remTime").onchange=()=>{$("#remG").href=gcalUrl(cur(),until)};
+  $("#remIcs").onclick=async()=>{const ok=await remIcs(cur(),until);if(ok){mark();$("#remMsg").innerHTML="<b>Calendar file made.</b> Open it and tap Add (on iPhone it may land in Downloads first). Then you're set."}else $("#remMsg").textContent="Couldn't make the file here. Try Google Calendar."};
+  $("#remG").onclick=mark;
+}
+
+/* Install, moved from first run to day 2: value first, then keep it safe */
+function openInstallNudge(){
+  sheetOpen(`<div class="eyebrow muted">Keep your plan safe</div><h2 id="sheetTitle">Add Last Cup to your Home&nbsp;Screen</h2>
+   <p class="why">It gets an icon, opens like an app, and keeps your plan from being erased. ${ENV.ios?"On iPhone, Safari and the Home Screen app keep separate data, so bring your plan with you.":""}</p>
+   ${ENV.ios?`<ol class="steps"><li><span>Tap <b>Copy my plan</b> below.</span></li><li><span>In Safari, tap <b>Share</b> ${SHARE_ICON}, then <b>Add to Home Screen</b>, then <b>Add</b>.</span></li><li><span>Open Last Cup from the icon, tap <b>Bring your plan over</b>, then <b>Paste</b>.</span></li></ol>
+   <div class="bkbtns"><button class="primary" id="inCopy">Copy my plan</button></div><p class="note" id="bkmsg" aria-live="polite"></p>`:installSteps()}
+   <p style="margin-top:10px"><button class="linkbtn u" id="inLater">Not now</button></p>`);
+  if($("#inCopy"))$("#inCopy").onclick=()=>{const txt=bkText();state.lastBackup=todayIso();save();
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>bkMsg("Plan copied. Now add Last Cup to your Home Screen.")).catch(()=>bkMsg("Couldn't copy here. Use Menu › Back up or restore instead."));else bkMsg("Couldn't copy here. Use Menu › Back up or restore instead.")};
+  $("#inLater").onclick=()=>{nudgeSnooze("inst",7);closeSheet();render()};
+}
+
+/* Milestones: saved when earned, shown once on the done screen, listed on Progress, shareable as an image */
+const MS_ORDER=["start","cut25","onemug","half","level","free1","free7","free30"];
+function msWhat(k,su){
+  const base=baseMg(su),d=state.ms&&state.ms[k],mg=d?dayMg(su,d):null,n=d?freeRun(su,d):0;
+  const from=`From ${Math.round(base)} mg a day to ${Math.round(mg||0)} mg.`;
+  return({start:{h:"Day one, done.",s:"I started quitting coffee, one line at a time."},
+    cut25:{h:"Down 25%.",s:from},
+    onemug:{h:"Down to one mug.",s:`From ${su.mugs} mugs a day to one.`},
+    half:{h:"Half the caffeine.",s:from},
+    level:{h:"At my level.",s:`Down to ${isCut(su)?su.goal.mg:0} mg a day, from ${Math.round(base)}.`},
+    free1:{h:"First coffee-free day.",s:"No coffee today. The line reached the bottom of the mug."},
+    free7:{h:"A week coffee free.",s:`${Math.max(7,n)} days without coffee.`},
+    free30:{h:"30 days coffee free.",s:`${Math.max(30,n)} days without coffee.`}})[k]}
+function msCheck(dt,quiet){
+  const su=state.setup,l=state.logs[dt];if(!su||!l)return null;
+  const base=baseMg(su),mg=dayMg(su,dt),got=[];state.ms=state.ms||{};
+  const add=k=>{if(!state.ms[k]){state.ms[k]=dt;got.push(k)}};
+  add("start");
+  if(base&&mg<=base*.75)add("cut25");
+  if(base&&mg<=base*.5)add("half");
+  if(su.mugs>1&&l.mugs>0&&l.mugs<=1&&logFill(l)>0)add("onemug");
+  if(isCut(su)){if(diff(su.start,dt)>=1&&mg<=su.goal.mg)add("level")}
+  else if(mg===0){add("free1");const n=freeRun(su,dt);if(n>=7)add("free7");if(n>=30)add("free30")}
+  if(!quiet)save();return got.length?got[got.length-1]:null}
+function msBackfill(){if(!state.setup||state.msInit)return;Object.keys(state.logs||{}).sort().forEach(k=>msCheck(k,true));state.msInit=true;save()}
+const MS_IC='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-3 4 3 4H5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+function msToday(){const t=todayIso();if(!state.ms)return null;const ks=MS_ORDER.filter(k=>k!=="start"&&state.ms[k]===t);return ks.length?ks[ks.length-1]:null}
+function msListHTML(su){
+  const ks=MS_ORDER.filter(k=>state.ms&&state.ms[k]);if(!ks.length)return "";
+  return `<section aria-labelledby="msH"><div class="sec-head"><h2 class="eyebrow" id="msH">Milestones</h2><span class="muted num" style="font-size:12px">${ks.length} of ${MS_ORDER.filter(k=>isCut(su)?!/^free/.test(k):k!=="level").length}</span></div>
+   <ul class="mslist">${ks.map(k=>`<li><span><b>${msWhat(k,su).h}</b><small>${fmt(state.ms[k],{month:"short",day:"numeric"})}</small></span><button class="linkbtn u" data-msshare="${k}">Share</button></li>`).join("")}</ul></section>`}
+
+/* Share cards: drawn on a canvas so they work offline and need no server */
+async function fontsReady(){try{await Promise.all([document.fonts.load('900 120px Archivo'),document.fonts.load('800 36px Archivo'),document.fonts.load('400 44px "Source Serif 4"')])}catch(e){}}
+function wrapText(x,str,left,y,maxW,lh){const words=str.split(" ");let line="";const lines=[];for(const w of words){const tst=line?line+" "+w:w;if(x.measureText(tst).width>maxW&&line){lines.push(line);line=w}else line=tst}lines.push(line);
+  if(lines.length>1&&lines[lines.length-1].split(" ").length<2){const prev=lines[lines.length-2].split(" ");lines[lines.length-1]=prev.pop()+" "+lines[lines.length-1];lines[lines.length-2]=prev.join(" ")}
+  lines.forEach((l,i)=>x.fillText(l,left,y+i*lh));return lines.length}
+function cardMug(x,cx,top,fillPct){ // simple mug with an orange line, matching the app's drawing
+  const w=300,h=330,l=cx-w/2;x.save();x.lineWidth=14;x.strokeStyle="#111";x.lineJoin="round";
+  const f=Math.max(0,Math.min(100,fillPct)),lvl=top+24+(h-36)*(1-f/100);x.fillStyle="#111";x.beginPath();x.moveTo(l,lvl);x.lineTo(l+w,lvl);x.lineTo(l+w,top+h-40);x.quadraticCurveTo(l+w,top+h,l+w-40,top+h);x.lineTo(l+40,top+h);x.quadraticCurveTo(l,top+h,l,top+h-40);x.closePath();x.fill();
+  x.beginPath();x.moveTo(l,top);x.lineTo(l,top+h-40);x.quadraticCurveTo(l,top+h,l+40,top+h);x.lineTo(l+w-40,top+h);x.quadraticCurveTo(l+w,top+h,l+w,top+h-40);x.lineTo(l+w,top);x.stroke();
+  x.beginPath();x.moveTo(l+w,top+70);x.bezierCurveTo(l+w+110,top+70,l+w+110,top+220,l+w,top+220);x.stroke();
+  x.strokeStyle="#e8480c";x.lineWidth=9;x.setLineDash([26,18]);x.beginPath();x.moveTo(l-36,lvl);x.lineTo(l+w+36,lvl);x.stroke();x.restore()}
+async function drawCard(eyebrow,head,sub,fillPct){
+  await fontsReady();const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+  const D='Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif',S='"Source Serif 4", Georgia, serif';
+  x.fillStyle="#fff";x.fillRect(0,0,1080,1350);
+  x.font=`900 46px ${D}`;let px=80;[["LAST","#111"],["/","#e8480c"],["CUP","#111"]].forEach(([t,c2])=>{x.fillStyle=c2;x.fillText(t,px,118);px+=x.measureText(t).width});
+  x.fillStyle="#111";x.fillRect(80,146,920,6);
+  cardMug(x,540,230,fillPct);
+  x.fillStyle="#e8480c";x.font=`800 34px ${D}`;x.fillText(eyebrow.toUpperCase(),80,670);
+  x.fillStyle="#111";let fs=124;x.font=`900 ${fs}px ${D}`;if(x.measureText(head).width>920*2){fs=100;x.font=`900 ${fs}px ${D}`}const n=wrapText(x,head,80,790,920,fs);
+  x.fillStyle="#333";x.font=`400 46px ${S}`;wrapText(x,sub,80,790+(n-1)*fs+80,920,60);
+  x.fillStyle="#111";x.fillRect(80,1176,920,3);x.font=`800 38px ${D}`;x.fillText("Quit coffee by the line on your mug.",80,1240);
+  x.fillStyle="#5a5a5a";x.font=`400 32px ${D}`;x.fillText(APP_URL.replace("https://","").replace(/\/$/,"")+" · free, no account",80,1292);
+  return c}
+async function shareCanvas(c,name,text){
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));let f=null;try{f=new File([blob],name,{type:"image/png"})}catch(e){}
+  if(f&&ENV.mobile&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:text+" "+APP_URL});return}catch(e){if(e&&e.name==="AbortError")return}}
+  sheetOpen(`<div class="eyebrow muted">Share</div><h2 id="sheetTitle">Your card</h2><img class="shareimg" src="${c.toDataURL("image/png")}" alt="${esc(text)}">
+   <p class="note">Press and hold the image to save or share it (on a computer, right-click it). Add the link so friends can make their own&nbsp;plan.</p>
+   <div class="bkbtns"><button class="secondary" id="shCopy">Copy the link</button></div><p class="note" id="shMsg" aria-live="polite"></p>`);
+  $("#shCopy").onclick=()=>{const v=text+" "+APP_URL;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>{$("#shMsg").textContent="Link copied."}).catch(()=>{$("#shMsg").textContent=v});else $("#shMsg").textContent=v}}
+async function shareMilestone(k){gc("/event/share-milestone");
+  const su=state.setup,m=msWhat(k,su);if(!m)return;const d=state.ms[k],l=d&&state.logs[d];
+  const c=await drawCard("Milestone",m.h,m.s,l?logFill(l):0);
+  shareCanvas(c,"last-cup-"+k+".png",m.h.replace(/\.$/,"")+" on my way off coffee. Make your own plan:")}
+async function sharePlan(){gc("/event/share-plan");
+  const su=state.setup,P=phases(su),end=fmt(addDays(su.start,P.total),{month:"long",day:"numeric"});
+  const c=await drawCard("My plan",isCut(su)?`At ${su.goal.mg} mg by ${end}.`:`Coffee free by ${end}.`,`${P.total} days, starting at ${Math.round(baseMg(su))} mg a day. A little less each day, never more than about 25% a week.`,planFor(su,Math.max(0,Math.min(P.total,diff(su.start,todayIso())))).fill);
+  shareCanvas(c,"last-cup-plan.png",(isCut(su)?"Cutting back on coffee":"Quitting coffee")+` by ${end}, by the line on my mug. Make your own plan:`)}
+
+/* Life after the plan: a daily one-tap check, a weekly relapse watch, and a kind word after a slip */
+let freeLogOpen=false;
+function freeHTML(su,P,ti){
+  const n=ti-P.total+1,sk=skippedMg(su),wk=n>=7&&n%7===0,last=MS_ORDER.filter(k=>state.ms&&state.ms[k]&&k!=="start").pop();
+  return `<div class="donebar"><span>Coffee free</span><span>Day ${n} since your plan ended</span></div>
+  <section class="donesec" aria-labelledby="frH">
+    ${DONE_MUG}
+    <h1 id="frH">Coffee free.</h1>
+    <p class="sum">${sk?`Since ${fmt(su.start,{month:"short",day:"numeric"})}, you've skipped ${skipTxt(sk).replace(" ","&nbsp;")}&nbsp;of&nbsp;caffeine.<br>`:""}Still coffee free today?</p>
+    <div class="freebtns"><button class="primary" id="frYes">Yes, coffee free</button><button class="secondary" id="frSome">I had some</button></div>
+    ${wk?`<div class="donenudge box" style="display:block;text-align:left"><b>Week ${n/7} after your plan.</b> Watch for "just today" or "I've earned it." In smokers, those thoughts faded after quitting and came back before a relapse. <button class="linkbtn u" id="frPlans">Your if-then plans ›</button></div>`
+      :last?`<p class="donenudge"><button class="linkbtn u" id="frShare" data-msshare="${last}" style="font-size:15px;font-weight:800">Share "${msWhat(last,su).h.replace(/\.$/,"")}" ›</button></p>`:""}
+  </section>`}
+function openSlip(){
+  sheetOpen(`<div class="eyebrow muted">Had some coffee?</div><h2 id="sheetTitle">A slip isn't a&nbsp;restart</h2>
+   <p class="why">One mug doesn't undo weeks of work. Go back to zero tomorrow, or if you're drinking it daily again, restart a short taper from where you are now.</p>
+   <div class="remedy"><h3>Watch the excuses</h3><p>"Just today." "It's a big meeting." In smokers, these thoughts faded after quitting and came back with relapse. Not yet studied in coffee. <span class="cite">(${srcLinks(["fotuhi2013"])})</span></p></div>
+   <div class="remedy"><h3>Miss the ritual?</h3><p>Keep the mug. Herbal tea or decaf keeps the habit. Decaf isn't zero: brewed decaf measured up to about 7 mg per 8 oz, and in one study it eased withdrawal more than water. <span class="cite">(${srcLinks(["mccusker2006","mills2023"])})</span></p></div>
+   <div class="bkbtns"><button class="primary" id="slZero">Back to zero tomorrow</button><button class="secondary" id="slTaper">Restart a short taper</button></div>`);
+  $("#slZero").onclick=closeSheet;
+  $("#slTaper").onclick=()=>{closeSheet();catchupForce="menu";cuDraft=null;tab="today";viewDate=null;editToday=false;render();window.scrollTo(0,0)}}
 
 /* ---------- Reaction check: 30 second touchscreen PVT (Basner 2017; Rogers 2013) ---------- */
 let RTS=null;
@@ -2771,7 +2998,7 @@ const OB_INTRO=[
  {eye:"Why it's hard",h:"You've tried before. <em>And the&nbsp;headaches&nbsp;won.</em>",rows:[["Headaches","Stop suddenly and about half get one. Fog and tiredness are common too."],["Tried before","Of people who sought help, 88% had already tried seriously to cut back."],["First cup","In 379 people, the first cup mostly undid overnight withdrawal."],["Excuses","In smokers, excuses faded after quitting and came back with a relapse. Not yet studied in coffee."]],s:["juliano2004","juliano2012","rogers2010","fotuhi2013"]},
  {eye:"How Last Cup works",h:"Science sets the&nbsp;pace. <em>It&nbsp;adapts as&nbsp;you&nbsp;go.</em>",rows:[["The pace","Your line drops a little each day, never more than about 25% a week, following Johns Hopkins taper trials."],["Every day","Rate headache, focus, mood and tiredness in a few taps."],["Every week","A check-in holds, slows or keeps your plan going."],["Hard days","Break glass or surf the urge, in the Help tab under the orange bolt."]],note:"The adapt rules are Last Cup's own. Urge surfing was tested in smokers, not yet with coffee.",s:["evatt2016","webmd","couturier1997","bowen2009"]}
 ];
-const OB_STEPS=1+OB_INTRO.length+8+1; // welcome, intro, 4 plan questions, sensitivity, goal, why cut back, why you drink it, reveal
+const OB_STEPS=1+OB_INTRO.length+7+1; // welcome, intro, 4 plan questions, the medicine and pregnancy question (kept in setup for safety, Ben Dec 8), goal, why cut back, reveal. The rest of the sensitivity screener and why-you-drink-it come later, as nudges on days 2 and 3.
 /* back up and restore: a JSON copy of state that survives deleting the app */
 const bkText=()=>JSON.stringify({app:"last-cup",v:1,exported:new Date().toISOString(),data:state});
 const bkName=()=>"last-cup-backup-"+todayIso()+".json";
@@ -2816,8 +3043,9 @@ function bkSheet(){
    <div class="remedy"><h3>Restore</h3><p>Load a backup to bring everything back on this device. It replaces what is here now.</p>
     <div class="bkbtns"><label class="secondary" for="bkfile" style="text-align:center;cursor:pointer">Choose backup file</label></div><input type="file" id="bkfile" accept=".json,application/json,text/plain" hidden>
     <textarea class="bkta" id="bkin" rows="3" placeholder="Or paste backup text here" aria-label="Paste backup text"></textarea>
-    <div class="bkbtns"><button class="secondary" id="bkPaste">Restore pasted text</button></div><div id="bkc" aria-live="polite"></div></div>`);
-  if($("#bkSave")){$("#bkSave").onclick=bkFile;$("#bkCopy").onclick=bkCopy}
+    <div class="bkbtns">${navigator.clipboard&&navigator.clipboard.readText?`<button class="primary" id="bkClip">Paste</button>`:""}<button class="secondary" id="bkPaste">Restore pasted text</button></div><div id="bkc" aria-live="polite"></div></div>`);
+  if($("#bkSave")){$("#bkSave").onclick=()=>{state.lastBackup=todayIso();save();bkFile()};$("#bkCopy").onclick=()=>{state.lastBackup=todayIso();save();bkCopy()}}
+  if($("#bkClip"))$("#bkClip").onclick=()=>{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(v=>{$("#bkin").value=v;bkCheck(v)}).catch(()=>bkCheck(""));else bkCheck("")};
   $("#bkPaste").onclick=()=>bkCheck($("#bkin").value);
   $("#bkfile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bkCheck(r.result);r.onerror=()=>bkCheck("");r.readAsText(f);e.target.value=""};
 }
@@ -2921,13 +3149,13 @@ function renderOnboardingBody(){
       <div class="ob-body">
         <div class="ob-art">${mugSVG(80,55)}</div>
         <h1>Your last cup&nbsp;starts&nbsp;<em>here.</em></h1>
-        <p class="lede">You've tried before, and withdrawal won. This time a line on your mug drops a little each day, the plan adapts to how you feel, and help is one tap away on hard days.</p>
+        <p class="lede"><b>Quit coffee by the line on your mug.</b> No milligram math. It drops a little each day, the plan adapts to how you feel, and help is one tap away on hard&nbsp;days.</p>
       </div>
-      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">2 short cards, then 8 quick questions · Your data stays on this device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">Moving from another device? <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">Restore a backup</button></p>`}</div>
+      <div class="ob-foot"><button class="primary" id="obNext">Get started</button><p class="note">2 short cards, then 7 quick questions · Free, no account, your data stays on&nbsp;this&nbsp;device</p>${ob.preview?"":`<p class="note" style="text-align:center;margin-top:2px">${ENV.standalone?"Started in the browser first?":"Moving from another device?"} <button class="linkbtn" id="obRestore" style="font-size:12px;padding:0">${ENV.standalone?"Bring your plan over":"Restore a backup"}</button></p>`}</div>
     </div>`;
     wirePv();
     if($("#obRestore"))$("#obRestore").onclick=bkSheet;
-    $("#obNext").onclick=()=>{if(!ENV.standalone&&!ob.installSeen){ob.install=true}else ob.step=1;renderOnboarding();window.scrollTo(0,0)};
+    $("#obNext").onclick=()=>{ob.step=1;renderOnboarding();window.scrollTo(0,0)};
     return;
   }
   if(st<=nI){
@@ -2936,7 +3164,7 @@ function renderOnboardingBody(){
     foot=`<button class="primary" id="obNext">${st===nI?"Set up my plan":"Next"}</button>`;
   }else if(st===nI+1){
     const oz=[8,12,16,20];
-    body=`<div class="eyebrow muted">Your mug · 1 of 8</div><h1>How big is&nbsp;your&nbsp;mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
+    body=`<div class="eyebrow muted">Your mug · 1 of 7</div><h1>How big is&nbsp;your&nbsp;mug?</h1><p class="lede">Most home mugs hold 10 to 14 oz. Check the bottom, or measure it once with a measuring cup.</p>
       <div class="ozgrid">${oz.map(o=>`<button data-oz="${o}" aria-pressed="${su.mugOz===o}"><b>${o} oz</b><small>${{8:"Small",12:"Standard",16:"Large",20:"Travel"}[o]}</small></button>`).join("")}</div>
       <div class="inline" style="margin-top:8px"><label for="obOz" class="note" style="margin:0">Other size</label><input type="number" id="obOz" min="2" max="40" step="1" value="${oz.includes(su.mugOz)?"":su.mugOz}" placeholder="oz"> oz</div>
       <div class="eyebrow muted" style="margin-top:16px">How will you measure each day?</div>
@@ -2944,14 +3172,14 @@ function renderOnboardingBody(){
       <p class="note" style="margin-top:6px">${UNIT_OPTS.find(o=>o[0]===(ob.unit||"pct"))[2]}. You can switch any day.</p>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+2){
-    body=`<div class="eyebrow muted">Your pour · 2 of 8</div><h1>How full do you usually pour it?</h1>
+    body=`<div class="eyebrow muted">Your pour · 2 of 7</div><h1>How full do you usually pour it?</h1>
       <div class="ob-art" id="obMug">${mugSVG(su.fill,su.fill)}</div>
       <div class="control" style="grid-template-columns:1fr 56px"><input type="range" id="obFill" min="30" max="100" step="5" value="${su.fill}" aria-label="Usual fill percent"><output class="num" id="obFillOut" style="font-size:20px">${su.fill}%</output></div>
       ${(ob.unit||"pct")!=="pct"?`<p class="note" id="obFillU">That's about ${amtTxt(su.fill,ob.unit,su.mugOz)} in a measuring cup.</p>`:""}`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+3){
     const mugs=n=>[...Array(Math.ceil(n)).keys()].map(i=>`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 6v15q0 4 4 4h10q4 0 4-4V6" fill="${i<Math.floor(n)?"#111":"none"}" stroke="#111" stroke-width="2"/><path d="M23 10c5 0 5 7 0 7" fill="none" stroke="#111" stroke-width="2"/>${i>=Math.floor(n)?'<path d="M5 15h18v6q0 4-4 4H9q-4 0-4-4z" fill="#111"/>':""}</svg>`).join("");
-    body=`<div class="eyebrow muted">Your habit · 3 of 8</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
+    body=`<div class="eyebrow muted">Your habit · 3 of 7</div><h1>How many mugs a day?</h1><p class="lede">Count a typical day. Half mugs are fine.</p>
       <div class="bigstep"><button id="obMinus" aria-label="Fewer mugs">−</button><span class="v num" id="obMugs">${su.mugs}</span><button id="obPlus" aria-label="More mugs">+</button></div>
       <div class="mugrow" id="obMugRow">${mugs(su.mugs)}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
@@ -2959,38 +3187,30 @@ function renderOnboardingBody(){
     window._obMugs=mugs;
   }else if(st===nI+4){
     const opts=[[95,"Typical home brew","about 95 mg per 8 oz"],[120,"Stronger than average","120 mg per 8 oz"],[150,"Very strong or coffee shop","150 mg per 8 oz"]];
-    body=`<div class="eyebrow muted">Your coffee · 4 of 8</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
+    body=`<div class="eyebrow muted">Your coffee · 4 of 7</div><h1>How strong is it?</h1><p class="lede">Not sure? Pick typical. One lab found the same shop's coffee ranged from 259 to 564 mg per 16 oz on different days, so this is an estimate either way.</p>
       <div class="choice">${opts.map(o=>`<button data-mg="${o[0]}" aria-pressed="${su.mg8===o[0]}">${o[1]} <small>${o[2]}</small></button>`).join("")}</div>
       <div class="cite" style="margin-top:8px">Source: ${srcLinks(["mccusker2003"])}</div>`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+5){
-    const pg2=ob.sensPage===1;
-    body=pg2?`<div class="eyebrow muted">Your sensitivity · 5 of 8 · part 2</div><h1 style="font-size:clamp(30px,5vh,44px)">Two more.</h1>
-      ${sensQuestionsHTML(ob.sens,SENS_Q.slice(2))}<div id="obSensRes">${sensResultMini(sensScore(ob.sens))}</div>`
-     :`<div class="eyebrow muted">Your sensitivity · 5 of 8</div><h1 style="font-size:clamp(30px,5.4vh,48px)">How does caffeine hit you?</h1>
-      <p class="lede">People differ a lot, partly because of genes. Four quick questions tailor your tips. Your taper speed won't change.</p>
-      ${sensQuestionsHTML(ob.sens,SENS_Q.slice(0,2))}`;
-    foot=pg2?`<button class="primary" id="obNext">${sensScore(ob.sens)?"Next":"Skip"}</button>`:`<button class="primary" id="obSensMore">Next</button>`;
+    const mq=SENS_Q.filter(q=>q.k==="meds"),mv=ob.sens.meds;
+    body=`<div class="eyebrow muted">Your health · 5 of 7</div><h1 style="font-size:clamp(30px,5.4vh,48px)">One safety&nbsp;question.</h1>
+      <p class="lede">Pregnancy and some medicines slow how fast your body clears caffeine, and a few medicines interact with&nbsp;it.</p>
+      ${sensQuestionsHTML(ob.sens,mq)}
+      ${mv==="yes"||mv==="unsure"?`<div class="sensc" aria-live="polite"><b class="h">Check with your doctor or&nbsp;pharmacist&nbsp;first.</b><p style="font-family:var(--body);font-size:15px;line-height:1.4;margin:4px 0 0">Cutting caffeine can change how some medicines act. Ask before you start, and tell them your plan.</p></div>`:""}`;
+    foot=`<button class="primary" id="obNext">${mv?"Next":"Skip"}</button>`;
   }else if(st===nI+6){
     ob.goal=ob.goal||{type:"quit"};
     const sv=sensScore(ob.sens),flag=sv&&sv.level!=="typical",T=goalTargets(su);
     if(ob.goal.type==="cut"&&!T.some(t=>t[0]===ob.goal.mg))ob.goal.mg=T.length?(flag&&T.some(t=>t[0]===100)?100:T[0][0]):0;
-    body=`<div class="eyebrow muted">Your goal · 6 of 8</div><h1 style="font-size:clamp(30px,5.6vh,48px)">Quit, or cut back?</h1>
+    body=`<div class="eyebrow muted">Your goal · 6 of 7</div><h1 style="font-size:clamp(30px,5.6vh,48px)">Quit, or cut back?</h1>
       ${goalPickHTML(ob.goal,T,flag)}`;
     foot=`<button class="primary" id="obNext">Next</button>`;
   }else if(st===nI+7){
     ob.qw=ob.qw||{k:""};
-    body=`<div class="eyebrow muted">Your why · 7 of 8</div><h1 style="font-size:clamp(28px,5vh,46px)">Why cut back <em>now?</em></h1>
+    body=`<div class="eyebrow muted">Your why · 7 of 7</div><h1 style="font-size:clamp(28px,5vh,46px)">Why cut back <em>now?</em></h1>
       ${ob.qw.k?"":`<p class="lede" style="font-size:clamp(14px,1.9vh,16px);margin:0">In studies of people cutting back, health, sleep and not wanting to depend on caffeine came up most. Pick the one that matters to you.</p>`}
       ${qwPickHTML(ob.qw)}${ob.qw.k?qwFindingHTML(ob.qw)+qwOwnHTML(ob.qw):`<div class="cite" style="margin-top:8px">Sources: ${srcLinks(["juliano2012","rodda2020"])}</div>`}`;
-    foot=`<button class="primary" id="obNext">${ob.qw.k?"Next":"Skip"}</button>`;
-  }else if(st===nI+8){
-    ob.why=ob.why||[];
-    body=`<div class="eyebrow muted">Why you drink it · 8 of 8</div><h1 style="font-size:clamp(28px,5vh,44px)">What keeps you reaching for&nbsp;it?</h1>
-      ${ob.why[0]?"":`<p class="lede">Pick the one that pulls hardest. Researchers found these six reasons people drink caffeine. Your daily tips will follow it.</p>`}
-      <div class="pick2">${whyPickHTML(ob.why)}</div><div class="cite" style="margin-top:6px">Source: ${srcLinks(["mccq2018"])}</div>
-      ${ob.why[0]?reasonFindingHTML(ob.why[0]):""}`;
-    foot=`<button class="primary" id="obNext">${ob.why.length?"Build my plan":"Skip and build my plan"}</button>`;
+    foot=`<button class="primary" id="obNext">${ob.qw.k?"Build my plan":"Skip and build my plan"}</button>`;
   }else{
     const start=ob.startTomorrow?addDays(todayIso(),1):todayIso();
     const tmp={...su,start,goal:ob.goal&&ob.goal.type==="cut"?{...ob.goal}:undefined};const saveAdj=state.adj;state.adj=[];_pc={k:null};
@@ -3003,7 +3223,7 @@ function renderOnboardingBody(){
       <div class="reveal-date">${isCut(tmp)?`At ${tmp.goal.mg} mg a day by`:"Coffee free by"} <span>${end.replace(/ /g,"\u00a0")}.</span></div>
       <p class="lede">${P.total} days (about ${Math.round(P.total/7)} weeks), starting at ${mgTxt(baseMg(su))} a day. Never more than about a 25% cut per week.</p>
       <div class="minichart"><svg viewBox="0 0 300 104" font-family="Archivo, sans-serif" aria-label="Daily coffee falling to zero over ${N} days"><line x1="8" x2="292" y1="84.5" y2="84.5" stroke="#111"/>${bars}<text x="10" y="100" font-size="10" fill="#5a5a5a">${fmt(start,{month:"short",day:"numeric"})}</text><text x="290" y="100" font-size="10" text-anchor="end" fill="#e8480c" font-weight="700">${end}</text></svg></div>
-      <div class="pre" style="margin:12px 0 10px"><div class="eyebrow muted">Day 1</div><b>${(ob.unit||"pct")==="pct"?`Fill your mug to ${d0.fill}%`:`Pour ${amtTxt(d0.fill,ob.unit,su.mugOz)} into your mug`}${d0.mugs>1?`, ${d0.mugs} times`:""}, and finish by ${(()=>{const r=sensScore(ob.sens);return r&&r.level==="high"?"10 am":"noon"})()}.</b></div>
+      <div class="pre" style="margin:12px 0 10px"><div class="eyebrow muted">Day 1</div><b>${(ob.unit||"pct")==="pct"?`Fill your mug to ${d0.fill}%`:`Pour ${amtTxt(d0.fill,ob.unit,su.mugOz)} into your mug`}${d0.mugs>1?`, ${d0.mugs} times`:""}.</b></div>
       <div class="eyebrow muted" style="margin-top:4px">Start</div>
       <div class="seg2" role="group" aria-label="Start date"><button id="obToday" aria-pressed="${!ob.startTomorrow}">Today</button><button id="obTom" aria-pressed="${ob.startTomorrow}">Tomorrow</button></div>`;
     foot=`<button class="primary" id="obNext">${ob.preview?"Finish preview":"Start my plan"}</button><p class="note">Not medical advice. If you are pregnant, take lithium, clozapine or another psychiatric medicine, take ADHD or heart medication, or have an anxiety disorder, check your plan with a clinician.</p>`;
@@ -3012,8 +3232,7 @@ function renderOnboardingBody(){
   noOrphans($("#app"));
   const go=n=>{ob.step=n;renderOnboarding();window.scrollTo(0,0)};
   wirePv();
-  $("#obBack").onclick=()=>{if(st===nI+5&&ob.sensPage===1){ob.sensPage=0;renderOnboarding();return}if(st===nI+6)ob.sensPage=1;go(Math.max(0,st-1))};
-  if($("#obSensMore"))$("#obSensMore").onclick=()=>{ob.sensPage=1;renderOnboarding()};
+  $("#obBack").onclick=()=>go(Math.max(0,st-1));
   if($("#obSkip"))$("#obSkip").onclick=()=>go(nI+1);
   document.querySelectorAll("[data-oz]").forEach(b=>b.onclick=()=>{su.mugOz=+b.dataset.oz;renderOnboarding()});
   if($("#obOz"))$("#obOz").onchange=e=>{const v=+e.target.value;if(v>=2&&v<=40){su.mugOz=v;renderOnboarding()}};
@@ -3036,7 +3255,8 @@ function renderOnboardingBody(){
     if(ob.why&&ob.why.length)state.why=[...ob.why];
     if(ob.qw&&ob.qw.k)state.quitWhy={k:ob.qw.k,own:(ob.qw.own||"").trim().slice(0,80)};
     if(ob.unit)state.unit=ob.unit;
-    save();viewDate=null;draft=null;_pc={k:null};render();window.scrollTo(0,0);
+    if(ob.sens&&ob.sens.meds)state.sensMeds=ob.sens.meds;
+    save();gc("/event/plan-started");viewDate=null;draft=null;_pc={k:null};render();window.scrollTo(0,0);
   };
 }
 function renderInstallStep(){
@@ -3243,6 +3463,7 @@ function fridgeSVG(su){
   g+=t(L,64,'LAST<tspan fill="#e8480c">/</tspan>CUP','font-size="15" font-weight="900" letter-spacing="-.2"');
   g+=t(R,64,`${startD} to ${endD} · ${endLabel(su).toLowerCase()} ${endD}`,'font-size="12" text-anchor="end" fill="#5a5a5a"');
   g+=`<line x1="${L}" x2="${R}" y1="76" y2="76" stroke="#111" stroke-width="2.5"/>`;
+  g+=t(R,96,"Make your own plan: "+APP_URL.replace("https://","").replace(/\/$/,""),'font-size="11" text-anchor="end" fill="#5a5a5a"');
   g+=t(L,140,"Fill line.",'font-size="62" font-weight="900" letter-spacing="-1.5"');
   g+=t(L,170,curUnit()==="pct"?`Fill your ${su.mugOz} oz mug to the day's line. One box per mug: tick each one as you drink it.`:`Measure the day's amount in ${{ml:"milliliters",oz:"ounces",cup:"cups"}[curUnit()]}, pour it in your mug. One box per cup: tick each one.`,'font-size="14" fill="#333"');
   // bar chart
@@ -3288,6 +3509,7 @@ function openFridge(){
 }
 function closeFridge(){$("#fridge").classList.remove("open");document.body.classList.remove("printing");const b=$("#fridgeBtn");if(b)b.focus()}
 $("#fridgeClose").onclick=closeFridge;
+$("#fridgeShare").onclick=()=>{closeFridge();sharePlan()};
 $("#fridgeImg").onclick=()=>{
   const svg=fridgeSVG(state.setup),img=new Image(),btn=$("#fridgeImg");
   btn.textContent="Making image…";
