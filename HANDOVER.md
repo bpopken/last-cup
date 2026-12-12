@@ -67,6 +67,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 - **Catch-up:** `needCatchup` is true when 3 or more plan days in a row have no log, break glass or catch-up answer (`lastActive`). Today then shows `catchupHTML` ("How much do you drink now?") instead of Log. `catchupRestart` adds an `adj` entry with `cu:true` and `top` (so a restart can sit above the original fill), at a rate of at most 25% of the new level a week, and closes the missed weekly check-ins. A check-in with 0 logs shows "No logs" and offers the same screen (`catchupForce`).
 - **Past days:** `openPastDays(o)` lists plan days before today, newest first (14, then "Show earlier days"; `{week:w}` for one week, with `back` to return to the check-in). `openPastDay(day,back)` is the small editor in the sheet: fill, mugs, Log or Update, and "How did you feel?" once logged (`openFeel(day,back)` returns to it). Saving keeps symptoms and never changes the plan or today. Entry points: the done screen's third link ("Add yesterday" when yesterday is empty, else "Past days"), the date on Today's log screen, "Missed a day? Fill it in" under the Progress chart, Menu › Your plan › Past days, "Fill in missed" in the weekly check-in, and the catch-up's "I kept to the plan, I just didn't log". The ‹ › arrows on Today still work too.
 - **Mug drop:** when today and the 2 days before were all logged with fewer mugs than planned, `lockCheck` sets `drop`. It waits for day 3, not 2, so the 20 to 51 hour withdrawal peak after the drop has passed before the plan locks it in (clinical review, Dec 8, 2026). The done screen then shows "Down to one mug? Make that your plan" ahead of the headache nudge, and the lock-in sheet is worded for mugs. Menu › Your plan › What you drink now opens the catch-up screen any time (`catchupForce="menu"`): it restarts from tomorrow if today is logged and leaves check-ins alone.
+- **Headaches following cuts (Dec 12, 2026):** `headPattern()` counts days in the last 2 weeks rated moderate or worse (or kind `eyes`) that fall on or within 2 days after a logged caffeine drop of more than 2 mg, counting only days after `headSlowed`. At 3 (`HEAD_PATTERN_N`), and when `slowerPreview` allows, `headNudge()` puts "Headaches are following your cuts. Adjust your taper?" on the done screen (after the mug-drop nudge, before "Headache today?") and in the Progress headache section. Both open `openTaperAdj`: smaller steps from tomorrow, or hold 3 days then smaller steps, with `lockMini` (flip labels) and finish dates. If the new finish is past the first plan's finish (`origSu`), a confirm screen shows both dates. Applying sets `headSlowed`; Keep my plan snoozes 7 days (`headAskUntil`). The threshold is the app's own rule and says so on screen. Test: `test_head_taper.py`.
 - **Last step before zero:** for quit plans, on the day before zero the done screen offers "Zero tomorrow. Not ready? Hold this level 3 days" (`openLastHold`). The hold is `applyAdj({start,hold:3,rate},ti+1)`. Either answer sets `lastHoldAsked`, so it asks once.
 - `mgOf`, `cupLbl`, `logFill`, `isCut`, `endLabel` and `planNow()` (today's state, whether you're holding, current rate) are helpers.
 
@@ -90,6 +91,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `catchup` | Last catch-up answer `{date, mg, restart}` or `{date, kept}`. Counts as activity, so Today doesn't ask again |
 | `lockStack`, `lockAskAfter` | Lock-in history (the `adj` snapshot before each lock) and when to ask again |
 | `headAskUntil`, `zeroAskUntil` | Snooze dates for nudges |
+| `headSlowed` | Date the plan was last slowed from the headache screen; earlier headache days stop counting toward the nudge |
 | `lastHoldAsked` | Date the last-step hold was offered and answered |
 | `askTriggers` | Whether to ask questions after surfing |
 | `surfIntro`, `onboarded`, `factIdx`, `unit` | Flags, the rotating finding, how you measure your pour (%, ml, oz or cups) |
@@ -132,15 +134,16 @@ Every screen fits without scrolling, with Next pinned.
   - **At most one nudge**, in this order:
     1. "Keep going to zero?" (cut-back users at their level), or for quit plans on the day before zero, "Zero tomorrow. Not ready? Hold this level 3 days"
     2. "Down to one mug? Make that your plan" (3 days at fewer mugs)
-    3. "Headache today? What helps"
-    4. "3 days under target. Lock in the lower level"
-    5. after 5 pm, "How did today go? Add a note"
-    6. "Got 30 seconds? Check your reaction time"
+    3. "Headaches are following your cuts. Adjust your taper?" (3 moderate or worse headache days within 2 days of a cut, last 2 weeks)
+    4. "Headache today? What helps"
+    5. "3 days under target. Lock in the lower level"
+    6. after 5 pm, "How did today go? Add a note"
+    7. "Got 30 seconds? Check your reaction time"
 
 **Progress**
 - **The main chart** (`drawChart`): three series with direct labels, no legend: "Original plan" (dashed gray), "Latest plan" (solid) and "You" (orange logs). With no changes to the plan, one line labelled "Plan". The tooltip and table add the original where it differs. The break-glass and keep-going cards sit below the chart. (The older "Before lock-in" ghost line was replaced by the original plan line, Dec 8, 2026.)
 - **Weekly check-in** shows the same chart in compact form (`{compact:true,week:w}`), with the week being checked shaded.
-- **Headaches:** a section with a caffeine strip above headache bars by kind, a count by kind, and a smaller-steps suggestion.
+- **Headaches:** a section with a caffeine strip above headache bars by kind, a count by kind, and a smaller-steps suggestion. The caffeine strip sits in its own band below the CAFFEINE label, and its start and end values try above, below and beside their dot until they touch no line, dot or label (Dec 12, 2026).
 - **The rest:** craving stats, the focus test (now led by the reaction check experiment chart) and the weekly check-in.
 
 **Help tab** (orange bolt; Craving and Help were merged)
@@ -227,6 +230,7 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 `test_today_no_bg.py` checks that Today never mentions break glass, even on a break-glass day, and that the Progress card still shows.
 
 `test_past_days.py` checks every Past days entry point, saving and updating a past day (symptoms kept, plan and today untouched), the check-in round trip, and fit at the three sizes.
+`test_head_chart.py` checks the Progress headache chart with 7 data shapes (falling, rising, a late drop, zigzag, flat low, a gap, the seed) at the three sizes: the caffeine line, its dots and its values never touch a label or each other, stay inside the chart, and no text is under 10 px.
 
 `test_catchup.py` checks the catch-up screen after missed days, a check-in with 0 logs, and that the check-in symptom rows never overlap.
 
