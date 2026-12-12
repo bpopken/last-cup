@@ -215,6 +215,8 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .lockrow b{display:block;font-size:16px;font-weight:800}.lockrow small{display:block;font-size:13px;color:var(--ink-2)}
 .donelinks{display:flex;justify-content:center;gap:22px;margin:0 0 6px}
 .donelinks .linkbtn{font-size:13px;color:var(--ink-2)}
+.donelinks{flex-wrap:wrap;column-gap:clamp(10px,3.8vw,22px)}
+.donelinks .linkbtn{white-space:nowrap}
 @media (max-height:720px){.donesec svg.donemug{width:72px;height:66px}.donesec .sum{font-size:16px}.tmline{margin-top:14px}.donenudge{margin-top:14px}}
 .rtx{position:fixed;inset:0;z-index:60;background:#111;color:#fff;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 24px);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .rtx.open{display:flex}
@@ -297,6 +299,21 @@ body.today #app>.donesec{flex:1 0 auto;display:flex;flex-direction:column;justif
 .dueline{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;background:var(--ink);color:var(--paper);border:0;border-radius:2px;padding:12px 14px;margin:0 0 14px;font-size:14px;text-align:left;min-height:44px}
 .dueline b{font-weight:900}
 .feelrow{text-align:center;margin:10px 0 0}
+.pdlist{list-style:none;margin:6px 0 0;padding:0;border-top:1.5px solid var(--ink)}
+.pdlist li{border-bottom:1px solid var(--rule)}
+.pdlist button{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:8px 2px;text-align:left;font-size:15px}
+.pdlist button>span:first-child{display:flex;flex-direction:column;gap:1px}
+.pdlist small{font-size:12px;color:var(--ink-2)}
+.pdlist button>span:last-child{font-weight:700;font-size:14px;text-align:right;white-space:nowrap}
+.pdlist button>span.pdmiss{font-weight:400;color:var(--ink-2);font-style:italic}
+.pdlist i{font-style:normal;margin-left:8px;color:var(--ink-2)}
+.pdmug{display:flex;justify-content:center;margin:2px 0}
+.pdmug svg{height:150px;width:auto;max-width:100%}
+.datenav .pdlink,.today .datenav .pdlink{width:auto;height:auto;border:0;border-radius:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1.5px;position:relative}
+.datenav .pdlink::before,.today .datenav .pdlink::before{content:"";position:absolute;inset:-12px -10px}
+.datenav .pdlink:disabled{text-decoration:none;cursor:default;opacity:1}
+.pdrow{margin:6px 0 0}
+.ci-grid .linkbtn{display:block;font-size:13px;margin-top:2px;padding:0;min-height:0}
 #sheet .sx{margin-top:6px}
 .subrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .unitcyc{flex:none;border:1.5px solid var(--ink);background:var(--paper);min-width:64px;min-height:44px;padding:0 10px;border-radius:999px;font-weight:800;font-size:13px}
@@ -1207,7 +1224,7 @@ function render(){
   <section aria-labelledby="todayH" class="todaysec">
     <div class="datenav">
       <button id="prev" aria-label="Previous day" ${d<=0?"disabled":""}>‹</button>
-      <div class="d"><div id="todayH">${viewDate===t?"Today":fmt(viewDate)}</div><div class="muted num" style="font-weight:400;font-size:12px">${viewDate===t?fmt(viewDate)+" · ":""}Day ${d+1} · ${plan.phase}</div></div>
+      <div class="d"><div><button class="pdlink" id="pdNav" aria-label="${viewDate===t?"Today":fmt(viewDate)}. Open past days" ${d<=0&&viewDate===t?"disabled":""}><span id="todayH">${viewDate===t?"Today":fmt(viewDate)}</span></button></div><div class="muted num" style="font-weight:400;font-size:12px">${viewDate===t?fmt(viewDate)+" · ":""}Day ${d+1} · ${plan.phase}</div></div>
       <button id="next" aria-label="Next day" ${viewDate===t?"disabled":""}>›</button>
     </div>
     <p class="instruction">${instr}</p>
@@ -1236,6 +1253,7 @@ function render(){
     <div class="sec-head"><h2 class="eyebrow" id="chartH">${amtU()==="mg"?"Caffeine":"Coffee"} per day</h2><button type="button" class="amt amtunit" data-amv="" aria-label="Showing ${AMT_NAME[amtU()]}. Tap to switch.">${amtU()==="mg"?"mg":amtU()+" of coffee"}</button></div>
     <div class="chartbox" id="chartbox"><div class="tip" id="tip"></div></div>
     <details><summary>Show as table</summary><div id="tbl"></div></details>
+    ${todayIdx>=1?`<p class="pdrow"><button class="linkbtn u" id="pdProg">${pdMissed(pdDays().slice(0,PD_N))?"Missed a day? Fill it in ›":"Edit past days ›"}</button></p>`:""}
     ${lockRowHTML(su,P)}
   </section>
   ${bgDayHTML(t)}
@@ -1293,6 +1311,7 @@ function render(){
   on("#hkNo",()=>{state.headAskUntil=addDays(todayIso(),7);save();render()});
   on("#hkYes",()=>{const N=planNow(),pv=N&&slowerPreview(N);if(pv){applySlower(N,pv);toast("Smaller steps from today")}render()});
   on("#fridgeBtn",openFridge);
+  on("#pdProg",()=>openPastDays());
   wireForYou();
   on("#kgYes",()=>{switchToQuit();draft=null;render()});
   on("#kgNo",()=>{state.zeroAskUntil=addDays(todayIso(),7);save();render()});
@@ -1302,6 +1321,7 @@ function render(){
   }else if(doneView){
     on("#editLog",()=>{editToday=true;render();window.scrollTo(0,0)});
     on("#feelBtn",()=>openFeel(t));
+    on("#pdBtn",()=>{const y=addDays(t,-1);if(!state.logs[y]&&!bgMg(y))openPastDay(y,()=>openPastDays());else openPastDays()});
     on("#tmBtn",()=>sheetOpen(`<div class="eyebrow muted">What to expect</div><h2 id="sheetTitle">Tomorrow</h2>${tomorrowHTML(su,P,todayIdx,L0)}`));
     on("#dnHead",()=>openHeadache(null,false));
     on("#dnRT",()=>openRT());
@@ -1321,6 +1341,7 @@ function render(){
     $("#dPlus").onclick=()=>{draft.mugs=Math.min(10,draft.mugs+.5);upd()};
     $("#logBtn").onclick=()=>{editToday=false;const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
     on("#feelBtn",()=>openFeel(viewDate));
+    on("#pdNav",()=>openPastDays());
   }
   if(tab==="progress")drawChart(su,P,todayIdx);
 }
@@ -1334,7 +1355,7 @@ const TAB_IC={
   learn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   help:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 13.5h5.5L9.5 22 19 10h-5.6z" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/></svg>'
 };
-function openFeel(day){
+function openFeel(day,back){
   const L=state.logs[day];if(!L)return;
   const sx={...(L.sx||{})};let hk=L.hk||null;
   const draw=()=>{sheetOpen(`<div class="eyebrow muted">Logged${day===todayIso()?"":" · "+fmt(day)}</div><h2 id="sheetTitle">${day===todayIso()?"How do you feel today?":"How did you feel?"}</h2>
@@ -1348,8 +1369,8 @@ function openFeel(day){
     document.querySelectorAll("#sheet [data-hkc]").forEach(b=>b.onclick=keep(()=>{hk=hk===b.dataset.hkc?null:b.dataset.hkc}));
     const saveFeel=()=>{state.logs[day].sx=sx;if(sx.head>=1&&hk)state.logs[day].hk=hk;else delete state.logs[day].hk;save();if(draft&&draft.date===day)draft.sx={...sx}};
     if($("#feelHk"))$("#feelHk").onclick=()=>{saveFeel();openHeadache(hk,false)};
-    $("#feelSave").onclick=()=>{saveFeel();closeSheet();render()};
-    $("#feelSkip").onclick=closeSheet;};
+    $("#feelSave").onclick=()=>{saveFeel();if(back){render();back()}else{closeSheet();render()}};
+    $("#feelSkip").onclick=back||closeSheet;};
   draw();$("#closeSheet").focus();
 }
 
@@ -1549,6 +1570,7 @@ function openMenu(){
    <div class="msec">Your plan</div><ul class="menu">
     <li><button data-m="goal">Your goal <small>${isCut(state.setup)?"Cut back to "+state.setup.goal.mg+" mg":"Quit"}</small></button></li>
     <li><button data-m="edit">Edit plan <small>${state.setup.mugOz} oz mug · ${state.setup.mugs} ${state.setup.mugs===1?"mug":"mugs"} a day</small></button></li>
+    <li><button data-m="past">Past days <small>${(()=>{const n=pdMissed(pdDays().slice(0,7));return n?n+" not logged this week":"Add or fix a log"})()}</small></button></li>
     <li><button data-m="level">What you drink now <small>Restart from your level</small></button></li>
     <li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1].replace(" of my mug","")}</small></button></li>
     <li><button data-m="rt">Reaction check <small>${(state.rt||[]).length?(state.rt.length)+" checks":"30 seconds"}</small></button></li>
@@ -1572,6 +1594,7 @@ function openMenu(){
     const m=b.dataset.m;
     if(m==="edit"){closeSheet();setupDraft={...state.setup};render();window.scrollTo(0,0)}
     else if(m==="fridge"){closeSheet();openFridge()}
+    else if(m==="past")openPastDays();
     else if(m==="level"){closeSheet();catchupForce="menu";cuDraft=null;tab="today";viewDate=null;editToday=false;render();window.scrollTo(0,0)}
     else if(m==="sens")openSensSheet();
     else if(m==="why")openWhySheet();
@@ -2295,7 +2318,7 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
     <button class="tmline" id="tmBtn"><b>Tomorrow</b> · ${tm} ›</button>
     ${nudge}
   </section>
-  <p class="donelinks"><button class="linkbtn u" id="editLog">Edit today's log</button><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt":"How do you feel?"}</button></p>`;
+  <p class="donelinks"><button class="linkbtn u" id="editLog">Edit today's log</button><button class="linkbtn u" id="feelBtn">${sxDone?"How you felt":"How do you feel?"}</button><button class="linkbtn u" id="pdBtn">${ti>=1&&!state.logs[addDays(t,-1)]&&!bgMg(addDays(t,-1))?"Add yesterday":"Past days"}</button></p>`;
 }
 
 /* ---------- Reaction check: 30 second touchscreen PVT (Basner 2017; Rogers 2013) ---------- */
@@ -3067,7 +3090,62 @@ function wireCatchup(su,MK){
   $("#cuPlus").onclick=()=>{cuDraft.mugs=Math.min(10,cuDraft.mugs+.5);upd()};
   document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{state.unit=b.dataset.unit;save();render()});
   $("#cuGo").onclick=()=>{const mg=catchupRestart(su,cuDraft.fill,cuDraft.mugs,catchupForce==="menu");catchupForce=false;cuDraft=null;draft=null;render();window.scrollTo(0,0);toast(mg>0?`Plan restarted from ${amtFmt(mg)} a day`:"You're coffee free. Nice work.")};
-  $("#cuKeep").onclick=()=>{if(catchupForce==="menu"){catchupForce=false;cuDraft=null;render();return}state.catchup={date:t,kept:true};save();catchupForce=false;cuDraft=null;render();toast("Plan kept. Tap ‹ to fill in missed days.")};
+  $("#cuKeep").onclick=()=>{if(catchupForce==="menu"){catchupForce=false;cuDraft=null;render();return}state.catchup={date:t,kept:true};save();catchupForce=false;cuDraft=null;render();openPastDays();toast("Plan kept. Fill in the days you missed.")};
+}
+/* ---------- Past days: add or fix a log for a day you missed (Dec 2026) ----------
+   A list of plan days before today, newest first, and a small editor in the sheet.
+   Filling in a day never changes the plan. It feeds the weekly check-in, lock-in and headache counts. */
+const PD_N=14;
+function pdDays(o={}){
+  const su=state.setup,t=todayIso();if(!su)return[];
+  let a=su.start,b=addDays(t,-1);
+  if(o.week!=null){a=addDays(su.start,o.week*7);const e=addDays(su.start,o.week*7+6);if(e<b)b=e}
+  const out=[];for(let d=b;d>=a;d=addDays(d,-1))out.push(d);
+  return out;
+}
+const pdMissed=days=>days.filter(d=>!state.logs[d]&&!bgMg(d)).length;
+function pdLogTxt(d){
+  const L=state.logs[d],b=state.bg&&state.bg[d];
+  const s=L?(logFill(L)===0||!L.mugs?"No coffee":cupLbl(L.mugs,logFill(L))):"";
+  return s+(b?(s?" + ":"")+esc(b.n.split(",")[0]):"");
+}
+function openPastDays(o={}){
+  const su=state.setup;if(!su)return;
+  const all=pdDays(o),more=o.week==null&&!o.all&&all.length>PD_N,days=more?all.slice(0,PD_N):all,miss=pdMissed(days);
+  if(!days.length){sheetOpen(`<div class="eyebrow muted">Your log</div><h2 id="sheetTitle">Past days</h2><p class="why">Your plan started today, so there are no past days to fill in yet.</p>`);return}
+  const back=o.back?`<button class="backlink" id="pdBack">‹ Back to ${esc(o.backLbl||"check-in")}</button>`:"";
+  sheetOpen(`${back}<div class="eyebrow muted">${o.week!=null?"Week "+(o.week+1):"Your log"}</div><h2 id="sheetTitle">Past days</h2>
+   <p class="why">${miss?`${miss===1?"1 day has":miss+" days have"} no log. Tap a day to add what you&nbsp;had.`:"Every day here is logged. Tap one to change&nbsp;it."}</p>
+   <ul class="pdlist">${days.map(d=>{const di=diff(su.start,d),p=planFor(su,di),txt=pdLogTxt(d);
+     return `<li><button data-pd="${d}"><span><b>${diff(d,todayIso())===1?"Yesterday":fmt(d)}</b><small>Day ${di+1} · target ${p.fill?cupLbl(p.mugs,p.fill):"no coffee"}</small></span><span class="${txt?"":"pdmiss"}">${txt||"Not logged"}<i aria-hidden="true">›</i></span></button></li>`}).join("")}</ul>
+   ${more?`<p style="text-align:center;margin:10px 0 0"><button class="linkbtn u" id="pdMore">Show earlier days</button></p>`:""}
+   <p class="note">Filling in a day doesn't change your plan. It makes your weekly check-in&nbsp;fairer.</p>`);
+  document.querySelectorAll("#sheet [data-pd]").forEach(b=>b.onclick=()=>openPastDay(b.dataset.pd,()=>openPastDays(o)));
+  if($("#pdMore"))$("#pdMore").onclick=()=>openPastDays({...o,all:true});
+  if($("#pdBack"))$("#pdBack").onclick=o.back;
+}
+function openPastDay(day,back){
+  const su=state.setup,t=todayIso(),di=diff(su.start,day),p=planFor(su,di),L=state.logs[day];
+  const MK=curUnit()==="pct"?null:unitMarks(curUnit(),su.mugOz);
+  const dr={fill:L?logFill(L):p.fill,mugs:L?L.mugs:(p.mugs||1)};
+  if(MK)dr.fill=fillOfMl(MK[markIdx(dr.fill,curUnit(),su.mugOz)][0],su.mugOz);
+  const lbl=diff(day,t)===1?"yesterday":fmt(day,{weekday:"long"});
+  sheetOpen(`<button class="backlink" id="pdBack">‹ Past days</button><div class="eyebrow muted">Day ${di+1} · ${fmt(day)}</div><h2 id="sheetTitle">What did you have ${lbl}?</h2>
+   <p class="why" style="margin-bottom:4px">Target that day: ${p.fill?cupLbl(p.mugs,p.fill)+", about "+mgTxt(p.mg):"no coffee"}.</p>
+   <div class="pdmug" id="pdMug">${mugSVG(dr.fill,p.fill)}</div>
+   ${MK?`<div class="control wide"><label for="pdIn">I poured</label><input type="range" id="pdIn" min="0" max="${MK.length-1}" step="1" value="${markIdx(dr.fill,curUnit(),su.mugOz)}" aria-valuetext="${amtTxt(dr.fill)}"><output class="num" id="pdOut">${amtTxt(dr.fill)}</output></div>`
+     :`<div class="control"><label for="pdIn">I filled it</label><input type="range" id="pdIn" min="0" max="100" step="5" value="${dr.fill}"><output class="num" id="pdOut">${dr.fill}%</output></div>`}
+   <div class="control"><label>Mugs</label><div class="stepper"><button id="pdMinus" aria-label="Fewer mugs">−</button><span class="v num" id="pdMugs">${dr.mugs}</span><button id="pdPlus" aria-label="More mugs">+</button></div><span></span></div>
+   <p class="muted" id="pdMg" style="margin:0;font-size:13px">About ${mgTxt(mgOf(su,dr.fill,dr.mugs))} that day.</p>
+   <button class="primary${L?" done":""}" id="pdSave">${L?"Update "+fmt(day,{month:"short",day:"numeric"}):"Log "+fmt(day,{month:"short",day:"numeric"})}</button>
+   ${L?`<p class="feelrow"><button class="linkbtn u" id="pdFeel">${L.sx&&Object.values(L.sx).some(v=>v!=null)?"How you felt · edit":"How did you feel? ›"}</button></p>`:""}`);
+  const upd=()=>{$("#pdMug").innerHTML=mugSVG(dr.fill,p.fill);$("#pdOut").textContent=amtTxt(dr.fill);if(MK)$("#pdIn").setAttribute("aria-valuetext",amtTxt(dr.fill));$("#pdMugs").textContent=dr.mugs;$("#pdMg").innerHTML=`About ${mgTxt(mgOf(su,dr.fill,dr.mugs))} that day.`;requestAnimationFrame(()=>fitSvgText($("#pdMug")))};
+  $("#pdIn").oninput=e=>{dr.fill=MK?fillOfMl(MK[+e.target.value][0],su.mugOz):+e.target.value;upd()};
+  $("#pdMinus").onclick=()=>{dr.mugs=Math.max(0,dr.mugs-.5);upd()};
+  $("#pdPlus").onclick=()=>{dr.mugs=Math.min(10,dr.mugs+.5);upd()};
+  $("#pdBack").onclick=back;
+  if($("#pdFeel"))$("#pdFeel").onclick=()=>openFeel(day,()=>openPastDay(day,back));
+  $("#pdSave").onclick=()=>{const first=!state.logs[day];state.logs[day]={fill:dr.fill,mugs:dr.mugs,sx:L&&L.sx?{...L.sx}:{}};if(L&&L.hk)state.logs[day].hk=L.hk;save();if(draft&&draft.date===day)draft=null;sfx("log",dr.fill);render();toast((first?"Logged ":"Updated ")+fmt(day));back()};
 }
 function assess(w){
   const su=state.setup,P=phases(su),cur=Math.max(diff(su.start,todayIso()),(w+1)*7);
@@ -3140,7 +3218,7 @@ function openCheckin(w){
   const bars=A.stats.map(q=>`<div class="cisx${q.cnt?"":" none"}"><span>${q.n}</span><span class="track"><i style="width:${q.mean/3*100}%"></i>${q.cnt?`<em style="left:calc(${q.max/3*100}% - 1px)"></em>`:""}</span><span>${q.cnt?q.mean.toFixed(1)+" avg":"not rated"}</span></div>`).join("");
   $("#sheet").innerHTML=`<button class="close" id="closeSheet" aria-label="Close">×</button>
    <div class="eyebrow muted">Weekly check-in</div><h2 id="sheetTitle">Week ${w+1}</h2>
-   <div class="ci-grid"><div><small>Days logged</small><b class="num">${A.n}/7</b></div><div><small>Avg caffeine vs plan</small><b class="num">${A.n?`${mgAmt(A.avgLog)} / ${amtFmt(A.avgPlan)}`:"No logs"}</b></div></div>
+   <div class="ci-grid"><div><small>Days logged</small><b class="num">${A.n}/7</b>${pdMissed(pdDays({week:w}))?`<button class="linkbtn u" id="ciFill">Fill in missed</button>`:""}</div><div><small>Avg caffeine vs plan</small><b class="num">${A.n?`${mgAmt(A.avgLog)} / ${amtFmt(A.avgPlan)}`:"No logs"}</b></div></div>
    <div class="eyebrow muted ci-ch">Your taper so far · week ${w+1} shaded</div>
    <div class="chartbox cichart" id="ciChart" data-w="${w}"><div class="tip" id="ciTip"></div></div>
    <div class="eyebrow muted">Symptoms, 0 to 3 · bar = average, orange tick = worst day</div>
@@ -3153,6 +3231,7 @@ function openCheckin(w){
   drawChart(su,P0,diff(su.start,todayIso()),{box:"#ciChart",compact:true,week:w});
   $("#closeSheet").onclick=closeSheet;$("#closeSheet").focus();
   $("#ciFocus").onclick=()=>openFocusTest(w);
+  if($("#ciFill"))$("#ciFill").onclick=()=>openPastDays({week:w,back:()=>openCheckin(w),backLbl:"check-in"});
   document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
     const o=A.options[+b.dataset.opt];
     if(o.catchup){closeSheet();catchupForce=true;cuDraft=null;tab="today";viewDate=null;editToday=false;render();window.scrollTo(0,0);return}
