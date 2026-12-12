@@ -6,7 +6,7 @@ U="file://"+os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..","in
 CHROME=os.environ.get("CHROME","/usr/bin/google-chrome")
 from playwright.async_api import async_playwright
 U=U
-LOG="()=>{const s=JSON.parse(localStorage.getItem('lastcup.v1'));s.onboarded=true;s.checkins={0:{}};const p=n=>String(n).padStart(2,'0'),d=new Date();s.logs[d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())]={fill:65,mugs:2,sx:{}};localStorage.setItem('lastcup.v1',JSON.stringify(s))}"
+LOG="()=>{const s=JSON.parse(localStorage.getItem('lastcup.v1'));s.onboarded=true;s.checkins={0:{}};s.ms={start:'2000-01-01',cut25:'2000-01-01',half:'2000-01-01'};const p=n=>String(n).padStart(2,'0'),d=new Date();s.logs[d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())]={fill:65,mugs:2,sx:{}};localStorage.setItem('lastcup.v1',JSON.stringify(s))}"
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME);errs=[]
