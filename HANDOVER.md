@@ -157,7 +157,7 @@ Every screen fits without scrolling, with Next pinned.
 **Progress**
 - **The main chart** (`drawChart`): three series with direct labels, no legend: "Original plan" (dashed gray), "Latest plan" (solid) and "You" (orange logs). With no changes to the plan, one line labelled "Plan". The tooltip and table add the original where it differs. The break-glass and keep-going cards sit below the chart. (The older "Before lock-in" ghost line was replaced by the original plan line, Dec 8, 2026.)
 - **Weekly check-in** shows the same chart in compact form (`{compact:true,week:w}`), with the week being checked shaded.
-- **Headaches:** a section with a caffeine strip above headache bars by kind, a count by kind, and a smaller-steps suggestion.
+- **Headaches:** a section with a caffeine strip above headache bars by kind, a count by kind, and a smaller-steps suggestion. The caffeine strip sits in its own band below the CAFFEINE label, and its start and end values try above, below and beside their dot until they touch no line, dot or label (Dec 12, 2026).
 - **The rest:** craving stats, the focus test (now led by the reaction check experiment chart) and the weekly check-in.
 
 **Help tab** (orange bolt; Craving and Help were merged)
@@ -257,7 +257,9 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 
 `test_today_no_bg.py` checks that Today never mentions break glass, even on a break-glass day, and that the Progress card still shows.
 
-`test_growth.py` walks the 10-screen onboarding, every new nudge in order, the reminder file, milestones and share cards, the skipped line, the plan-complete screen and a slip. Run it with an iPhone user agent (it sets one).
+`test_growth.py` walks the 11-screen onboarding, every new nudge in order, the reminder file, milestones and share cards, the skipped line, the plan-complete screen and a slip. Run it with an iPhone user agent (it sets one).
+
+`test_head_chart.py` checks the Progress headache chart with 7 data shapes (falling, rising, a late drop, zigzag, flat low, a gap, the seed) at the three sizes: the caffeine line, its dots and its values never touch a label or each other, stay inside the chart, and no text is under 10 px.
 
 `test_catchup.py` checks the catch-up screen after missed days, a check-in with 0 logs, and that the check-in symptom rows never overlap.
 
