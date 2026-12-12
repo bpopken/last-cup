@@ -53,7 +53,7 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 
 - **One file:** `index.html` holds markup, CSS and JS inline. No build step, no server, no dependencies beyond Google Fonts.
 - **Storage:** everything is in `localStorage` under the key `lastcup.v1`, on the device only. Nothing syncs.
-- **Rendering:** a global `render()` draws the current tab (`tab` = `today`, `progress`, `help`, `learn`) into `#app`. Sheets go through `sheetOpen(html)`. Full-screen takeovers are `#surfx` (urge surfing) and `#rtx` (reaction check).
+- **Rendering:** a global `render()` draws the current tab (`tab` = `today`, `progress`, `help`, `learn`) into `#app`. Sheets go through `sheetOpen(html)`. Full-screen takeovers are `#surfx` (urge surfing) and `#rtx` (reaction check). The tab bar has five tabs: Today, Progress, Surf, Help, Learn. Surf is not a `tab` value: tapping it opens `#surfx` above the bar, and `syncTabs()` marks Surf as current while it's open.
 - **Other files:**
   - `manifest.webmanifest` and the icons make it installable.
   - `README.md` is the public description. It's partly out of date: it predates the Help tab and the newer features.
@@ -93,7 +93,8 @@ There's a physical companion, a printed mug (Printify Clear Glass Mug, 10 oz) wi
 | `headSlowed` | Date the plan was last slowed from the headache screen; earlier headache days stop counting toward the nudge |
 | `lastHoldAsked` | Date the last-step hold was offered and answered |
 | `askTriggers` | Whether to ask questions after surfing |
-| `surfIntro`, `onboarded`, `factIdx`, `unit` | Flags, the rotating finding, how you measure your pour (%, ml, oz or cups) |
+| `surfIntro`, `onboarded`, `unit` | Flags, how you measure your pour (%, ml, oz or cups) |
+| `factSeen` | The date today's fact was last opened (clears the Learn dot). `factIdx` is old and unused |
 | `amt` | How amounts show: `mg` (caffeine, default), `oz` or `ml` (of coffee, worked out from `setup.mg8`). Tapping any amount cycles it |
 | `snd` | Unused, because sounds are on hold |
 | `nudge` | Snooze dates per done-screen nudge `{rem, inst, sens, why, bk}` |
@@ -135,6 +136,7 @@ Every screen fits without scrolling, with Next pinned.
 
 **Today**
 - **Before logging:** the mug with today's orange fill line and a Log button on its own line. Today never mentions break glass (Ben, Dec 7, 2026): break glass lives in Help (Hard day, Headache) and its day card on Progress.
+- **Today's fact:** one quiet line above the mug ("Today's fact" plus a short headline), and a card under the nudge once logged. Both open a sheet with the full finding and its source. One fact a day: plan day N shows `factAt(N)` (`factDayN`, `todayFact`). Headlines live in `FACT_H`, keyed by each finding's opening words; each restates its finding, no new claims. Under 720 px tall the line is one row; under 600 px it hides so Log still fits.
 - **After logging:** "All done for today."
   - **What it shows:** what you had, "You got this. Come back tomorrow." and a one-line tomorrow summary that opens the details.
   - **At most one nudge**, in this order:
@@ -160,9 +162,10 @@ Every screen fits without scrolling, with Next pinned.
 - **Headaches:** a section with a caffeine strip above headache bars by kind, a count by kind, and a smaller-steps suggestion. The caffeine strip sits in its own band below the CAFFEINE label, and its start and end values try above, below and beside their dot until they touch no line, dot or label (Dec 12, 2026).
 - **The rest:** craving stats, the focus test (now led by the reaction check experiment chart) and the weekly check-in.
 
-**Help tab** (orange bolt; Craving and Help were merged)
-- **At the top:** "Craving right now? Surf it.", with a curling-wave icon, plus "Just log a craving" and "Your if-then plans".
-- **Below:** Hard day (sleep, travel, deadline, each with tips and break glass), then the symptom tiles, with icons.
+**Surf tab** (orange wave, Dec 11, 2026: Ben brought it back as its own tab): opens the urge-surf takeover straight away. Its start screen has "Just log it, don't surf". If-then plans are in Menu › You.
+
+**Help tab** (orange bolt). Ben (Dec 11): it must be calm and short for someone hurting right now. Keep it to labels and icons, no subtitles or explainer text.
+- **Layout:** "What's hard right now?", your why (if set), then 8 symptoms in a two-column ruled grid, "Hard day ahead" (Short on sleep, Traveling, Deadline) in three columns, and a quiet "Craving? Surf the urge" link at the bottom.
 - **Headache:**
   - **The picker:** fuzzy, throbbing or strong (after a big cut; key `eyes` kept for saved logs). Each kind has its own advice. Every headache screen ends with the same red-flag note (`HEAD_FLAGS`): sudden worst-ever headache, fever, stiff neck, confusion, weakness, vision changes, head injury, new headache after 50.
   - **Throbbing:** a hold-2-days button after repeated headaches.
@@ -198,7 +201,7 @@ Every screen fits without scrolling, with Next pinned.
 
 Reset is a quiet link at the bottom.
 
-**Learn:** rotating findings, a research page with collapsed topic groups (one open at a time), and benefits in context.
+**Learn:** opens on today's fact ("Today's finding"); Another moves on for that visit only. The dot on the tab shows until today's fact is opened. Also a research page with collapsed topic groups (one open at a time), and benefits in context.
 
 ## Growth (Dec 8, 2026)
 
@@ -245,7 +248,7 @@ The mockups are hand-written HTML artboards (`*.dc.html`). They show intent; the
 `dev/tests/` holds Playwright scripts. They need Python, `playwright` and Chrome; point the `CHROME` environment variable at the binary if it isn't `/usr/bin/google-chrome`.
 
 - `seed.py` holds `SEED`, which fills in a realistic plan and logs. Use it with `page.evaluate(SEED, "easy"|"mid"|"hard")`.
-- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py`, `test_onboarding_story.py`, `test_chart_tip.py`, `test_units.py`, `test_why.py`, `test_break_glass.py` (five choices, decaf first, Log button pinned above the tab bar) and `test_nav_fit.py` (Log fits, tab bar on every screen, no text under 10 px) each print what they check and end with `errs []` when there are no page errors.
+- `test_headache.py`, `test_done_and_reaction.py`, `test_notes.py`, `test_lockin.py`, `test_scroll_top.py`, `test_help_tab.py` (also the Surf tab), `test_daily_fact.py` (Today's fact line and card, sheet, Learn, next-day change, headlines), `test_onboarding_story.py`, `test_chart_tip.py`, `test_units.py`, `test_why.py`, `test_break_glass.py` (five choices, decaf first, Log button pinned above the tab bar) and `test_nav_fit.py` (Log fits, tab bar on every screen, no text under 10 px) each print what they check and end with `errs []` when there are no page errors.
 - **Before shipping:**
   1. Pull the main `<script>` into a file and run `node --check` on it.
   2. Run `grep -c $'\u2014' index.html`, which counts em dashes. It must be 0.
