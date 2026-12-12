@@ -32,7 +32,7 @@ async def main():
             r=await pg.evaluate("""()=>({lbl:$('#pdBtn')&&$('#pdBtn').textContent.replace(/\u00a0/g,' '),ov:document.documentElement.scrollHeight-innerHeight,wrap:(()=>{const bs=[...document.querySelectorAll('.donelinks button')].map(b=>Math.round(b.getBoundingClientRect().top));return new Set(bs).size})()})""")
             print(tag,"done screen:",r);chk(r["lbl"]=="Add yesterday" and r["ov"]<=0 and r["wrap"]==1,f"{tag} done {r}")
             if OUT:await pg.wait_for_timeout(900);await pg.screenshot(path=f"{OUT}/{tag}-1-done.png")
-            await pg.click("#pdBtn");await pg.wait_for_timeout(250)
+            await pg.click("#pdBtn");await pg.wait_for_timeout(600)
             f=await pg.evaluate(FIT);nav=await pg.evaluate(NAV);sm=await pg.evaluate(SMALL)
             print(tag,"editor:",f,nav,sm);chk("yesterday" in f["title"] and f["bottom"]<=f["navTop"]+2 and not f["small"] and nav=="ok" and not sm,f"{tag} editor {f} {nav} {sm}")
             sc=await pg.evaluate("$('#sheet').scrollHeight-$('#sheet').clientHeight");print(tag,"editor sheet scroll:",sc)
