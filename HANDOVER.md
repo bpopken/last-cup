@@ -214,6 +214,16 @@ From the product and growth review. Everything is free: no server, no paid servi
 - **Anonymous counts (Ben, Dec 8):** GoatCounter, free for non-commercial sites, cookieless, on by default, with an off switch at Menu › App and data › Anonymous counts (`state.share=false`). It uses the no-JavaScript pixel (`gc(path)`). Only fixed paths are sent: `/active/day-0`, `day-1`, `day-2-3`, `day-4-7`, `day-8-14`, `day-15-30`, `day-31-plus` (once a day), `/active/home-screen`, and `/event/plan-started`, `logged`, `milestone-<key>`, `reminder`, `share-plan`, `share-milestone`. `GC_CODE` is `bpopken` (Ben's GoatCounter site, Dec 12, 2026; dashboard at bpopken.goatcounter.com). The app uses the pixel endpoint instead of GoatCounter's count.js, so only the fixed paths above are counted, never the page URL. Set `GC_CODE` to "" to switch counting off for everyone. Never sent inside the artifact frame or off https.
 - **Later (Ben, Dec 8):** a "Coffee free by February" campaign in late December. Not built.
 
+## Native iOS app (Dec 12, 2026)
+
+A Capacitor 9 shell in `ios/` wraps the same `index.html`. Mac steps, signing and limits are in `native/README.md`.
+- `python3 build.py` copies the web app into `www/` (Capacitor's `webDir`); `npm run sync` also runs `npx cap sync ios`. GitHub Pages still serves the repo root.
+- In `index.html`, `ENV.native` is true inside the app and `NP(name)` returns a plugin from `window.Capacitor.Plugins` (null in a browser, so every native helper does nothing there).
+- **Notifications** (`openReminderNative`, `notifList`, `remSync`): morning reminder, caffeine cutoff 30 minutes before `sensCutoff()`, and 24 h / 3 day / 7 day coffee-free alerts for quit plans. One-off notifications, rebuilt on open and 1.2 s after each save; ids 7000+, 7100+, 7200+, under iOS's 64. `state.reminder={time,set,native:true,morning,cutoff,streak}` (each kind on unless `false`). In a browser the reminder stays the calendar event.
+- **Widget:** `ios/App/LastCupWidget/` (SwiftUI). `widgetData()` sends `{today, streak, streakAsOf, zero, quit, days:{date:{limit,had}}}` (14 days) through the app plugin `LastCupWidget` (`ios/App/App/LastCupWidgetPlugin.swift`) into App Group `group.com.bpopken.lastcup`.
+- **Also:** `buzz()` haptics (log, surf, milestone), `nativeShare()` for cards, `nStatus()` status bar, and `nativeSave`/`nativeRestore` mirror `lastcup.v1` to Preferences.
+- Test: `test_native.py` (fake plugins in Chrome). The Swift code hasn't been compiled in the cloud session.
+
 ## Mockup canvas
 
 Each row of artboards is one feature. The canvas layout file is `project/canvas.json` in the Design artifact. Read it before adding rows.
