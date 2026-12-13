@@ -1,0 +1,18 @@
+{
+  "appId": "com.bpopken.lastcup",
+  "appName": "Last Cup",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ffffff"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#e8480c"
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "overlaysWebView": true
+    }
+  }
+}

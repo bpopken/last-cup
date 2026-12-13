@@ -41,7 +41,9 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);height:100%}
+html,body{margin:0;background:var(--paper);color:var(--ink);height:100%;overscroll-behavior:none}
+html{touch-action:manipulation}
+button,.tabbar,.amt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{font-family:var(--display);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 28px) max(18px,env(safe-area-inset-left))}
 h1,h2,h3{margin:0;text-wrap:balance}
@@ -1028,7 +1030,7 @@ let draft=null;
 let setupDraft=null;
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==="object")return s}catch(e){}return{setup:null,logs:{}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function save(){const j=JSON.stringify(state);try{localStorage.setItem(KEY,j)}catch(e){}nativeSave(j)}
 
 /* ---------- Dates ---------- */
 const pad=n=>String(n).padStart(2,"0");
@@ -1406,7 +1408,7 @@ function render(){
     <details class="srcs"><summary>Sources and studies (${Object.keys(SRC).length})</summary>
     <ol>${Object.values(SRC).map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.c)}</a></li>`).join("")}</ol></details>
     <p>Caffeine numbers are estimates based on ${su.mg8} mg per 8 oz; change it under Edit plan. Not medical advice. Your data stays on this device only.</p>
-    <p>${ENV.standalone?"You're using the Home Screen app, so your data is kept on this phone.":`<b style="color:var(--ink)">Not on your Home Screen yet?</b> Your data could be erased. Open the menu and tap Save to Home Screen.`}</p>
+    <p>${ENV.native?"Your data is kept on this phone, inside the Last Cup app.":ENV.standalone?"You're using the Home Screen app, so your data is kept on this phone.":`<b style="color:var(--ink)">Not on your Home Screen yet?</b> Your data could be erased. Open the menu and tap Save to Home Screen.`}</p>
   </section>`;
   }
   $("#app").innerHTML=mast+body+tabbar;
@@ -1457,7 +1459,7 @@ function render(){
     on("#dn_bk",()=>{nudgeSnooze("bk",7);bkSheet()});
     on("#dnLast",()=>openLastHold(su,todayIdx));
   }else if(frView){
-    on("#frYes",()=>{state.logs[t]={fill:0,mugs:0,sx:{}};save();msCheck(t);logEvent(su,P,todayIdx,planFor(su,todayIdx),0,true);render();window.scrollTo(0,0)});
+    on("#frYes",()=>{state.logs[t]={fill:0,mugs:0,sx:{}};save();buzz(msCheck(t)?"success":"light");logEvent(su,P,todayIdx,planFor(su,todayIdx),0,true);render();window.scrollTo(0,0)});
     on("#frSome",()=>{freeLogOpen=true;draft=null;render();window.scrollTo(0,0)});
     on("#frPlans",()=>openPlans());
   }else if(tab==="today"){
@@ -1471,7 +1473,7 @@ function render(){
     document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{const y=window.scrollY;state.unit=b.dataset.unit;save();if(!viewLog)draft=null;render();window.scrollTo(0,y)});
     $("#dMinus").onclick=()=>{draft.mugs=Math.max(0,draft.mugs-.5);upd()};
     $("#dPlus").onclick=()=>{draft.mugs=Math.min(10,draft.mugs+.5);upd()};
-    $("#logBtn").onclick=()=>{editToday=false;freeLogOpen=false;const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();{const g=msCheck(day);if(g)gc("/event/milestone-"+g)}if(first)gc("/event/logged");if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
+    $("#logBtn").onclick=()=>{editToday=false;freeLogOpen=false;const first=!state.logs[viewDate],fl=draft.fill,isToday=viewDate===t,day=viewDate;state.logs[viewDate]={fill:draft.fill,mugs:draft.mugs,sx:{...draft.sx}};save();{const g=msCheck(day);if(g)gc("/event/milestone-"+g);buzz(g?"success":"light")}if(first)gc("/event/logged");if(isToday)logEvent(su,P,d,plan,fl,first);else sfx("log",fl);render();if(first)openFeel(day)};
     on("#feelBtn",()=>openFeel(viewDate));
     on("#pdNav",()=>openPastDays());
   }
@@ -1647,7 +1649,8 @@ const ENV=(()=>{
   const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
   const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const android=/Android/.test(ua);
-  return{standalone,framed,ios,android,mobile:ios||android};
+  const cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+  return{standalone:standalone||native,native,framed,ios:ios||native,android,mobile:ios||android||native};
 })();
 const APP_URL="https://bpopken.github.io/last-cup/";
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
@@ -1655,6 +1658,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!ENV.framed)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}catch(e){}
 const SHARE_ICON='<svg class="shareglyph" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1v11M4 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8H2v9h12V8h-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 function installSteps(){
+  if(ENV.native)return `<div class="callout"><b>You're using the Last Cup app.</b>Your plan and logs are saved on this phone, inside the app.</div>`;
   if(ENV.standalone)return `<div class="callout"><b>You're using the Home Screen app.</b>Your plan and logs are saved on this phone, inside this app. Keep opening Last Cup from this icon.</div>`;
   if(ENV.framed)return `<div class="callout"><b>You're viewing Last Cup inside another app.</b>To install it, open <a href="${APP_URL}" target="_blank" rel="noopener">${APP_URL.replace("https://","")}</a> in Safari (iPhone) or Chrome (Android), then follow the steps there.</div>`;
   if(ENV.ios)return `<ol class="steps">
@@ -1709,13 +1713,13 @@ function openMenu(){
     <li><button data-m="unit">How you measure <small>${UNIT_OPTS.find(o=>o[0]===curUnit())[1].replace(" of my mug","")}</small></button></li>
     <li><button data-m="rt">Reaction check <small>${(state.rt||[]).length?(state.rt.length)+" checks":"30 seconds"}</small></button></li>
     <li><button data-m="rtnudge">Reaction check nudge <small>${state.rtNudge===false?"Off":"On · after you log"}</small></button></li>
-    <li><button data-m="rem">Daily reminder <small>${state.reminder?"In your calendar":"Add to your calendar"}</small></button></li>
+    <li><button data-m="rem">${ENV.native?"Notifications":"Daily reminder"} <small>${ENV.native?(remOn()?"On":"Off"):state.reminder?"In your calendar":"Add to your calendar"}</small></button></li>
     <li><button data-m="fridge">Print a fridge chart <small>Letter size</small></button></li>
     <li><button data-m="shareplan">Share my plan <small>Image and link</small></button></li>
     ${SOUND_ON?`<li><button data-m="sound">Sound <small>${{soft:"Soft",full:"Full",off:"Off"}[sndMode()]}</small></button></li>`:""}
    </ul>`:""}
    <div class="msec">App and data</div><ul class="menu">
-    <li><button data-m="install">Save to Home Screen <small>${ENV.standalone?"Done":"Keeps your data safe"}</small></button></li>
+    ${ENV.native?"":`<li><button data-m="install">Save to Home Screen <small>${ENV.standalone?"Done":"Keeps your data safe"}</small></button></li>`}
     <li><button data-m="backup">Back up or restore <small>${has?"Save or load a copy":"Load a backup"}</small></button></li>
     <li><button data-m="data">Your data and privacy <small>On this device</small></button></li>
     ${gcAvail()?`<li><button data-m="counts">Anonymous counts <small>${state.share!==false?"On · no personal data":"Off"}</small></button></li>`:""}
@@ -2069,7 +2073,7 @@ function surfShow(step){
   const f=el.querySelector("h1,#sxCap");if(f){f.setAttribute("tabindex","-1");f.focus({preventScroll:true})}
 }
 function surfFinish(){
-  cancelAnimationFrame(SRF.raf);
+  cancelAnimationFrame(SRF.raf);buzz("medium");
   SRF.id=Date.now();
   if(!SRF.cravingId){SRF.cravingId=SRF.id;state.cravings=[...(state.cravings||[]),{id:SRF.id,ts:new Date().toISOString(),date:todayIso(),str:SRF.before,trig:[],where:null,surfed:true}]}
   else{const c=(state.cravings||[]).find(x=>x.id===SRF.cravingId);if(c)c.surfed=true}
@@ -2502,7 +2506,7 @@ function doneHTML(su,P,ti,L,dueW,downPct,phaseNow){
   const newN=slip?G("slip",qm,"Had some coffee?<br>A slip isn't a&nbsp;restart&nbsp;›")
     :msk?G("ms",MS_IC,`${msWhat(msk,su).h}<br>Share your&nbsp;milestone&nbsp;›`)
     :null;
-  const lateN=!state.reminder&&nudgeOk("rem")?G("rem",bell,"Want a nudge each morning?<br>Add a daily&nbsp;reminder&nbsp;›")
+  const lateN=!remOn()&&nudgeOk("rem")?G("rem",bell,"Want a nudge each morning?<br>Add a daily&nbsp;reminder&nbsp;›")
     :ti>=1&&ENV.mobile&&!ENV.standalone&&!ENV.framed&&nudgeOk("inst")?G("inst",home,"Keep your plan safe.<br>Add it to your Home&nbsp;Screen&nbsp;›")
     :ti>=1&&!state.sens&&nudgeOk("sens")?G("sens",qm,"How does caffeine hit you?<br>A few questions tailor your&nbsp;tips&nbsp;›")
     :ti>=2&&!(state.why&&state.why[0])&&nudgeOk("why")?G("why",qm,"What keeps you reaching for it?<br>Pick one for better&nbsp;tips&nbsp;›")
@@ -2579,6 +2583,7 @@ async function remIcs(time,until){
   if(dl){try{await dl.save({filename:name,data:txt});return true}catch(e){if(e&&e.code==="declined")return false}}
   try{const u=URL.createObjectURL(new Blob([txt],{type:"text/calendar"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
 function openReminder(){
+  if(ENV.native)return openReminderNative();
   const su=state.setup;if(!su)return;const r=state.reminder||{},time=r.time||"08:00",until=remUntil(su);
   sheetOpen(`<div class="eyebrow muted">Daily reminder</div><h2 id="sheetTitle">A nudge at coffee&nbsp;time</h2>
    <p class="why">A web app can't send its own alerts, so Last Cup adds a short daily event to your calendar instead. Its alert says "Pour to today's line."</p>
@@ -2593,6 +2598,103 @@ function openReminder(){
   $("#remIcs").onclick=async()=>{const ok=await remIcs(cur(),until);if(ok){mark();$("#remMsg").innerHTML="<b>Calendar file made.</b> Open it and tap Add (on iPhone it may land in Downloads first). Then you're set."}else $("#remMsg").textContent="Couldn't make the file here. Try Google Calendar."};
   $("#remG").onclick=mark;
 }
+
+/* ---------- Native iOS app (Capacitor, Dec 12, 2026) ----------
+   The same index.html runs on GitHub Pages, in the Claude artifact and inside the iOS app (see native/README.md).
+   In the app, Capacitor injects window.Capacitor.Plugins; in a browser they're absent, so every helper here does nothing
+   and the reminder falls back to the calendar event above. Plugins: LocalNotifications, Preferences, StatusBar. */
+function NP(n){const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins?c.Plugins[n]||null:null}
+/* Storage: localStorage stays the working copy. In the app, every save is mirrored to iOS Preferences (UserDefaults),
+   which iOS doesn't clear under storage pressure the way it can clear web storage. If web storage comes back empty, the mirror restores it. */
+function nativeSave(j){const P=NP("Preferences");if(P){try{P.set({key:KEY,value:j}).catch(()=>{})}catch(e){}remSoon()}}
+async function nativeRestore(){
+  const P=NP("Preferences");if(!P||state.setup)return;
+  try{const r=await P.get({key:KEY}),s=r&&r.value?JSON.parse(r.value):null;
+    if(s&&typeof s==="object"&&s.setup){state=s;try{localStorage.setItem(KEY,r.value)}catch(e){}}}catch(e){}}
+function nStatus(dark){const S=NP("StatusBar");if(S)try{S.setStyle({style:dark?"DARK":"LIGHT"}).catch(()=>{})}catch(e){}}
+function nativeStart(){nStatus(false);remSync();
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){remSync();if(state.setup)render()}})}
+/* Notifications (native app only). One-off notifications, rebuilt on open and after each save, so they follow the plan and the logs:
+   - morning: "Pour to today's line." at the chosen time, skipping days already logged, until a month after the plan ends (remUntil)
+   - cutoff: 30 minutes before the caffeine cutoff (sensCutoff: noon, or 10 am for sensitive people; Drake 2013), on plan days that still allow caffeine and aren't logged yet
+   - streak: quit plans only, 24 hours, 3 days and 7 days after the last coffee day, once the plan reaches zero. A logged coffee moves them.
+   iOS keeps at most 64 pending, so 20 + 20 + 3 stays under it. In a browser none of this runs; the calendar event stays the reminder. */
+const REM_ID=7000,CUT_ID=7100,STK_ID=7200,REM_N=20;
+const remOn=()=>!!(state.reminder&&(!ENV.native||state.reminder.native));
+const remPart=k=>remOn()&&(!ENV.native||state.reminder[k]!==false);
+function remTimeTxt(t){const [h,m]=(t||"08:00").split(":").map(Number);return (h%12||12)+":"+pad2(m)+" "+(h<12?"AM":"PM")}
+var _remT=0;function remSoon(){clearTimeout(_remT);_remT=setTimeout(remSync,1200)}
+var _remBusy=Promise.resolve();
+function remSync(){_remBusy=_remBusy.then(remSyncNow,remSyncNow);return _remBusy}
+function atTime(dt,h,m){const [Y,M,D]=dt.split("-").map(Number);return new Date(Y,M-1,D,h,m,0,0)}
+function lastCoffeeDay(su){const ks=Object.keys(state.logs||{}).filter(k=>k>=su.start&&dayMg(su,k)>0).sort();return ks.length?ks[ks.length-1]:null}
+function notifList(){
+  const r=state.reminder,su=state.setup;if(!r||!r.native||!su)return[];
+  const [h,m]=(r.time||"08:00").split(":").map(Number),until=remUntil(su),t=todayIso(),now=Date.now()+30000,P=phases(su),zero=addDays(su.start,P.total),list=[];
+  const ch=sensCutoff()==="10 am"?10:12,quit=!isCut(su);
+  for(let i=0;i<REM_N;i++){
+    const dt=addDays(t,i);if(dt>until)break;if(dt<su.start||(state.logs&&state.logs[dt]))continue;
+    if(r.morning!==false){const at=atTime(dt,h,m);if(at.getTime()>now)list.push({id:REM_ID+i,title:"Last Cup",body:dt>=zero&&quit?"Still coffee free today? Log it in Last Cup.":"Pour to today's line.",schedule:{at,allowWhileIdle:true}})}
+    if(r.cutoff!==false){const p=planFor(su,diff(su.start,dt));const at=atTime(dt,ch-1,30);if(p.mg>0&&at.getTime()>now)list.push({id:CUT_ID+i,title:"Caffeine cutoff at "+sensCutoff(),body:"Finish today's coffee in the next 30 minutes. Caffeine later can cost you tonight's sleep.",schedule:{at,allowWhileIdle:true}})}
+  }
+  if(quit&&r.streak!==false){
+    const lc=lastCoffeeDay(su),from=lc&&addDays(lc,1)>zero?addDays(lc,1):zero;
+    [[1,"24 hours coffee free.","A full day without coffee. Log it to keep your streak."],[3,"3 days coffee free.","Withdrawal usually peaks 20 to 51 hours in, so the worst is likely behind you."],[7,"A week coffee free.","Seven days without coffee. Log today to make it count."]]
+      .forEach(([n,ti,bo],j)=>{const dt=addDays(from,n);if(dt>until)return;const at=atTime(dt,h,m);if(at.getTime()>now)list.push({id:STK_ID+j,title:ti,body:bo,schedule:{at,allowWhileIdle:true}})});
+  }
+  return list}
+async function remSyncNow(){
+  widgetSync();
+  const LN=NP("LocalNotifications");if(!LN)return;
+  const ids=[];for(let i=0;i<REM_N;i++)ids.push({id:REM_ID+i},{id:CUT_ID+i});for(let j=0;j<3;j++)ids.push({id:STK_ID+j});
+  try{await LN.cancel({notifications:ids})}catch(e){}
+  if(!state.reminder||!state.reminder.native)return;
+  try{const p=await LN.checkPermissions();if(p.display!=="granted")return}catch(e){return}
+  const list=notifList();if(list.length)try{await LN.schedule({notifications:list})}catch(e){}
+}
+function openReminderNative(){
+  const su=state.setup;if(!su)return;const r=state.reminder||{},on=remOn(),time=r.time||"08:00",until=remUntil(su),quit=!isCut(su);
+  const row=(k,h,p)=>`<div class="remedy"><h3>${h}</h3><p>${p}</p><div class="seg2" role="group" aria-label="${h}"><button data-rk="${k}" data-rv="1" aria-pressed="${r[k]!==false}">On</button><button data-rk="${k}" data-rv="0" aria-pressed="${r[k]===false}">Off</button></div></div>`;
+  sheetOpen(`<div class="eyebrow muted">Notifications</div><h2 id="sheetTitle">A nudge at the right&nbsp;time</h2>
+   ${on?`<label class="qwlab" for="remTime">When do you usually pour your first mug?</label>
+   <input type="time" id="remTime" value="${time}" class="remtime">
+   ${row("morning","Morning reminder",`"Pour to today's line." Skips days you've already&nbsp;logged.`)}
+   ${row("cutoff",`Cutoff at ${sensCutoff()}`,`A heads-up 30 minutes before. Caffeine later in the day can cut sleep without you noticing (${srcLinks(["drake2013"])}).`)}
+   ${quit?row("streak","Coffee-free streak","At 24 hours, 3 days and 7 days after your last&nbsp;coffee."):""}
+   <p class="note" id="remMsg" aria-live="polite">On until ${fmt(until,{month:"long",day:"numeric"})}, a month after your plan ends.</p>
+   <div class="bkbtns"><button class="secondary" id="remOff">Turn all off</button></div>`
+   :`<p class="why">A morning reminder to pour to today's line, a heads-up before your ${sensCutoff()} caffeine cutoff${quit?", and your coffee-free milestones":""}. You can switch each one&nbsp;off.</p>
+   <label class="qwlab" for="remTime">When do you usually pour your first mug?</label>
+   <input type="time" id="remTime" value="${time}" class="remtime">
+   <div class="bkbtns" style="margin-top:12px"><button class="primary" id="remOn">Turn on notifications</button></div>
+   <p class="note" id="remMsg" aria-live="polite">Your iPhone asks once whether Last Cup can send notifications. Tap&nbsp;Allow.</p>`}`);
+  const cur=()=>$("#remTime").value||"08:00",msg=t=>{$("#remMsg").innerHTML=t};
+  if($("#remOn"))$("#remOn").onclick=async()=>{
+    const LN=NP("LocalNotifications");if(!LN){msg("Notifications aren't available here.");return}
+    let p;try{p=await LN.checkPermissions();if(p.display!=="granted"&&p.display!=="denied")p=await LN.requestPermissions()}catch(e){p={display:"denied"}}
+    if(p.display!=="granted"){msg("<b>Notifications are off for Last Cup.</b> Turn them on in Settings › Notifications › Last Cup, then tap the button&nbsp;again.");return}
+    state.reminder={time:cur(),set:todayIso(),native:true};save();await remSync();gc("/event/reminder");buzz("success");openReminderNative()};
+  $("#remTime").onchange=async()=>{if(!remOn())return;state.reminder.time=cur();save();await remSync();msg(`<b>Saved.</b> Morning reminder at ${remTimeTxt(cur())}.`)};
+  document.querySelectorAll("[data-rk]").forEach(b=>b.onclick=async()=>{state.reminder[b.dataset.rk]=b.dataset.rv==="1";save();await remSync();openReminderNative()});
+  if($("#remOff"))$("#remOff").onclick=async()=>{state.reminder=null;save();await remSync();closeSheet();render();toast("Notifications off")};
+}
+/* Home Screen widget (WidgetKit, ios/App/LastCupWidget). The app writes a small summary to the App Group's shared UserDefaults
+   through the local LastCupWidget plugin (ios/App/App/LastCupWidgetPlugin.swift); the widget reads it. 14 days of limits are sent so the widget stays right if the app isn't opened. */
+function widgetData(){
+  const su=state.setup,t=todayIso();if(!su)return{v:1,updated:new Date().toISOString(),plan:false};
+  const days={};for(let i=0;i<14;i++){const dt=addDays(t,i),d=diff(su.start,dt);if(d<0)continue;days[dt]={limit:Math.round(planFor(su,d).mg)}}
+  const had=dayMg(su,t);if(days[t]&&had!=null)days[t].had=Math.round(had);
+  const y=addDays(t,-1),streak=Math.max(freeRun(su,t),state.logs[t]?0:freeRun(su,y));
+  return{v:1,updated:new Date().toISOString(),plan:true,quit:!isCut(su),today:t,streak,streakAsOf:state.logs[t]?t:y,zero:addDays(su.start,phases(su).total),days}}
+function widgetSync(){const W=NP("LastCupWidget");if(!W)return;try{W.update({json:JSON.stringify(widgetData())}).catch(()=>{})}catch(e){}}
+/* Haptics: a light tap on Log, a firmer one after surfing an urge, a success buzz for a milestone. Silent in a browser. */
+function buzz(k){const H=NP("Haptics");if(!H)return;try{(k==="success"?H.notification({type:"SUCCESS"}):H.impact({style:k==="medium"?"MEDIUM":"LIGHT"})).catch(()=>{})}catch(e){}}
+/* Native share sheet for cards: write the PNG to the app's cache, then share the file with the text and link. */
+async function nativeShare(c,name,text){
+  const Sh=NP("Share"),FS=NP("Filesystem");if(!Sh)return false;
+  try{let files;if(FS){const w=await FS.writeFile({path:name,data:c.toDataURL("image/png").split(",")[1],directory:"CACHE"});files=[w.uri]}
+    await Sh.share({title:"Last Cup",text,url:APP_URL,files});return true}
+  catch(e){return !!(e&&/cancel/i.test(String(e.message||e)))}}
 
 /* Install, moved from first run to day 2: value first, then keep it safe */
 function openInstallNudge(){
@@ -2663,6 +2765,7 @@ async function drawCard(eyebrow,head,sub,fillPct){
   x.fillStyle="#5a5a5a";x.font=`400 32px ${D}`;x.fillText(APP_URL.replace("https://","").replace(/\/$/,"")+" · free, no account",80,1292);
   return c}
 async function shareCanvas(c,name,text){
+  if(ENV.native&&await nativeShare(c,name,text))return;
   const blob=await new Promise(r=>c.toBlob(r,"image/png"));let f=null;try{f=new File([blob],name,{type:"image/png"})}catch(e){}
   if(f&&ENV.mobile&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:text+" "+APP_URL});return}catch(e){if(e&&e.name==="AbortError")return}}
   sheetOpen(`<div class="eyebrow muted">Share</div><h2 id="sheetTitle">Your card</h2><img class="shareimg" src="${c.toDataURL("image/png")}" alt="${esc(text)}">
@@ -2719,7 +2822,7 @@ function openRT(back){
 function rtStart(back){
   closeSheet();const el=rtEl();
   RTS={back,taps:[],fs:0,miss:0,t0:0,dur:30000,shown:0,on:false,timer:0,lapse:0,raf:0,lf:document.activeElement};
-  el.className="rtx open";document.body.classList.add("surfing");
+  el.className="rtx open";document.body.classList.add("surfing");nStatus(true);
   el.innerHTML=`<div class="rthead"><span id="rtLeft">Reaction check · 0:30 left</span><button class="rtq" id="rtQuit" aria-label="Stop">×</button></div>
    <div class="rtbar"><i id="rtBar"></i></div>
    <div class="rtstage"><div class="rtdot" id="rtDot"></div><div class="rtwait"></div></div>
@@ -2744,7 +2847,7 @@ function rtTap(){if(!RTS||!RTS.t0)return;const now=performance.now();
   if(RTS.on){const ms=Math.round(now-(RTS.shown||now));if(ms>80)RTS.taps.push(ms);rtHide();rtNext()}
   else{RTS.fs++;clearTimeout(RTS.timer);const m=$("#rtMsg");m.textContent="Too soon. Wait for the dot.";m.className="rtmsg";rtNext()}}
 function rtCleanup(){if(!RTS)return;clearTimeout(RTS.timer);clearTimeout(RTS.lapse);cancelAnimationFrame(RTS.raf);document.removeEventListener("keydown",rtKey);const el=rtEl();el.onpointerdown=null}
-function rtStop(){rtCleanup();const lf=RTS&&RTS.lf;RTS=null;const el=rtEl();el.className="rtx";el.innerHTML="";document.body.classList.remove("surfing");if(lf&&lf.focus)lf.focus()}
+function rtStop(){rtCleanup();const lf=RTS&&RTS.lf;RTS=null;const el=rtEl();el.className="rtx";el.innerHTML="";document.body.classList.remove("surfing");nStatus(false);if(lf&&lf.focus)lf.focus()}
 function rtFinish(){
   rtCleanup();const R=RTS;R.t0=0;const el=rtEl();el.className="rtx open res";
   if(R.taps.length<3){el.innerHTML=`<div class="rtres" style="max-width:520px;margin:0 auto"><div style="display:flex;justify-content:flex-end"><button class="close" id="rtX" aria-label="Close" style="position:static">×</button></div><div class="eyebrow muted">Reaction check</div><h2>Not enough taps to score.</h2><p class="lede">You need at least 3. Find a quiet moment and try again.</p><button class="primary" id="rtAgain" style="margin-top:16px">Try again</button></div>`;
@@ -3732,8 +3835,8 @@ $("#sheetBg").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeFridge()}});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.setup&&!setupDraft){const P=phases(state.setup),ti=diff(state.setup.start,todayIso());if($("#chartbox"))drawChart(state.setup,P,ti);if($("#ciChart"))drawChart(state.setup,P,ti,{box:"#ciChart",compact:true,week:+$("#ciChart").dataset.w})}},150)});
 
-render();
-showLaunch();
+if(ENV.native)nativeRestore().then(()=>{render();showLaunch();nativeStart()});
+else{render();showLaunch()}
 </script>
 </body>
 </html>
